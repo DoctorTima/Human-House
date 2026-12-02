@@ -10,8 +10,7 @@
 <meta name="theme-color" content="#1f2e26">
 <!-- тестовая версия: убрать noindex при запуске -->
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE тихая новогодняя ночь за городом, тёплый свет в окнах, без мишуры
    IDEA письмо Деду Морозу пишем мелом на доске, как в «Азбуке Human House»; каждый ответ строит дом
@@ -275,8 +274,9 @@ label.f{display:block;font-size:14px;color:var(--chalk3);margin:12px 0 6px}
   </div>
  </section>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<!-- three.js r128 и OrbitControls лежат рядом со страницей (vendor/): внешние CDN в России работают нестабильно -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -413,8 +413,8 @@ function shapeLine(p){const pl=plan(p);
 /* ---------- 3D ---------- */
 const T=window.THREE;
 let gl=null;
-try{ if(T&&T.OrbitControls) gl=init3D(); }catch(e){ console.error(e); gl=null; }
-if(!gl){ const d=document.createElement('p');d.className='nogl';d.textContent='3D-сцена не загрузилась. Письмо можно заполнить и без неё.';$('#scene').appendChild(d); }
+let glWhy='';try{ if(T&&T.OrbitControls) gl=init3D(); else glWhy='lib'; }catch(e){ console.error(e); gl=null; glWhy='webgl'; }
+if(!gl){ const d=document.createElement('p');d.className='nogl';d.textContent=glWhy==='webgl'?'Браузер не смог включить 3D (WebGL). Попробуйте другой браузер или включите аппаратное ускорение в настройках. Письмо можно заполнить и без 3D.':'3D-сцена не загрузилась — обновите страницу. Письмо можно заполнить и без неё.';$('#scene').appendChild(d); }
 
 function init3D(){
  const canvas=$('#c');
