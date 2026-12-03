@@ -2,6 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+/* тестовая версия: если что-то сломалось, внизу экрана появляется строка с ошибкой — её можно прислать скриншотом */
+(function(){var shown={};function bar(t){try{if(shown[t])return;shown[t]=1;var d=document.getElementById('diagbar');if(!d){d=document.createElement('div');d.id='diagbar';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#5a1d12;color:#fff;font:12px/1.35 -apple-system,system-ui,sans-serif;padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(d);d.textContent='Тестовая версия · пришлите скриншот этой строки\n'+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'')}d.textContent+='\n• '+t}catch(e){}}
+window.__diag=bar;window.addEventListener('error',function(e){bar((e.message||'ошибка загрузки')+(e.lineno?' (стр. '+e.lineno+':'+e.colno+')':'')+(e.target&&e.target!==window&&(e.target.src||e.target.href)?' '+(e.target.src||e.target.href):''))},true);
+window.addEventListener('unhandledrejection',function(e){bar('Promise: '+(e.reason&&(e.reason.message||e.reason)))});})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Собери подарок Деду Морозу</title>
 <meta name="description" content="Новогодний интерактив Human House: напишите письмо Деду Морозу — по ответам вырастет ваш каменный дом и украсится ёлка.">
@@ -413,15 +419,19 @@ function shapeLine(p){const pl=plan(p);
 /* ---------- 3D ---------- */
 const T=window.THREE;
 let gl=null;
-let glWhy='';try{ if(T&&T.OrbitControls) gl=init3D(); else glWhy='lib'; }catch(e){ console.error(e); gl=null; glWhy='webgl'; }
+let glWhy='';try{ if(T&&T.OrbitControls) gl=init3D(); else glWhy='lib'; }catch(e){ console.error(e); gl=null; glWhy='webgl'; if(window.__diag)window.__diag('3D: '+(e&&e.message||e)); }
+if(glWhy==='lib'&&window.__diag)window.__diag('three.js не загрузился: '+(T?'нет OrbitControls':'нет THREE'));
 if(!gl){ const d=document.createElement('p');d.className='nogl';d.textContent=glWhy==='webgl'?'Браузер не смог включить 3D (WebGL). Попробуйте другой браузер или включите аппаратное ускорение в настройках. Письмо можно заполнить и без 3D.':'3D-сцена не загрузилась — обновите страницу. Письмо можно заполнить и без неё.';$('#scene').appendChild(d); }
 
 function init3D(){
  const canvas=$('#c');
- const R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
- R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+ // телефоны (особенно iPhone на iOS 15–16): без сглаживания при плотном экране, без сохранения буфера, мягче тени — меньше памяти видеокарты
+ const MOB=/iP(hone|ad|od)|Android/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
+ const R=new T.WebGLRenderer({canvas,antialias:!(MOB&&devicePixelRatio>=2)});
+ R.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.5:1.75));
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(window.__diag)window.__diag('WebGL: контекст потерян (не хватило памяти видеокарты)');const d=document.createElement('p');d.className='nogl';d.textContent='3D-сцене не хватило памяти телефона — обновите страницу. Письмо можно заполнить и без 3D.';$('#scene').appendChild(d)},false);
  R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=.98;
- R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
+ R.shadowMap.enabled=true; R.shadowMap.type=MOB?T.PCFShadowMap:T.PCFSoftShadowMap;
  let seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
  const tex=(c,enc)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(enc!==false)t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t};
@@ -489,7 +499,7 @@ function init3D(){
  function baseScene(gm){
   const s=new T.Scene();s.background=sky;s.fog=new T.Fog(0x18242a,46,170);
   s.add(new T.HemisphereLight(0x7f97ba,0x141920,.46));
-  const moon=new T.DirectionalLight(0xc4d4f2,.66);moon.position.set(-24,36,26);moon.castShadow=true;const ms=innerWidth<860?1024:2048;moon.shadow.mapSize.set(ms,ms);
+  const moon=new T.DirectionalLight(0xc4d4f2,.66);moon.position.set(-24,36,26);moon.castShadow=true;const ms=(MOB||innerWidth<860)?1024:2048;moon.shadow.mapSize.set(ms,ms);
   const sc=moon.shadow.camera;sc.left=-34;sc.right=34;sc.top=34;sc.bottom=-34;sc.near=1;sc.far=140;moon.shadow.bias=-0.0005;moon.shadow.normalBias=.02;s.add(moon);s.add(moon.target);s.userData.moon=moon;
   const g=mesh(new T.PlaneGeometry(700,700),gm||M.ground,false);g.rotation.x=-Math.PI/2;s.add(g);
   const sp=new Float32Array(1500);for(let i=0;i<500;i++){const th=rnd()*Math.PI*2,ph=rnd()*Math.PI*.42,r=260;sp[i*3]=r*Math.sin(ph)*Math.cos(th);sp[i*3+1]=r*Math.cos(ph)+10;sp[i*3+2]=r*Math.sin(ph)*Math.sin(th)}
