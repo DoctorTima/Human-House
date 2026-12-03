@@ -284,7 +284,8 @@ label.f{display:block;font-size:14px;color:var(--chalk3);margin:12px 0 6px}
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
 <script>
-{
+/* приложение в функции, а не в голом блоке { }: Safari до 16.4 не видел из функций внутри блока его const ($, QS…) */
+(function(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1105,7 +1106,7 @@ async function saveShared(){if(!db||!uid)return;try{const ref=db.collection('hou
 
 function start(data){if(data&&data.view){Object.assign(st,data);if(['build','result','contact'].includes(st.view)&&answered()===N){st.view='build'}else if(st.view==='map')st.view='intro'}render(1)}
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
-}
+})();
 </script>
 </body>
 </html>
