@@ -493,6 +493,74 @@ function init3D(){
  const mesh=(g,m,sh=true)=>{const o=new T.Mesh(g,m);o.castShadow=sh;o.receiveShadow=true;return o};
  const box=(w,h,d,m,sh)=>mesh(new T.BoxGeometry(w,h,d),m,sh);
  const halo=(col,s)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:glow,color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.55}));sp.scale.set(s,s,s);return sp};
+ /* --- новогоднее: огоньки-гирлянды (точки со свечением — одна отрисовка на гирлянду), венки, световые олени с санями, снеговик, салют --- */
+ const LW=[1,.8,.52],LPAL=[[1,.74,.34],[1,.3,.22],[.45,.95,.55],[1,.74,.34],[.5,.68,1]];
+ // на карте огоньки задаются в пикселях экрана — видны и издалека, и вблизи
+ const ptsM=(size,op,px)=>new T.PointsMaterial({size:px?size*R.getPixelRatio():size,map:glow,vertexColors:true,transparent:true,opacity:op||1,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:!px});
+ const LM={house:ptsM(.66),fence:ptsM(.6),deer:ptsM(.4),vHouse:ptsM(3.2,1,1),vStreetA:ptsM(4,1,1),vStreetB:ptsM(4,1,1),vLamp:ptsM(12,.8,1),vTree:ptsM(4.5,1,1),vDeer:ptsM(3,1,1)};
+ function lightPts(L,m){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(L.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(L.col,3));const p=new T.Points(g,m);p.frustumCulled=false;p.renderOrder=3;return p}
+ // нить огоньков от a до b; провисает между «клипсами» через clip м
+ function strand(L,a,b,step,sag,clip,colF){const len=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const n=Math.max(1,Math.round(len/step));const cl=clip?Math.max(1,Math.round(len/clip)):1;
+  for(let i=0;i<=n;i++){const t=i/n,u=(t*cl)%1,sg=sag*4*u*(1-u);L.pos.push(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sg,a[2]+(b[2]-a[2])*t);const c=colF?colF(i):LW;L.col.push(c[0],c[1],c[2])}}
+ M.bow=new T.MeshStandardMaterial({color:0xa82a1f,roughness:.55});M.snowB=new T.MeshStandardMaterial({color:0xf2f5fa,roughness:.9});M.carrot=new T.MeshStandardMaterial({color:0xe0702a,roughness:.6});
+ const giftM=[0xBC4F2B,0xE8B566,0x2f6b4f,0xF3F0E7].map(c=>new T.MeshStandardMaterial({color:c,roughness:.6}));
+ // еловый венок с красным бантом; смотрит в +z
+ function wreath(r,lite){const g=new T.Group();g.add(mesh(new T.TorusGeometry(r,r*.3,lite?4:6,lite?10:18),M.pine,false));if(lite){const kn=box(r*.7,r*.3,r*.2,M.bow,false);kn.position.set(0,-r*.95,r*.14);g.add(kn);return g}
+  const b1=box(r*.55,r*.32,r*.2,M.bow,false);b1.position.set(-r*.3,-r*.95,r*.14);b1.rotation.z=.5;g.add(b1);const b2=box(r*.55,r*.32,r*.2,M.bow,false);b2.position.set(r*.3,-r*.95,r*.14);b2.rotation.z=-.5;g.add(b2);
+  const kn=box(r*.22,r*.22,r*.24,M.bow,false);kn.position.set(0,-r*.95,r*.16);g.add(kn);
+  [[.72,.38,M.bow],[-.62,.55,M.gold],[.12,.97,M.bow],[-.86,-.28,M.gold],[.9,-.2,M.bow]].forEach(([a,b,m])=>{const be=mesh(new T.SphereGeometry(r*.09,6,4),m,false);be.position.set(a*r,b*r,r*.24);g.add(be)});return g}
+ // световая фигура: тонкие трубки + огоньки вдоль них
+ const tubeM=new T.MeshBasicMaterial({color:0xfff0cf});
+ function lineFig(lines,L,r){const g=new T.Group();const up=new T.Vector3(0,1,0);
+  lines.forEach(pl=>{for(let i=0;i<pl.length-1;i++){const a=new T.Vector3(...pl[i]),b=new T.Vector3(...pl[i+1]);const d=b.clone().sub(a);const len=d.length();if(len<1e-4)continue;
+   const c=new T.Mesh(new T.CylinderGeometry(r,r,len,4,1,true),tubeM);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(up,d.normalize());g.add(c);
+   const n=Math.max(1,Math.round(len/.1));for(let k=0;k<n;k++){const t=k/n;L.pos.push(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);L.col.push(1,.86,.62)}}});
+  return mergeAll(g,false)}
+ // олень — силуэт из световой трубки, идёт в +x
+ function deerLines(ox,s){const P=(x,y,z=0)=>[ox+x*s,y*s,z*s];return [
+  [P(-.5,.95),P(-.1,1),P(.35,1)],[P(-.5,.95),P(-.6,.84),P(-.56,.7),P(-.45,.62),P(.3,.62),P(.42,.7),P(.45,.86),P(.35,1)],
+  [P(.33,.99),P(.5,1.3)],[P(.45,.86),P(.62,1.2)],[P(.5,1.3),P(.62,1.36),P(.82,1.28),P(.84,1.21),P(.62,1.2)],[P(.56,1.34),P(.47,1.43)],
+  [P(.57,1.36),P(.52,1.56),P(.42,1.7),P(.3,1.78)],[P(.52,1.56),P(.62,1.69)],[P(.45,1.66),P(.5,1.8)],[P(.62,1.36),P(.62,1.55),P(.55,1.72),P(.45,1.84)],[P(.61,1.58),P(.72,1.7)],
+  [P(.3,.63),P(.28,.63,.08),P(.31,.33,.08),P(.29,0,.08)],[P(.22,.63),P(.2,.63,-.08),P(.16,.33,-.08),P(.18,0,-.08)],
+  [P(-.36,.64),P(-.36,.65,.08),P(-.41,.34,.08),P(-.36,0,.08)],[P(-.46,.64),P(-.46,.66,-.08),P(-.53,.36,-.08),P(-.46,0,-.08)],[P(-.57,.9),P(-.65,.97)]]}
+ function sleighLines(s){const L=[];[-.36,.36].forEach(z=>{const P=(x,y)=>[x*s,y*s,z*s];
+   L.push([P(-1,.05),P(.75,.05),P(.95,.16),P(1.02,.36),P(.92,.48),P(.82,.42)]);
+   L.push([P(-.85,.3),P(-.95,1.02),P(-.78,1.1),P(-.62,.98),P(-.5,.74),P(.42,.74),P(.72,.94),P(.84,.86),P(.62,.3),P(-.85,.3)]);
+   L.push([P(-.55,.05),P(-.55,.3)]);L.push([P(.35,.05),P(.35,.3)])});
+  [[-.95,1.02],[-.85,.3],[.84,.86],[.62,.3],[-1,.05],[.75,.05]].forEach(([x,y])=>L.push([[x*s,y*s,-.36*s],[x*s,y*s,.36*s]]));return L}
+ // сани Деда Мороза с подарками и мешком, впереди — два световых оленя; упряжка идёт в +x, сани в начале координат
+ function deerTeam(s,ptsMat){const L={pos:[],col:[]};const lines=[...sleighLines(s),...deerLines(1.95*s,s),...deerLines(3.35*s,s)];
+  [-.36,.36].forEach(z=>lines.push([[.84*s,.86*s,z*s],[2.37*s,.8*s,0]]));lines.push([[2.42*s,.8*s,0],[2.8*s,.92*s,0]]);
+  const g=new T.Group();g.add(lineFig(lines,L,.022*s));
+  [[-.42,.34,.05,0],[-.05,.27,.14,1],[.16,.22,-.12,2],[-.2,.2,-.16,3]].forEach(([x,b,z,k])=>{const gb=mesh(new T.BoxGeometry(b*s,b*s,b*s),giftM[k]);gb.position.set(x*s,(.74+b/2)*s,z*s);gb.rotation.y=k*.4;g.add(gb);
+   const rb=box(b*s*1.02,b*s*1.02,.04*s,k===1?M.bow:M.gold,false);rb.position.copy(gb.position);rb.rotation.y=gb.rotation.y;g.add(rb)});
+  const sack=mesh(new T.SphereGeometry(.34*s,12,9),M.bow);sack.scale.set(1,1.2,.95);sack.position.set(-.66*s,1.06*s,0);g.add(sack);const tie=mesh(new T.ConeGeometry(.12*s,.22*s,8),M.bow,false);tie.position.set(-.66*s,1.52*s,0);g.add(tie);
+  g.add(lightPts(L,ptsMat));return g}
+ function snowman(){const g=new T.Group();
+  [[.5,.45],[.36,1.18],[.25,1.7]].forEach(([r,y])=>{const b=mesh(new T.SphereGeometry(r,16,12),M.snowB);b.position.y=y;g.add(b)});
+  const nose=mesh(new T.ConeGeometry(.055,.3,8),M.carrot,false);nose.rotation.x=Math.PI/2;nose.position.set(0,1.7,.38);g.add(nose);
+  [-.09,.09].forEach(x=>{const e=mesh(new T.SphereGeometry(.035,6,4),M.metal,false);e.position.set(x,1.79,.22);g.add(e)});
+  [1.05,1.2,1.35].forEach(y=>{const bt=mesh(new T.SphereGeometry(.04,6,4),M.metal,false);bt.position.set(0,y,Math.sqrt(Math.max(0,.1296-(y-1.18)*(y-1.18)))+.01);g.add(bt)});
+  const sc=mesh(new T.TorusGeometry(.25,.07,6,16),M.bow,false);sc.rotation.x=Math.PI/2;sc.position.y=1.46;g.add(sc);const tl=box(.12,.36,.05,M.bow,false);tl.position.set(.14,1.3,.25);tl.rotation.z=.2;g.add(tl);
+  const hb=mesh(new T.CylinderGeometry(.22,.22,.04,14),M.metal);hb.position.y=1.93;g.add(hb);const ht=mesh(new T.CylinderGeometry(.14,.16,.3,14),M.metal);ht.position.y=2.09;g.add(ht);return g}
+ // салют: несколько вспышек-частиц, переиспользуются
+ function salute(scene,sc){const N=MOB?60:90;const pool=[];const COLS=[0xffd27a,0xff6a4a,0x8fe3a5,0x9cc4ff,0xfff3e0];
+  for(let i=0;i<4;i++){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*3),3));const m=new T.PointsMaterial({size:1.1*sc,map:glow,color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true,fog:false});const p=new T.Points(g,m);p.frustumCulled=false;p.visible=false;p.renderOrder=4;scene.add(p);pool.push({p,v:new Float32Array(N*3),t0:0,on:false})}
+  return {fire(x,y,z){const f=pool.find(q=>!q.on);if(!f)return;f.on=true;f.t0=now();f.p.material.color.setHex(COLS[Math.floor(Math.random()*COLS.length)]);const a=f.p.geometry.attributes.position;
+    for(let i=0;i<N;i++){const u=Math.random()*2-1,th=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u),sp=(9+Math.random()*2.5)*sc;f.v[i*3]=q*Math.cos(th)*sp;f.v[i*3+1]=u*sp;f.v[i*3+2]=q*Math.sin(th)*sp;a.setXYZ(i,x,y,z)}a.needsUpdate=true;f.p.visible=true},
+   step(t,dt){pool.forEach(f=>{if(!f.on)return;const k=(t-f.t0)/1800;if(k>=1){f.on=false;f.p.visible=false;return}const a=f.p.geometry.attributes.position,dr=Math.pow(.1,dt),gv=3.2*sc*dt;
+    for(let i=0;i<N;i++){const j=i*3;f.v[j]*=dr;f.v[j+1]=f.v[j+1]*dr-gv;f.v[j+2]*=dr;a.setXYZ(i,a.getX(i)+f.v[j]*dt,a.getY(i)+f.v[j+1]*dt,a.getZ(i)+f.v[j+2]*dt)}a.needsUpdate=true;f.p.material.opacity=k<.06?k/.06:Math.pow(1-k,1.5)})}}}
+ // огоньки дома: карнизы и контур фронтонов (у двухэтажного — по свесу вальмы)
+ function houseLights(pl,L,lite){const st=lite?.55:.28,sg=lite?0:.07;
+  const eave=b=>{const y=.5+b.H-.17;if(b.ax==='x'){strand(L,[b.x0+.1,y,b.z1+.16],[b.x1-.1,y,b.z1+.16],st,sg,1.3);strand(L,[b.x0+.1,y,b.z0-.16],[b.x1-.1,y,b.z0-.16],st,sg,1.3)}
+   else{strand(L,[b.x0-.16,y,b.z0+.1],[b.x0-.16,y,b.z1-.1],st,sg,1.3);strand(L,[b.x1+.16,y,b.z0+.1],[b.x1+.16,y,b.z1-.1],st,sg,1.3)}};
+  const gable=(b,end)=>{const span=b.ax==='z'?b.x1-b.x0:b.z1-b.z0,top=.5+b.H,dp=.4/Math.cos(PITCH),cw=.64,ch=.42,a=span/2*TAN+dp-(cw/2)*TAN;
+   const P2=[[-span/2+.06,dp-.14],[-cw/2-.02,a-.14],[-cw/2+.06,a+ch-.1],[cw/2-.06,a+ch-.1],[cw/2+.02,a-.14],[span/2-.06,dp-.14]];
+   const to3=([u,v])=>b.ax==='z'?[(b.x0+b.x1)/2+u,top+v,end?b.z1+.09:b.z0-.09]:[end?b.x1+.09:b.x0-.07,top+v,(b.z0+b.z1)/2+u];
+   for(let i=0;i<P2.length-1;i++)strand(L,to3(P2[i]),to3(P2[i+1]),st,0,0)};
+  if(!pl.fl){[pl.C,pl.WL,pl.WR].forEach(b=>b&&eave(b));gable(pl.C,0);if(pl.glassEnd!=='R')gable(pl.C,1);[pl.WL,pl.WR].forEach(b=>b&&gable(b,1))}
+  else{const {M2,W,Lm,Dm}=pl;const TN=Math.tan(15*Math.PI/180),ov=1,y=.5+M2.H-ov*TN-.3;const r=[[-ov,y,-ov],[Lm+ov,y,-ov],[Lm+ov,y,Dm+ov],[-ov,y,Dm+ov],[-ov,y,-ov]];for(let i=0;i<4;i++)strand(L,r[i],r[i+1],st,sg*1.4,1.6);
+   if(W){const o=.8,yw=.5+W.H-o*TN-.25,z0=Dm+ov+.25;strand(L,[W.x0-o,yw,z0],[W.x0-o,yw,W.z1+o],st,sg,1.4);strand(L,[W.x0-o,yw,W.z1+o],[W.x1+o,yw,W.z1+o],st,sg,1.4);strand(L,[W.x1+o,yw,W.z1+o],[W.x1+o,yw,z0],st,sg,1.4)}}}
  const ROT={'+z':0,'+x':Math.PI/2,'-x':-Math.PI/2,'-z':Math.PI};
  const OUT={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]};
 
@@ -505,7 +573,7 @@ function init3D(){
   const g=mesh(new T.PlaneGeometry(700,700),gm||M.ground,false);g.rotation.x=-Math.PI/2;s.add(g);
   const sp=new Float32Array(1500);for(let i=0;i<500;i++){const th=rnd()*Math.PI*2,ph=rnd()*Math.PI*.42,r=260;sp[i*3]=r*Math.sin(ph)*Math.cos(th);sp[i*3+1]=r*Math.cos(ph)+10;sp[i*3+2]=r*Math.sin(ph)*Math.sin(th)}
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));
-  s.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:1.1,sizeAttenuation:true,transparent:true,opacity:.75,fog:false})));
+  s.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,map:glow,size:1.6,sizeAttenuation:true,transparent:true,opacity:.8,depthWrite:false,fog:false})));
   const m=halo(0xfff3da,44);m.material.opacity=.85;m.position.set(-90,95,-150);m.material.fog=false;s.add(m);
   return s;
  }
@@ -513,6 +581,7 @@ function init3D(){
  function forest(s,r0,r1,n){const root=new T.Group();for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,r=r0+rnd()*(r1-r0),k=1.3+rnd()*2.8;const t=pine(k);t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);root.add(t)}s.add(mergeAll(root,false))}
 
  const S=baseScene(); forest(S,44,100,120);
+ const fwS=salute(S,1.5);let shots=[],fwV=null,fwNext=0;
  const cam=new T.PerspectiveCamera(40,1,.1,700);cam.position.set(20,10,30);
  const ctl=new T.OrbitControls(cam,canvas);ctl.target.set(0,2.6,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=14;ctl.maxDistance=80;ctl.maxPolarAngle=1.42;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.3;
  const warmA=new T.PointLight(0xffa850,1.1,15,2);S.add(warmA);
@@ -662,6 +731,7 @@ function init3D(){
   if(pl.banya&&st0>=3){const t=pl.banya;const bk={x0:t.x0,x1:t.x1,z0:t.z0,z1:t.z1,H:2.4,ax:'z'};const b=block(bk,{lite,roof:true,wm:M.timber,gm:M.timber,ovE:.3,ovG:.25,classic:1});const bg=new T.Group();bg.add(b.body);bg.add(b.roof);
    const dr=box(.9,2,.08,M.frame);dr.position.set(t.x0+1.1,.5+1,t.z1+.04);bg.add(dr);const bw=win(.9,.55,lit,{lite,lintel:false});put(bg,bw,t.x1-1.2,.5+1.5,t.z1+.01,'+z');
    const fl=mesh(new T.CylinderGeometry(.13,.13,1.6,12),M.metal);const fx=t.x0+(t.x1-t.x0)*.7,fzz=t.z0+1.2;fl.position.set(fx,.5+2.4+(t.x1-fx)*TAN+.4,fzz);bg.add(fl);bg.userData.chim=new T.Vector3(fx,fl.position.y+.85,fzz);add('banya',bg)}
+  const HL={pos:[],col:[]},FL={pos:[],col:[]};
   // участок: квадратный забор; сад — спереди, въезд и навес — сзади
   const ba=pl.bbAll;const fx0=ba.x0-4,fx1=ba.x1+4,fz0=ba.z0-3.2,fz1=ba.z1+5.5;const cp=pl.carport;const gx=(cp.x0+cp.x1)/2;
   if(p.fence&&st0>=8){const f=new T.Group();
@@ -671,6 +741,9 @@ function init3D(){
     if(!lite){const n=Math.floor(len/2.4);for(let i=1;i<n;i++){const t=i/n;const po=box(.07,1.2,.07,M.metal,false);po.position.set(x0+(x1-x0)*t,.6,z0+(z1-z0)*t);f.add(po)}}};
    [[fx0,fz0],[fx1,fz0],[fx0,fz1],[fx1,fz1],[gx-2,fz0],[gx+2,fz0]].forEach(([x,z])=>pier(x,z));
    run(fx0,fz1,fx1,fz1);run(fx0,fz0,fx0,fz1);run(fx1,fz0,fx1,fz1);run(fx0,fz0,gx-2,fz0);run(gx+2,fz0,fx1,fz0);
+   // гирлянда по забору — цветная, провисает между столбиками; венки на столбах у ворот и по углам сада
+   [[fx0,fz1,fx1,fz1],[fx0,fz0,fx0,fz1],[fx1,fz0,fx1,fz1],[fx0,fz0,gx-2,fz0],[gx+2,fz0,fx1,fz0]].forEach(([x0,z0,x1,z1],k)=>strand(FL,[x0,1.14,z0],[x1,1.14,z1],lite?.8:.4,.13,2.4,i=>LPAL[(i+k)%LPAL.length]));
+   if(!lite){f.add(lightPts(FL,LM.fence));[[fx0,fz1,0],[fx1,fz1,0],[gx-2,fz0,Math.PI],[gx+2,fz0,Math.PI]].forEach(([x,z,ry])=>{const w=wreath(.25);w.rotation.y=ry;w.position.set(x,1.02,z+(ry?-.25:.25));f.add(w)})}
    if(!lite){[-2,2].forEach(dx=>{const lb=box(.16,.2,.16,M.warm,false);lb.position.set(gx+dx,1.75,fz0);f.add(lb);const h=halo(0xffb35c,1.6);h.position.set(gx+dx,1.8,fz0);f.add(h)})}
    const dl=cp.z0-fz0;const drv=box(3.3,.04,dl+.2,M.pave,false);drv.position.set(gx,.02,fz0+dl/2);f.add(drv);const pad=box(cp.x1-cp.x0,.04,cp.z1-cp.z0,M.pave,false);pad.position.set(gx,.02,(cp.z0+cp.z1)/2);f.add(pad);
    const dx=pl.door.x;if(!pl.fl){const x0=cp.x0-.3;for(let x=x0,dir=Math.sign(dx-x0)||1;Math.abs(x-dx)>.6;x+=dir){const st2=box(.7,.05,1.1,M.pave,false);st2.position.set(x,.03,-2.75);f.add(st2)}}
@@ -680,8 +753,14 @@ function init3D(){
   if(p.lamps&&st0>=9&&!lite){const lg=new T.Group();const gz=pl.garden.z+1.8;const bl=(x,z)=>{const po=box(.16,.75,.16,M.metal);po.position.set(x,.375,z);lg.add(po);const tp=box(.17,.12,.17,M.warm,false);tp.position.set(x,.7,z);lg.add(tp);const h=halo(0xffb35c,1.1);h.position.set(x,.75,z);lg.add(h);const pm=new T.Mesh(new T.PlaneGeometry(2.4,2.4),M.pool);pm.rotation.x=-Math.PI/2;pm.position.set(x,.05,z);lg.add(pm)};
    const hw=(pl.fl?pl.Lm-(pl.W?pl.W.x1:0):(pl.xb-pl.xa))/2;[-1,-.35,.35,1].forEach(k=>bl(pl.garden.x+k*Math.max(2,hw-1),gz));bl(pl.tree.x+2.6,pl.tree.z);
    for(let z=-2.6,i=0;z>fz0+1.5;z-=3,i++)bl(gx+(i%2?1.9:-1.9),z);add('lamps',lg)}
+  // новогоднее: огоньки на доме, снеговик у ёлки, сани Деда Мороза с оленями в саду
+  if(roofOn)houseLights(pl,HL,lite);
+  if(!lite){
+   if(HL.pos.length)add('lights',lightPts(HL,LM.house));
+   if(st0>=4){const sm=snowman();const side=pl.tree.x<pl.cx?1:-1;sm.position.set(pl.tree.x+side*1.7,0,pl.tree.z+2.7);sm.rotation.y=.46;add('snowman',sm)}
+   if(st0>=9){const dir=pl.tree.x<pl.garden.x?-1:1;const tm2=deerTeam(1.25,LM.deer);tm2.rotation.y=dir<0?Math.PI:0;tm2.position.set(pl.garden.x-dir*2,0,fz1-2.8);add('deer',tm2)}}
   bakeUV(G);
-  return {G,pl,parts};
+  return {G,pl,parts,lights:{h:HL,f:FL}};
  }
  function chimney(x,ry,z){const cg=new T.Group();const top=ry+1.05;const c=mesh(wuv(new T.BoxGeometry(.9,3.2,.62),1),M.brick);c.position.set(x,top-1.6,z);cg.add(c);
   const cb=mesh(buv(new T.BoxGeometry(1.02,.22,.74),.22),M.soldier,false);cb.position.set(x,top-.11,z);cg.add(cb);const cap=box(1.1,.1,.82,M.metal);cap.position.set(x,top+.05,z);cg.add(cap);const csn=box(1.0,.1,.72,M.snow,false);csn.position.set(x,top+.14,z);cg.add(csn);
@@ -826,7 +905,7 @@ function init3D(){
   if(changed&&mode==='letter'&&!fly){const off=cam.position.clone().sub(ctl.target);if(off.length()<1)off.copy(DIR);off.normalize().multiplyScalar(nd);flyTo(cam,new T.Vector3(0,2.6,0).add(off),new T.Vector3(0,2.6,0),900)}
  }
  function setToys(list,dropLast){toys.forEach(t=>t.parent&&t.parent.remove(t));toys=[];list.forEach((c,i)=>addToy(tree,i,c,dropLast&&i===list.length-1,false))}
- function setFinal(on){if(on&&!star){star=addStar(tree);pop(star,'d')}if(!on&&star){tree.remove(star);star=null}
+ function setFinal(on){if(on&&!star){star=addStar(tree);pop(star,'d');if(!reduce){const t0=now();shots=[[700,-12,16,-34],[1300,9,18.5,-38],[2000,-2,20,-40],[2600,15,15.5,-32]].map(([d,x,y,z])=>({t:t0+d,x,y,z}))}}if(!on&&star){tree.remove(star);star=null}
   if(on&&!garland.length)garland=addGarland(tree,false);if(!on&&garland.length&&!(cur&&cur.p.yard)){garland.forEach(g=>tree.remove(g));garland=[]}}
  function setYard(on){if(on&&!garland.length)garland=addGarland(tree,false)}
 
@@ -835,22 +914,44 @@ function init3D(){
  const SP=46;
  function buildVillage(list,meIdx){
   V=baseScene(new T.MeshStandardMaterial({color:0x7f8c9e,map:snowT,roughness:1}));V.fog=new T.Fog(0x18242a,190,560);V.userData.moon.castShadow=false;seed=99;forest(V,190,280,150);
-  const cols=7;const rows=Math.ceil(list.length/cols);const root=new T.Group();
+  const cols=7;const rows=Math.ceil((list.length+1)/cols);const skip=Math.floor((rows-1)/2)*cols+Math.floor(cols/2);const lay0={cols,rows,sp:SP,skip};const root=new T.Group();
+  const VH={pos:[],col:[]};
   for(let r=0;r<=rows;r++){const rd=mesh(new T.PlaneGeometry(cols*SP+30,5),M.pave,false);rd.rotation.x=-Math.PI/2;rd.position.set(0,.02,(r-rows/2)*SP);root.add(rd)}
   vhits=[];
-  list.forEach((h,i)=>{const r=Math.floor(i/cols),c=i%cols;const x=(c-(cols-1)/2)*SP,z=(r-(rows-1)/2)*SP;
+  list.forEach((h,i)=>{const [r,c]=cellOf(i,lay0);const x=(c-(cols-1)/2)*SP,z=(r-(rows-1)/2)*SP;
    const p=params(h.a,h.fl);const b=buildHouse(p,{stage:9,lite:true});const pl=b.pl;const g=new T.Group();g.add(b.G);b.G.position.set(-pl.cx,0,-pl.cz);
    const t=makeTree(.95,true);t.position.set(pl.tree.x-pl.cx,0,pl.tree.z-pl.cz);g.add(t);h.a.slice(0,6).forEach((ai,k)=>{if(ai>=0)addToy(t,k,QS[k].o[ai].c,false,true)});addGarland(t,true);
    g.position.set(x,0,z);root.add(g);
+   [b.lights.h,b.lights.f].forEach(L=>{for(let k=0;k<L.pos.length;k+=3){VH.pos.push(L.pos[k]-pl.cx+x,L.pos[k+1],L.pos[k+2]-pl.cz+z);VH.col.push(L.col[k],L.col[k+1],L.col[k+2])}});
    const hb=new T.Mesh(new T.BoxGeometry(pl.bb.x1-pl.bb.x0+6,10,pl.bb.z1-pl.bb.z0+8),new T.MeshBasicMaterial({visible:false}));hb.position.set(x,5,z);hb.userData.i=i;V.add(hb);vhits.push(hb);
    if(i===meIdx){const rr=pl.r+3;const ring=new T.Mesh(new T.RingGeometry(rr,rr+.8,64),M.gold);ring.rotation.x=-Math.PI/2;ring.position.set(x,.08,z);V.add(ring);const h2=halo(0xE8B566,26);h2.position.set(x,7,z);h2.material.opacity=.22;V.add(h2)}
   });
+  // улицы: фонари, гирлянды вдоль дорог и растяжки через дорогу
+  const SL={pos:[],col:[]},SA={pos:[],col:[]},SB={pos:[],col:[]};const half=(cols*SP+30)/2,LP=SP/3;
+  for(let r=0;r<=rows;r++){const zr=(r-rows/2)*SP;[-3.4,3.4].forEach((dz,side)=>{let prev=null,idx=0;for(let x=-half+6;x<=half-6;x+=LP,idx++){const z=zr+dz;
+    const po=box(.3,4.4,.3,M.metal,false);po.position.set(x,2.2,z);root.add(po);const hd=box(.62,.55,.62,M.warm,false);hd.position.set(x,4.62,z);root.add(hd);if(idx%3===1){const wr=wreath(.42,true);wr.rotation.y=side?Math.PI:0;wr.position.set(x,3.5,z+(side?-.2:.2));root.add(wr)}
+    SL.pos.push(x,4.7,z);SL.col.push(1,.72,.4);const pm=new T.Mesh(new T.PlaneGeometry(8,8),M.pool);pm.rotation.x=-Math.PI/2;pm.position.set(x,.06,z);root.add(pm);
+    if(prev)strand(idx%2?SA:SB,[prev[0],4.25,prev[1]],[x,4.25,z],1.35,1.1,0,i=>LPAL[(i+idx)%LPAL.length]);
+    if(side===0&&idx%2===0)strand(idx%4?SA:SB,[x,4.35,z],[x,4.35,zr+3.4],1.1,1.3,0,i=>LPAL[(i*2+idx+1)%LPAL.length]);
+    prev=[x,z]}})}
+  // площадь в центре деревни: главная ёлка, сани Деда Мороза, снеговики
+  const pr=Math.floor(skip/cols),pc=skip%cols,px=(pc-(cols-1)/2)*SP,pz=(pr-(rows-1)/2)*SP;
+  const sq=mesh(new T.CircleGeometry(15,40),M.pave,false);sq.rotation.x=-Math.PI/2;sq.position.set(px,.03,pz);root.add(sq);
+  const big=makeTree(3.3,true);big.position.set(px,0,pz-2);['#BC4F2B','#E8B566','#F3F0E7','#C9A27E','#E8B566','#BC4F2B','#7FA88B','#E8B566','#BC4F2B','#F3F0E7','#E8B566','#BC4F2B'].forEach((c,k)=>addToy(big,k,c,false,true));addGarland(big,true);addStar(big);V.add(big);
+  const BT={pos:[],col:[]};for(let i=0;i<260;i++){const f=i/260,k=3.3;const y=(.7+f*4.75)*k,rr=(1.62*(1-f)+.2)*k,a=f*Math.PI*13;BT.pos.push(px+Math.cos(a)*rr,y,pz-2+Math.sin(a)*rr);const c=LPAL[i%LPAL.length];BT.col.push(c[0],c[1],c[2])}V.add(lightPts(BT,LM.vTree));
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3;const x=px+Math.cos(a)*13.5,z=pz+Math.sin(a)*13.5;const po=box(.3,4.4,.3,M.metal,false);po.position.set(x,2.2,z);root.add(po);const hd=box(.62,.55,.62,M.warm,false);hd.position.set(x,4.62,z);root.add(hd);SL.pos.push(x,4.7,z);SL.col.push(1,.72,.4)}
+  const team=deerTeam(2.3,LM.vDeer);team.position.set(px-4.4,0,pz+8.5);V.add(team);
+  [[-9,-7],[9.5,-6]].forEach(([dx,dz])=>{const sm=snowman();sm.scale.setScalar(1.9);sm.position.set(px+dx,0,pz+dz);sm.rotation.y=.4;root.add(sm)});
+  V.add(lightPts(VH,LM.vHouse));V.add(lightPts(SA,LM.vStreetA));V.add(lightPts(SB,LM.vStreetB));V.add(lightPts(SL,LM.vLamp));
+  fwV=salute(V,4);fwNext=now()+700;
   V.add(mergeAll(root,false));
   if(!vcam){vcam=new T.PerspectiveCamera(40,1,.5,1100);vctl=new T.OrbitControls(vcam,canvas);vctl.enableDamping=true;vctl.maxPolarAngle=1.3;vctl.minDistance=30;vctl.maxDistance=380;vctl.autoRotate=!reduce;vctl.autoRotateSpeed=.22}
   vctl.enabled=false;vcam.position.set(0,140,200);vctl.target.set(0,0,0);
-  return {cols,sp:SP,rows};
+  return lay0;
  }
- function housePos(i,lay){const r=Math.floor(i/lay.cols),c=i%lay.cols;return new T.Vector3((c-(lay.cols-1)/2)*lay.sp,0,(r-(lay.rows-1)/2)*lay.sp)}
+ // центральная клетка деревни занята площадью с ёлкой — дома её пропускают
+ function cellOf(i,lay){const k=i>=lay.skip?i+1:i;return [Math.floor(k/lay.cols),k%lay.cols]}
+ function housePos(i,lay){const [r,c]=cellOf(i,lay);return new T.Vector3((c-(lay.cols-1)/2)*lay.sp,0,(r-(lay.rows-1)/2)*lay.sp)}
 
  let fly=null;
  function flyTo(c,pos,tgt,dur){fly={c,ctl:c===cam?ctl:vctl,p0:c.position.clone(),p1:pos,t0:(c===cam?ctl:vctl).target.clone(),t1:tgt,s:now(),d:dur||1200}}
@@ -870,8 +971,13 @@ function init3D(){
    garland.forEach((g,i)=>{g.material.color.setHex(Math.sin(t/300+i*1.7)>.2?0xffd27a:0x8a6a3a)});
    if(star)star.rotation.y=t/900;
    smoke.forEach(s=>{const c=s.userData.c;const top=c.localToWorld(c.userData.chim.clone());const ph=((t/3200)+s.userData.ph)%1;s.position.set(top.x+ph*1.2,top.y+ph*3.6,top.z-ph*.6);const sc=.6+ph*2.4;s.scale.set(sc,sc,sc);s.material.opacity=.3*(1-ph)*Math.min(1,ph*6)});
+   fwS.step(t,dt);while(shots.length&&t>=shots[0].t){const q=shots.shift();fwS.fire(q.x,q.y,q.z)}
+   LM.house.opacity=.82+.18*Math.sin(t/480);LM.fence.opacity=.7+.3*Math.sin(t/330+1.3);
    R.render(S,cam);
-  }else{vctl.update();updLabels();R.render(V,vcam)}
+  }else{vctl.update();updLabels();
+   if(fwV){fwV.step(t,dt);if(!reduce&&lay&&t>fwNext){fwV.fire((Math.random()-.5)*lay.cols*SP*.8,44+Math.random()*28,(Math.random()-.5)*lay.rows*SP*.8);fwNext=t+1200+Math.random()*2400}}
+   const ph=t/420;LM.vStreetA.opacity=.4+.6*Math.max(0,Math.sin(ph));LM.vStreetB.opacity=.4+.6*Math.max(0,-Math.sin(ph));
+   R.render(V,vcam)}
  }
  loop();
 
