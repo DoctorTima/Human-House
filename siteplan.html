@@ -327,7 +327,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
 .ph .s{color:var(--mut);font-size:8.6pt;margin-top:.6mm}
 .sheet table{width:100%;border-collapse:collapse}
 .sheet th{font-size:7.2pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tan);text-align:left;padding:1.2mm 2mm 1.2mm 0;border-bottom:1px solid var(--ink)}
-.sheet td{padding:1.5mm 2mm 1.5mm 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.sheet td{padding:1.1mm 2mm 1.1mm 0;border-bottom:1px solid var(--hair);vertical-align:top}
 .sheet .num{font-family:inherit;text-align:right;font-weight:600;padding-right:0}
 .sheet .warn{margin-top:4mm;font-size:8.4pt;color:#B3261E}
 @media print{
@@ -342,7 +342,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
   .sheetwrap:last-child .sheet{page-break-after:auto}
 }
 </style>
-<script src="./site-plan-core-v3.js"></script>
+<script src="./site-plan-core-v3.js?v=20261204"></script>
 </head>
 <body>
 <div id="app">
@@ -519,7 +519,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     var h = '';
     if (doc.building) {
       var E = C.elevInfo(doc);
-      if (E && E.n >= 2) h += '<button class="badge" data-act="step:slope" aria-label="Уклон — открыть шаг">' + '<span class="ic">' + ICON_SLOPE + '</span><span><b class="num">' + fmt(E.pct, 1) + ' % · ' + (E.dropMm / 10).toFixed(1).replace('.', ',') + ' см</b><span>уклон вниз от ' + E.hi.L + ' к ' + E.lo.L + ' · ТОФ — угол ' + E.hi.L + '</span></span></button>';
+      if (E && E.n >= 2) h += '<button class="badge" data-act="step:slope" aria-label="Уклон — открыть шаг">' + '<span class="ic">' + ICON_SLOPE + '</span><span><b class="num">' + fmt(E.pct, 1) + ' % · ' + E.dropMm + ' мм</b><span>уклон вниз от ' + E.hi.L + ' к ' + E.lo.L + ' · ТОФ — угол ' + E.hi.L + '</span></span></button>';
       else if (String(doc.meta.slopeMm || '').trim()) h += '<button class="badge" data-act="step:slope"><span class="ic">' + ICON_SLOPE + '</span><span><b class="num">перепад ' + esc(doc.meta.slopeMm) + ' мм</b><span>' + esc(doc.meta.slopeDir || 'направление не указано') + '</span></span></button>';
       else if (st.step !== 'slope') h += '<button class="badge empty" data-act="step:slope"><span class="ic">' + ICON_SLOPE + '</span><span><b>Уклон не задан</b><span>нажмите, чтобы ввести отметки</span></span></button>';
     }
@@ -565,6 +565,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
   }
   function go(step) {
     st.step = step; st.sel = null; st.pickV = st.pickS = null; st.place = null; st.pop = null;
+    if (step === 'slope' && B()) focusHouse(); /* мелкий дом на большом участке — крупнее, чтобы отметки не слипались */
     render(); panel.scrollTop = 0;
     if (isM() && SH.det !== 'half') shTo('half'); /* новый шаг: видны и схема, и его кнопки */
   }
@@ -635,7 +636,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
       return h + navBtns(1);
     }
     var ss = segList(), dims = C.houseDims(b);
-    h += '<div class="card soft"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-end"><div><span class="muted">Контур</span><div class="big" style="font-size:30px">' + fmt(dims.w) + ' × ' + fmt(dims.l) + '</div><span class="muted">метров · поворот ' + fmt(b.angle, 1) + '°</span></div></div></div>';
+    h += '<div class="card soft"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-end"><div><span class="muted">Контур</span><div class="big" style="font-size:30px">' + fmt(dims.w) + ' × ' + fmt(dims.l) + '</div><span class="muted">метров · поворот ' + fmt(b.angle, 2) + '°</span></div></div></div>';
     if (b.shape === 'poly') h += wallsPanel();
     else h += '<div class="grid2">' + field('Ширина, м', 'b.w', fmt(b.w), { type: 'num', commit: 1 }) + field('Глубина, м', 'b.l', fmt(b.l), { type: 'num', commit: 1 }) + '</div>';
     if (b.shape === 'L') h += '<div class="grid2">' + field('Вырез по ширине, м', 'b.cutW', fmt(b.cutW), { type: 'num', commit: 1 }) + field('Вырез по глубине, м', 'b.cutL', fmt(b.cutL), { type: 'num', commit: 1 }) + '</div>' +
@@ -644,7 +645,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     h += '<div><p class="lead" style="margin-bottom:8px">Поворот</p><div class="btns"><button class="btn sm" data-act="rot:-90">⟲ 90°</button><button class="btn sm" data-act="rot:90">⟳ 90°</button></div>' +
       '<p class="muted" style="margin:10px 0 6px">Параллельно стороне участка:</p><div class="chips">' + ss.map(function (s) { var on = Math.abs(normA(b.angle - segAngle(s))) < 0.05 || Math.abs(Math.abs(normA(b.angle - segAngle(s))) - 180) < 0.05; return '<button class="chip" data-act="alignSide:' + s.key + '" aria-pressed="' + on + '">' + s.n + (s.label ? ' · ' + esc(s.label) : '') + '</button>'; }).join('') + '</div></div>';
     h += field('Проект / название дома', 'b.name', b.name || '', {});
-    h += more('houseMore', 'Ещё: угол поворота, контур привязки', field('Поворот, °', 'b.angle', fmt(b.angle, 1), { type: 'num', commit: 1 }) +
+    h += more('houseMore', 'Ещё: угол поворота, контур привязки', field('Поворот, °', 'b.angle', fmt(b.angle, 2), { type: 'num', commit: 1 }) +
       '<label class="f">Контур для привязки<select data-f="b.ref" data-commit="1">' + [['walls', 'Наружные стены'], ['foundation', 'Фундамент'], ['other', 'Другое']].map(function (o) { return '<option value="' + o[0] + '"' + (b.ref === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
       '<button class="btn sm danger" data-act="delHouse">Удалить дом</button>');
     return h + navBtns(1);
@@ -894,11 +895,12 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     var ns = Object.keys(sides).length, okAll = tk.length >= 3 && ns >= 2;
     var slots = [0, 1, 2].map(function (i) { var vid = tk.filter(function (k) { return tie[k] === i + 1; })[0]; return '<div class="slot' + (vid ? ' on' : '') + '"><b>' + (vid ? letter(vid) : '—') + '</b><small>точка ' + (i + 1) + '</small></div>'; }).join('');
     h += '<div class="card ' + (okAll ? 'ok' : '') + '"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px"><h3>Точки привязки дома</h3><span class="muted">' + tk.length + ' из 3 · границ ' + ns + ' из 2</span></div><div class="slots">' + slots + '</div>' +
-      (okAll ? '<p class="muted" style="color:var(--ok)">Дом привязан в трёх точках к ' + ns + ' границам.</p>' : '<p class="muted">Нужны размеры от трёх разных углов дома хотя бы до двух границ участка.</p>') + '</div>';
+      (okAll ? '<p class="muted" style="color:var(--ok)">Дом привязан в трёх точках к ' + ns + ' границам.</p>' : '<p class="muted">Нужны размеры от трёх разных углов дома хотя бы до двух границ участка.</p>') +
+      Object.keys(sides).map(function (key) { var s = segByKey(key); if (!s) return ''; var sk = C.skewTo(doc, s); return '<p class="muted">' + (Math.abs(sk) < 0.005 ? 'Дом параллелен стороне ' + s.n : 'Дом под углом <b class="num">' + fmt(Math.abs(sk), 2) + '°</b> к стороне ' + s.n) + '</p>'; }).join('') + '</div>';
     var s1 = st.pickV ? 'done' : (st.pickS ? 'now' : 'now'), s2 = st.pickV || st.pickS ? 'now' : '';
     h += '<div class="card soft"><div class="how"><i class="' + (st.pickV ? 'done' : (st.pickS ? '' : 'now')) + '">1</i><span>Коснитесь угла дома' + (st.pickV ? ' — <b>' + letter(st.pickV) + '</b>' : '') + '</span>' +
       '<i class="' + (st.pickV ? 'now' : (st.pickS ? 'done' : '')) + '">2</i><span>Коснитесь границы участка' + (st.pickS ? ' — <b>' + (segByKey(st.pickS) || {}).n + '</b>' : '') + '</span>' +
-      '<i>3</i><span>Нажмите на число и впишите расстояние — дом сдвинется</span></div>' +
+      '<i>3</i><span>Нажмите на число и впишите замер — дом встанет по размерам, при разных числах от двух углов — под углом к границе</span></div>' +
       (st.pickV || st.pickS ? '<button class="btn sm" data-act="cancelPick">Отменить выбор</button>' : '') + '</div>';
     h += '<button class="btn ' + (doc.anchors.length ? '' : 'pri ') + 'wide" data-act="auto">' + (doc.anchors.length ? 'Заменить на 3 привязки автоматически' : 'Расставить 3 привязки автоматически') + '</button>';
     if (doc.anchors.length) {
@@ -906,10 +908,10 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
         var inf = C.anchorInfo(doc, a), on = st.pop && st.pop.type === 'anchor' && st.pop.id === a.id;
         if (inf.lost) return '<div class="li"><span class="t">Размер ' + (i + 1) + ': ' + esc(inf.why) + '</span><button class="ib" data-act="delAn:' + a.id + '" aria-label="Удалить">✕</button></div>';
         var who = a.src ? 'объект' : letter(a.v), to = a.kind === 'p2p' ? 'угол участка' : sideName(inf.seg), n = tie[a.v];
-        return '<div class="li' + (on ? ' sel' : '') + '"><button class="main" data-act="editAn:' + a.id + '"><span class="tag' + (n ? ' acc' : '') + '">' + who + '</span><span class="t">→ ' + esc(to) + '<small>' + (n ? 'точка ' + n + ' · ' : '') + 'нажмите, чтобы изменить</small></span><span class="v">' + fmt(inf.dist) + '</span></button><button class="ib" data-act="delAn:' + a.id + '" aria-label="Удалить размер">✕</button></div>';
+        return '<div class="li' + (on ? ' sel' : '') + '"><button class="main" data-act="editAn:' + a.id + '"><span class="tag' + (n ? ' acc' : '') + '">' + who + '</span><span class="t">→ ' + esc(to) + '<small>' + (n ? 'точка ' + n + ' · ' : '') + (C.anchorSet(doc, a) ? 'вписано' : 'по схеме — нажмите, чтобы вписать') + '</small></span><span class="v">' + fmt(inf.dist) + '</span></button><button class="ib" data-act="delAn:' + a.id + '" aria-label="Удалить размер">✕</button></div>';
       }).join('') + '</div>';
     }
-    h += more('anMore', 'Как считаются размеры', '<p class="muted">Размер — кратчайшее расстояние от угла дома до стороны участка (по перпендикуляру). Если перпендикуляр выходит за сторону, на схеме рисуется пунктир её продолжения. Вписанное число сдвигает дом перпендикулярно этой стороне; остальные размеры пересчитываются сами.</p>');
+    h += more('anMore', 'Как считаются размеры', '<p class="muted">Размер — кратчайшее расстояние от угла дома до стороны участка (по перпендикуляру). Если перпендикуляр выходит за сторону, на схеме рисуется пунктир её продолжения.</p><p class="muted">Дом ставится по всем точкам привязки сразу: вписанное число меняет только свой размер, остальные точки держат свои числа. Например, A → 4 = 4,00 и B → 4 = 3,80 — дом встанет чуть под углом к стороне 4, как на участке. Кнопка «Только сдвинуть» двигает дом без поворота — тогда меняются и другие размеры.</p>');
     return h + navBtns(2);
   }
 
@@ -925,7 +927,8 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     var ccx = W / 2, ccy = H / 2;
     hv.forEach(function (v, i) {
       var p = S(v), dx = p[0] - ccx, dy = p[1] - ccy, dl = Math.hypot(dx, dy) || 1, lx = p[0] + dx / dl * 26, ly = p[1] + dy / dl * 22, raw = (B().elev || {})[v.id], has = Number.isFinite(raw), hi = E && E.hi && E.hi.id === v.id && E.n >= 2;
-      s += '<g data-act="editElev:' + v.id + '" style="cursor:pointer"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="#292822"/><rect x="' + (lx - 30) + '" y="' + (ly - 15) + '" width="60" height="30" rx="8" fill="' + (hi ? '#BF512D' : '#fff') + '" stroke="' + (has ? (hi ? '#BF512D' : '#9C978B') : '#BF512D') + '" stroke-width="1.5"' + (has ? '' : ' stroke-dasharray="4 3"') + '/><text x="' + lx + '" y="' + (ly + 5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + (hi ? '#fff' : '#292822') + '" font-family="Golos Text, sans-serif">' + C.lt(i) + (has ? ' ' + fmt(raw, E && !E.rod ? 2 : 1) : ' ?') + '</text></g>';
+      var mt = C.lt(i) + (has ? ' ' + fmt(raw, E ? E.dec : 0) : ' ?'), mw = Math.max(60, mt.length * 8 + 14);
+      s += '<g data-act="editElev:' + v.id + '" style="cursor:pointer"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="#292822"/><rect x="' + (lx - mw / 2) + '" y="' + (ly - 15) + '" width="' + mw + '" height="30" rx="8" fill="' + (hi ? '#BF512D' : '#fff') + '" stroke="' + (has ? (hi ? '#BF512D' : '#9C978B') : '#BF512D') + '" stroke-width="1.5"' + (has ? '' : ' stroke-dasharray="4 3"') + '/><text x="' + lx + '" y="' + (ly + 5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + (hi ? '#fff' : '#292822') + '" font-family="Golos Text, sans-serif">' + mt + '</text></g>';
     });
     return s + '</svg>';
   }
@@ -933,14 +936,14 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     var h = head(3);
     if (!B()) return h + '<div class="card warn"><p class="lead">Сначала поставьте дом.</p><button class="btn pri" data-act="step:house">К дому</button></div>';
     var E = C.elevInfo(doc), rod = E.rod, hv = C.houseWorld(B()), ev = B().elev || {};
-    h += seg('emode', [['rod', 'Отсчёт по рейке, см'], ['abs', 'Отметки, м']], rod ? 'rod' : 'abs');
+    h += seg('emode', [['mm', 'Рейка, мм'], ['hmm', 'Отметки, мм'], ['abs', 'Отметки, м']], E.mode);
     if (E.n >= 2) {
       h += '<div class="card ok"><span class="muted" style="color:var(--ok)">Уклон в пятне застройки</span><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="big">' + fmt(E.pct, 1) + ' %</span><span class="lead num">' + fmt(E.deg, 1) + '°</span></div>' +
         '<p class="lead" style="font-weight:600">Перепад <b class="num">' + E.dropMm + ' мм</b> — вниз от угла <b>' + E.hi.L + '</b> к углу <b>' + E.lo.L + '</b> (' + fmt(E.dist, 1) + ' м)</p><p class="muted">ТОФ — угол ' + E.hi.L + ', самый высокий. Стрелка уклона показана на схеме.</p></div>';
     } else h += '<div class="card warn"><p class="lead">Впишите отсчёты хотя бы у двух углов</p><p class="muted">Лучше — у всех. Минимум — самый высокий и самый низкий угол.</p></div>';
     h += miniHouse(E);
-    h += '<div class="grid2">' + hv.map(function (v, i) { var raw = ev[v.id]; return '<label class="f">Угол ' + C.lt(i) + ', ' + (rod ? 'см' : 'м') + '<input data-elev="' + v.id + '" inputmode="decimal" class="num" value="' + (Number.isFinite(raw) ? fmt(raw, rod ? 1 : 3) : '') + '" placeholder="—"></label>'; }).join('') + '</div>';
-    h += '<p class="muted">' + (rod ? 'Отсчёт по рейке: чем меньше число, тем выше точка.' : 'Абсолютные или условные отметки: больше — выше.') + ' Угол на схеме тоже можно просто коснуться.</p>';
+    h += '<div class="grid2">' + hv.map(function (v, i) { var raw = ev[v.id], p = E.pts[i]; return '<label class="f">Угол ' + C.lt(i) + ', ' + E.unit + '<input data-elev="' + v.id + '" inputmode="decimal" class="num" value="' + (Number.isFinite(raw) ? fmt(raw, E.decIn) : '') + '" placeholder="—">' + (E.n >= 2 && p && p.rel != null ? '<span class="muted" style="font-weight:500;font-size:12.5px;margin-top:-2px">от ТОФ: ' + C.relMm(p.rel) + ' мм' + (E.hi.id === p.id ? ' · ТОФ' : '') + '</span>' : '') + '</label>'; }).join('') + '</div>';
+    h += '<p class="muted">' + ({ mm: 'Отсчёт по рейке в миллиметрах: больше число — ниже точка. Можно сразу писать перепад от самого высокого угла: там 0, у остальных — на сколько мм ниже.', hmm: 'Отметки в миллиметрах: больше — выше (например, 0 у репера, −135 ниже него).', abs: 'Абсолютные или условные отметки в метрах: больше — выше.', rod: 'Отсчёт по рейке в сантиметрах.' }[E.mode]) + ' Угол на схеме тоже можно просто коснуться. В акте у каждого угла — отметка от ТОФ в мм.</p>';
     h += more('slopeMore', 'Ещё: высота фундамента, перепад без нивелира', field('Верх фундамента над ТОФ, мм', 'm.tofH', doc.meta.tofH || '', { type: 'num', ph: 'например 300' }) +
       '<p class="muted">Нет нивелира? Запишите перепад на глаз — он попадёт в акт, но стрелки на схеме не будет.</p><div class="grid2">' + field('Перепад, мм', 'm.slopeMm', doc.meta.slopeMm || '', { type: 'num' }) + field('Направление', 'm.slopeDir', doc.meta.slopeDir || '', { ph: 'к дороге' }) + '</div>' +
       '<button class="btn sm danger" data-act="clearElev">Очистить все отметки</button>');
@@ -961,7 +964,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
   }
   function renderIcon(o, S) {
     var c = C.OBJ[o.type], k = c.k;
-    if (k === 'pt') return { well: '<circle cx="20" cy="14" r="8" fill="#fff" stroke="#4E6E7A" stroke-width="2"/><path d="M12 14h16M20 6v16" stroke="#4E6E7A" stroke-width="1.6"/>', septic: '<rect x="12" y="6" width="16" height="16" fill="#fff" stroke="#292822" stroke-width="2"/><path d="M12 22 28 6" stroke="#292822" stroke-width="1.4"/>', pole: '<circle cx="20" cy="14" r="8" fill="#fff" stroke="#292822" stroke-width="1.6"/><circle cx="20" cy="14" r="4" fill="#292822"/>', panel: '<rect x="11" y="8" width="18" height="12" fill="#fff" stroke="#292822" stroke-width="2"/><text x="20" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#292822">Щ</text>' }[o.type] || '<circle cx="20" cy="14" r="5" fill="#292822"/>';
+    if (k === 'pt') return { well: '<circle cx="20" cy="14" r="8" fill="#EDF3F9" stroke="#2D6A9F" stroke-width="2"/><path d="M12 14h16M20 6v16" stroke="#2D6A9F" stroke-width="1.6"/>', septic: '<rect x="12" y="6" width="16" height="16" fill="#F5EFE8" stroke="#7A5534" stroke-width="2"/><path d="M12 22 28 6" stroke="#7A5534" stroke-width="1.4"/>', pole: '<circle cx="20" cy="14" r="8" fill="#FBEDEE" stroke="#BE2D3C" stroke-width="1.6"/><circle cx="20" cy="14" r="4" fill="#BE2D3C"/>', panel: '<rect x="11" y="8" width="18" height="12" fill="#FBEDEE" stroke="#BE2D3C" stroke-width="2"/><text x="20" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#BE2D3C">Щ</text>' }[o.type] || '<circle cx="20" cy="14" r="5" fill="#292822"/>';
     if (k === 'text') return '<text x="20" y="19" text-anchor="middle" font-size="14" font-weight="800" fill="#292822">Аа</text>';
     if (k === 'line') {
       if (c.ditch) return '<path d="M4 11h32M4 17h32" stroke="#4E6E7A" stroke-width="2"/>';
@@ -969,8 +972,9 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
       if (c.gate) return '<path d="M8 14h24" stroke="#292822" stroke-width="5"/><path d="M6 9v10M34 9v10" stroke="#292822" stroke-width="1.6"/>';
       return '<path d="M5 14h26" stroke="#292822" stroke-width="2.6"/>' + (c.arrow ? '<path d="M28 8l8 6-8 6z" fill="#292822"/>' : '');
     }
-    if (k === 'slabs') return '<g fill="#ECE8DF" stroke="#292822" stroke-width="1.2"><rect x="4" y="5" width="10" height="18"/><rect x="15" y="5" width="10" height="18"/><rect x="26" y="5" width="10" height="18"/></g>';
+    if (k === 'slabs') return '<g fill="#DEDDD8" stroke="#7D7A72" stroke-width="1.2"><rect x="4" y="5" width="10" height="18"/><rect x="15" y="5" width="10" height="18"/><rect x="26" y="5" width="10" height="18"/></g>';
     if (k === 'circle' || k === 'ellipse') return '<ellipse cx="20" cy="14" rx="' + (k === 'circle' ? 10 : 14) + '" ry="10" fill="rgba(62,107,72,.12)" stroke="#3E6B48" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="20" cy="14" r="2.5" fill="#3E6B48"/>';
+    if (o.type === 'cabin') return '<rect x="6" y="6" width="28" height="16" fill="#F1E2BE" stroke="#8F7130" stroke-width="2"/>';
     return '<rect x="6" y="6" width="28" height="16" fill="#fff" stroke="#292822" stroke-width="2"/>';
   }
   function pObjects() {
@@ -1044,10 +1048,13 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     if (p.type === 'anchor') {
       var a = anchorById(p.id); if (!a) { st.pop = null; el.hidden = true; return; }
       var inf = C.anchorInfo(doc, a); if (inf.lost) { st.pop = null; el.hidden = true; return; }
-      h = '<button class="x" data-act="popClose" aria-label="Закрыть">×</button><h3>Размер: угол ' + letter(a.v) + ' → ' + esc(a.kind === 'p2p' ? 'угол участка' : sideName(inf.seg)) + '</h3>' +
+      var keep = a.src ? [] : C.poseKeep(doc, a), keepT = keep.map(function (o) { var i2 = C.anchorInfo(doc, o); return '<b>' + letter(o.v) + ' → ' + (o.kind === 'p2p' ? 'угол участка' : i2.seg.n) + '</b> (' + fmt(i2.dist) + ')'; });
+      h = '<button class="x" data-act="popClose" aria-label="Закрыть">×</button><h3>Размер: ' + (a.src ? 'объект' : 'угол ' + letter(a.v)) + ' → ' + esc(a.kind === 'p2p' ? 'угол участка' : sideName(inf.seg)) + '</h3>' +
         '<div class="row"><input id="popIn" inputmode="decimal" value="' + fmt(inf.dist) + '" aria-label="Расстояние, м"><span class="unit">м</span></div>' +
-        '<p>Дом сдвинется ' + (a.kind === 'p2p' ? 'вдоль этого размера' : 'перпендикулярно стороне ' + inf.seg.n) + ', форма и поворот не меняются.</p>' +
-        '<div class="btns"><button class="btn pri" data-act="popOk" style="flex:1">Готово</button><button class="btn danger" data-act="popDel">Удалить размер</button></div>';
+        (a.src ? '<p>Объект сдвинется ' + (a.kind === 'p2p' ? 'вдоль этого размера' : 'перпендикулярно стороне ' + inf.seg.n) + '.</p>'
+          : keep.length ? '<p>' + (keep.length > 1 ? 'Вписанные размеры ' : 'Вписанный размер ') + keepT.join(' и ') + (keep.length > 1 ? ' останутся' : ' останется') + ' как есть — дом встанет по всем размерам и, если нужно, чуть повернётся (не обязательно под 90° к границе).</p>'
+          : '<p>Дом сдвинется ' + (a.kind === 'p2p' ? 'вдоль этого размера' : 'перпендикулярно стороне ' + inf.seg.n) + '. Впишите затем размер от второго угла к той же стороне — дом встанет по обоим, при разных числах — под углом.</p>') +
+        '<div class="btns"><button class="btn pri" data-act="popOk" style="flex:1">Готово</button>' + (keep.length ? '<button class="btn" data-act="popMove">Только сдвинуть</button>' : '') + '<button class="btn danger" data-act="popDel">Удалить</button></div>';
     } else if (p.type === 'wall') {
       var Qw = B() ? C.houseLocal(B()) : [], nw = Qw.length; if (!nw || p.i >= nw) { st.pop = null; el.hidden = true; return; }
       var qa1 = Qw[p.i], qb1 = Qw[(p.i + 1) % nw];
@@ -1057,20 +1064,26 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     } else if (p.type === 'elev') {
       var E = C.elevInfo(doc), hv = C.houseWorld(B()), i = hv.findIndex(function (v) { return v.id === p.vid; }); if (i < 0) { st.pop = null; el.hidden = true; return; }
       var raw = (B().elev || {})[p.vid];
-      h = '<button class="x" data-act="popClose" aria-label="Закрыть">×</button><h3>Угол ' + C.lt(i) + ' · ' + (E.rod ? 'отсчёт по рейке, см' : 'отметка, м') + '</h3>' +
-        '<div class="row"><input id="popIn" inputmode="decimal" value="' + (Number.isFinite(raw) ? fmt(raw, E.rod ? 1 : 3) : '') + '" placeholder="—" aria-label="Отметка"><span class="unit">' + (E.rod ? 'см' : 'м') + '</span></div>' +
+      h = '<button class="x" data-act="popClose" aria-label="Закрыть">×</button><h3>Угол ' + C.lt(i) + ' · ' + esc(E.modeText) + '</h3>' +
+        '<div class="row"><input id="popIn" inputmode="decimal" value="' + (Number.isFinite(raw) ? fmt(raw, E.decIn) : '') + '" placeholder="—" aria-label="Отметка"><span class="unit">' + E.unit + '</span></div>' +
         '<div class="btns"><button class="btn pri" data-act="popNext" style="flex:1">Дальше: угол ' + C.lt((i + 1) % hv.length) + ' →</button><button class="btn" data-act="popOk">Готово</button><button class="btn danger" data-act="popDel">Очистить</button></div>';
     }
     el.innerHTML = h; el.hidden = false;
   }
-  function popApply(next) {
+  function popApply(next, moveOnly) {
     var p = st.pop, v = num(($('popIn') || {}).value);
     if (p.type === 'wall') { if (wallLen(p.i, v)) { toast('Стена ' + (p.i + 1) + ': ' + fmt(v) + ' м'); st.pop = null; render(); } return; }
     if (p.type === 'anchor') {
       var a = anchorById(p.id);
       if (!(v >= 0) || v > 5000) { toast('Введите расстояние в метрах', true); return; }
-      commit(function () { moveByAnchor(a, v); });
-      var inf = C.anchorInfo(doc, a); toast('Угол ' + letter(a.v) + ': ' + fmt(inf.dist) + ' м — дом сдвинут');
+      if (a.src) { commit(function () { moveByAnchor(a, v); }); toast('Объект сдвинут'); st.pop = null; render(); return; }
+      /* дом встаёт по всем размерам сразу: остальные точки привязки держат свои числа, дом может повернуться */
+      var r = C.solvePose(doc, a, v, moveOnly ? 'move' : ''), wasSet = doc.anchors.filter(function (o) { return o !== a && C.anchorSet(doc, o); });
+      if (r.err) { toast(r.err, true); return; }
+      commit(function () { B().x = r.x; B().y = r.y; B().angle = r.angle; a.set = v; });
+      var inf = C.anchorInfo(doc, a), lost = wasSet.filter(function (o) { return !C.anchorSet(doc, o); });
+      toast(letter(a.v) + ': ' + fmt(inf.dist) + ' м — ' + (r.rot ? 'дом повернулся на ' + fmt(Math.abs(r.dAng), 2).replace(/,?0+$/, '') + '°' : 'дом сдвинут') +
+        (lost.length ? '. Изменился вписанный размер ' + lost.map(function (o) { var q = C.anchorInfo(doc, o); return letter(o.v) + ' → ' + (q.seg ? q.seg.n : '') + ': ' + fmt(q.dist); }).join(', ') : ''), !!lost.length);
       st.pop = null; render();
     } else if (p.type === 'elev') {
       var hv = C.houseWorld(B()), i = hv.findIndex(function (q) { return q.id === p.vid; });
@@ -1145,7 +1158,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     'new': function () { ask({ title: 'Начать новый проект?', text: 'Схема очистится. Если передумаете — нажмите «Отменить» ↶ вверху, прежний проект вернётся.', ok: 'Начать новый проект', fn: function () { setDoc(C.blankDoc()); st.pw = []; go('parcel'); toast('Новый проект'); } }); },
     open: function () { $('file').value = ''; $('file').click(); },
     save: function () { doc.revision = (doc.revision || 0) + 1; persist(); dl(fname('json'), JSON.stringify(doc, null, 1), 'application/json'); toast('Файл проекта сохранён'); },
-    svg: function () { var V = C.fitView(doc, 1200, 900, 60); dl(fname('svg'), C.drawScene(doc, V, { mode: 'print' }).replace('width="100%"', 'width="1200" height="900"'), 'image/svg+xml'); },
+    svg: function () { dl(fname('svg'), C.drawPrint(doc, 1000, 700).replace('width="100%"', 'width="1000" height="700"'), 'image/svg+xml'); },
     importV2: function () { try { var raw = localStorage.getItem(KEY2); if (!raw) { toast('Прежнего проекта на этом устройстве нет', true); return; } setDoc(C.sanitize(JSON.parse(raw)), 'Открыт проект из версии 2'); } catch (e) { toast(e.message, true); } },
     example: function () { setDoc(example(), 'Открыт пример с вымышленными данными'); },
     preview: function () { openPrint(); },
@@ -1175,7 +1188,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     clearElev: function () { ask({ title: 'Очистить все отметки углов?', ok: 'Очистить отметки', danger: true, fn: function () { commit(function () { B().elev = {}; }); } }); },
     flipLine: function () { var o = objById(st.sel.id); commit(function () { var x = o.x, y = o.y; o.x = o.x2; o.y = o.y2; o.x2 = x; o.y2 = y; }); },
     oalign: function () { var o = objById(st.sel.id), ss = segList(), best = null; ss.forEach(function (s) { var dd = C.segDist({ x: o.x, y: o.y }, s.a, s.b); if (!best || dd < best.d) best = { d: dd, s: s }; }); if (best) commit(function () { o.rot = Math.round(normA(segAngle(best.s)) * 10) / 10; }); },
-    popOk: function () { popApply(false); }, popNext: function () { popApply(true); },
+    popOk: function () { popApply(false); }, popNext: function () { popApply(true); }, popMove: function () { popApply(false, true); },
     popDel: function () { var p = st.pop; if (p.type === 'anchor') commit(function () { doc.anchors = doc.anchors.filter(function (a) { return a.id !== p.id; }); }); else commit(function () { delete (B().elev || {})[p.vid]; }); st.pop = null; render(); },
     popClose: function () { st.pop = null; render(); }
   };
@@ -1319,10 +1332,11 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     if (d.mode === 'label') d.an = anchorById(h[1]);
     if (d.mode === 'house' && st.step === 'house') st.sel = null;
   }
+  /* поворот рукой: шаг 0,1°, лёгкое прилипание (0,4°) к сторонам участка и к 90°, чтобы дом можно было поставить и чуть под углом */
   function snapAng(a) {
-    a = Math.round(a * 2) / 2;
-    for (var q = -180; q <= 180; q += 90) if (Math.abs(a - q) < 2.5) return q;
-    var ss = segList(); for (var i = 0; i < ss.length; i++) { var sa = segAngle(ss[i]); for (var m = -2; m <= 2; m++) { var t = normA(sa + m * 90); if (Math.abs(normA(a - t)) < 2) return Math.round(t * 10) / 10; } }
+    a = Math.round(a * 10) / 10;
+    for (var q = -180; q <= 180; q += 90) if (Math.abs(a - q) < 0.4) return q;
+    var ss = segList(); for (var i = 0; i < ss.length; i++) { var sa = segAngle(ss[i]); for (var m = -2; m <= 2; m++) { var t = normA(sa + m * 90); if (Math.abs(normA(a - t)) < 0.4) return Math.round(t * 100) / 100; } }
     return normA(a);
   }
   function moveDrag(d, e) {
@@ -1483,7 +1497,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
     var ut = { yes: 'есть', planned: 'планируется', no: 'нет', '': '—' };
     var tie = C.tiePoints(doc);
     var anRows = doc.anchors.map(function (a, i) { var inf = C.anchorInfo(doc, a); if (inf.lost) return ''; return '<tr><td>' + (tie[a.v] ? 'точка ' + tie[a.v] + ' · ' : '') + 'угол ' + letter(a.v) + ' → ' + esc(a.kind === 'p2p' ? 'угол участка' : sideName(inf.seg)) + '</td><td class="num">' + fmt(inf.dist) + '</td></tr>'; }).join('');
-    var elRows = eOk ? E.pts.map(function (p) { return '<tr><td>' + p.L + (E.hi.id === p.id ? ' · ТОФ' : '') + '</td><td class="num">' + (p.raw == null ? '—' : fmt(p.raw, E.dec)) + '</td><td class="num">' + (p.below == null ? '—' : p.below) + '</td></tr>'; }).join('') : '';
+    var elRows = eOk ? E.pts.map(function (p) { return '<tr><td>' + p.L + (E.hi.id === p.id ? ' · ТОФ' : '') + '</td><td class="num">' + (p.raw == null ? '—' : fmt(p.raw, E.dec)) + '</td><td class="num">' + (p.rel == null ? '—' : C.relMm(p.rel)) + '</td></tr>'; }).join('') : '';
     var legend = C.legendSvg(doc);
     var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
     var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m.actDate || ''), dLong = dm ? (+dm[3]) + ' ' + MON[+dm[2] - 1] + ' ' + dm[1] + ' г.' : '';
@@ -1513,7 +1527,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
       '<div class="note">Пятно застройки дома привязать минимум в двух точках к двум границам участка (3–4 размера), границы участка указываются заказчиком.</div>' +
       '<div class="kick">Схема определения пятна застройки<i>капитальные соседние строения: дом, столб, забор</i></div>' +
       '<div class="ascheme"></div>' +
-      '<div class="cap"><span>Размеры — в метрах, масштаб условный' + (eOk ? ' · отметки углов — ' + (E.rod ? 'отсчёт по рейке, см' : 'м') : '') + '</span><span>' + (two ? 'Таблицы размеров и условные знаки — на листе 2' : '') + '</span></div>' +
+      '<div class="cap"><span>Размеры — в метрах, масштаб условный' + (eOk ? ' · отметки углов — от ТОФ, мм' : '') + '</span><span>' + (two ? 'Таблицы размеров и условные знаки — на листе 2' : '') + '</span></div>' +
       (m.notes ? '<div class="notes"><b>Примечания:</b> ' + esc(m.notes) + '</div>' : '') +
       '<div class="signs">' +
       '<div class="sg"><div class="l">Рук. строительного отдела</div><div class="ln"><span></span><i>/</i><em>' + esc(m.engineer || '') + '</em></div><div class="h"><span>подпись</span><span>фамилия, инициалы</span></div></div>' +
@@ -1527,7 +1541,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
       '<div class="ph"><img src="./assets/hh-logo-tan.png" alt="Human House"><div><h1>Приложение к акту определения пятна застройки</h1><div class="s">' + esc(m.address || '') + (dLong ? ' · ' + dLong : '') + '</div></div></div>' +
       '<div class="kick">Данные</div><div class="rows">' + rows.map(function (r) { return row(r[0], r[1] ? esc(r[1]) : '—'); }).join('') + '</div>' +
       '<div class="kick">Привязки дома к границам участка · по перпендикуляру, м</div><table><tr><th>Точка · угол → граница</th><th class="num">Размер</th></tr>' + (anRows || '<tr><td>—</td><td></td></tr>') + '</table>' +
-      (eOk ? '<div class="kick">Отметки углов · ' + (E.rod ? 'рейка, см' : 'м') + '</div><table><tr><th>Угол</th><th class="num">Отсчёт</th><th class="num">Ниже ТОФ, мм</th></tr>' + elRows + '</table>' : '') +
+      (eOk ? '<div class="kick">Отметки углов</div><table><tr><th>Угол</th><th class="num">Замер · ' + esc(E.modeText) + '</th><th class="num">От ТОФ, мм</th></tr>' + elRows + '</table>' : '') +
       '<div class="kick">Условные знаки на схеме</div><div>' + legend + '</div>' +
       (errs.length ? '<p class="warn">Черновик — не исправлено: ' + esc(errs.map(function (c) { return c.text; }).join(' ')) + '</p>' : '') +
       '<div class="foot" style="margin-top:auto;padding-top:6mm"><span>HUMAN HOUSE</span><span>Акт определения пятна застройки · лист 2 из 2</span></div>' +
@@ -1545,7 +1559,7 @@ details.more>.in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12
   function drawActScheme() {
     var box = $('print').querySelector('.ascheme'); if (!box) return;
     var w = box.offsetWidth, h = box.offsetHeight, asp = w > 0 && h > 0 ? h / w : 0.6;
-    box.innerHTML = C.drawScene(doc, C.fitView(doc, 660, Math.max(240, Math.round(660 * asp)), 28), { mode: 'print' });
+    box.innerHTML = C.drawPrint(doc, 660, Math.max(240, Math.round(660 * asp)));
   }
   /* на узком экране лист уменьшается целиком, чтобы выглядел как на бумаге; при печати — 1:1 */
   function fitSheets() {

@@ -3,6 +3,10 @@
 (function () {
   'use strict';
   var INK = '#292822', ACC = '#BF512D', ERR = '#B3261E', FOREST = '#3E6B48', WATER = '#4E6E7A';
+  /* Цвета сетей и объектов — по привычным для генпланов: вода — синий, канализация — коричневый,
+     электричество — красный, плиты — серый бетон, бытовка (временное здание) — охра. Приглушённые, без заливок «в глаз». */
+  var PW = { s: '#2D6A9F', f: '#EDF3F9' }, PS = { s: '#7A5534', f: '#F5EFE8' }, PE = { s: '#BE2D3C', f: '#FBEDEE' };
+  var SLABC = { f: '#DEDDD8', s: '#7D7A72' }, CABIN = { f: '#F1E2BE', s: '#8F7130' }, ROADF = '#E6E5E1';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var uid = function (p) { return p + Math.random().toString(36).slice(2, 9); };
   var fmt = function (v, d) { d = d == null ? 2 : d; return Number.isFinite(v) ? v.toFixed(d).replace('.', ',').replace('-', '−') : '—'; };
@@ -78,7 +82,7 @@
     var t = new Date().toISOString();
     return {
       schemaVersion: 1, projectId: uid('p'), revision: 0, createdAt: t, updatedAt: t, demo: false,
-      meta: { actNo: '', actDate: today(), customer: '', address: '', cadastral: '', contractNo: '', contractDate: '', projectName: '', slopeMm: '', slopeDir: '', benchType: '', benchDesc: '', benchMark: '', engineer: '', notes: '', elevMode: 'rod', tofH: '', trayH: '', pipeH: '' },
+      meta: { actNo: '', actDate: today(), customer: '', address: '', cadastral: '', contractNo: '', contractDate: '', projectName: '', slopeMm: '', slopeDir: '', benchType: '', benchDesc: '', benchMark: '', engineer: '', notes: '', elevMode: 'mm', tofH: '', trayH: '', pipeH: '' },
       util: { sewer: { s: '', c: '' }, water: { s: '', c: '', hatch: '', pipe: '' }, power: { s: '', c: '' }, drain: { s: '', c: '' } },
       parcel: { verts: [], closed: false, source: '', approx: true, labels: {} },
       building: null, anchors: [], objects: [], underlay: null, review: null, print: { split: false }
@@ -94,18 +98,18 @@
     var d = blankDoc(); d.demo = true;
     rectParcel(d, 30, 40);
     d.parcel.labels = { 'p1>p2': 'дорога', 'p4>p1': 'соседний участок', 'p3>p4': 'соседний участок' };
-    d.meta = { actNo: 'ДЕМО-001', actDate: today(), customer: 'Иванов И. И. (вымышленный)', address: 'Демонстрационный адрес, участок 1', cadastral: '', contractNo: 'ДЕМО-12', contractDate: '', projectName: shape === 'L' ? 'Демонстрационный Г-образный дом' : 'Демонстрационный дом 20 × 10 м', slopeMm: '140', slopeDir: 'стрелка «Уклон» на схеме', benchType: '', benchDesc: '', benchMark: '', engineer: 'Петров П. П. (вымышленный)', notes: 'Демонстрационный пример. Расположение объектов не является проектным решением.', elevMode: 'rod', tofH: '300' };
+    d.meta = { actNo: 'ДЕМО-001', actDate: today(), customer: 'Иванов И. И. (вымышленный)', address: 'Демонстрационный адрес, участок 1', cadastral: '', contractNo: 'ДЕМО-12', contractDate: '', projectName: shape === 'L' ? 'Демонстрационный Г-образный дом' : 'Демонстрационный дом 20 × 10 м', slopeMm: '140', slopeDir: 'стрелка «Уклон» на схеме', benchType: '', benchDesc: '', benchMark: '', engineer: 'Петров П. П. (вымышленный)', notes: 'Демонстрационный пример. Расположение объектов не является проектным решением.', elevMode: 'mm', tofH: '300' };
     d.meta.slopeMm = ''; d.meta.slopeDir = '';
     d.util = { sewer: { s: 'planned', c: 'септик на участке' }, water: { s: 'yes', c: 'скважина', hatch: '', pipe: '' }, power: { s: 'yes', c: 'столб у дороги' }, drain: { s: 'yes', c: 'придорожная канава' } };
     if (shape === 'L') {
-      d.building = newBuilding('L', 15, 16); d.building.elev = { l1: 141.5, l2: 155, l3: 147, l4: 139, l5: 136.5, l6: 131.5 };
+      d.building = newBuilding('L', 15, 16); d.building.elev = { l1: 1415, l2: 1550, l3: 1470, l4: 1390, l5: 1365, l6: 1315 };
       d.anchors = [
         { id: 'a1', kind: 'perp', v: 'l1', seg: { a: 'p1', b: 'p2' }, primary: true, lo: { x: 0, y: 0 }, obs: null },
         { id: 'a2', kind: 'perp', v: 'l2', seg: { a: 'p1', b: 'p2' }, primary: true, lo: { x: 0, y: 0 }, obs: null },
         { id: 'a3', kind: 'perp', v: 'l2', seg: { a: 'p2', b: 'p3' }, primary: true, lo: { x: 0, y: 0.8 }, obs: null }
       ];
     } else {
-      d.building = newBuilding('rect', 15, 15); d.building.elev = { r1: 141.5, r2: 155, r3: 139, r4: 131.5 };
+      d.building = newBuilding('rect', 15, 15); d.building.elev = { r1: 1415, r2: 1550, r3: 1390, r4: 1315 };
       d.anchors = [
         { id: 'a1', kind: 'perp', v: 'r1', seg: { a: 'p1', b: 'p2' }, primary: true, lo: { x: 0, y: 0 }, obs: null },
         { id: 'a2', kind: 'perp', v: 'r2', seg: { a: 'p1', b: 'p2' }, primary: true, lo: { x: 0, y: 0 }, obs: null },
@@ -274,6 +278,115 @@
     if (!V) return { err: 'Выберите точку.' };
     return { dx: X.x - V.x, dy: X.y - V.y };
   }
+  /* ---------- Положение дома по размерам привязки ----------
+     Неизвестные — центр дома x, y и поворот. Каждый размер «угол → сторона» — одно уравнение:
+     расстояние по перпендикуляру = введённому числу. Три размера (два к одной стороне от разных углов
+     и один ко второй стороне) задают дом полностью, в том числе поворот: A→4 = 4,00 и B→4 = 3,80 —
+     дом встаёт под углом к стороне 4. Решаем методом Ньютона с минимальным изменением положения. */
+  function anchorCon(doc, an, t) {
+    var b = doc.building, L = houseLocal(b), loc = null, i;
+    for (i = 0; i < L.length; i++) if (L[i].id === an.v) loc = L[i];
+    if (!loc || an.src) return null;
+    var a = b.angle * Math.PI / 180, V = { x: b.x + loc.x * Math.cos(a) - loc.y * Math.sin(a), y: b.y + loc.x * Math.sin(a) + loc.y * Math.cos(a) };
+    if (an.kind === 'p2p') {
+      var T = null; for (i = 0; i < doc.parcel.verts.length; i++) if (doc.parcel.verts[i].id === an.t) T = doc.parcel.verts[i];
+      return T ? { an: an, kind: 'p2p', lv: loc, T: T, t: t } : null;
+    }
+    var s = findSeg(doc.parcel, an.seg); if (!s || s.len < 1e-6) return null;
+    var u = { x: (s.b.x - s.a.x) / s.len, y: (s.b.y - s.a.y) / s.len }, n = { x: -u.y, y: u.x }, f = dot(n, sub(V, s.a));
+    var sg = f > 1e-9 ? 1 : f < -1e-9 ? -1 : (dot(n, inwardNormal(doc.parcel, s).n) >= 0 ? 1 : -1);
+    return { an: an, kind: 'perp', lv: loc, n: n, p0: s.a, t: sg * t, seg: s };
+  }
+  function conEval(c, q) {
+    var cs = Math.cos(q.a), sn = Math.sin(q.a), rx = c.lv.x * cs - c.lv.y * sn, ry = c.lv.x * sn + c.lv.y * cs, P = { x: q.x + rx, y: q.y + ry }, dPa = { x: -ry, y: rx };
+    if (c.kind === 'p2p') { var d = sub(P, c.T), L = len(d) || 1e-9, u = { x: d.x / L, y: d.y / L }; return { f: L - c.t, j: [u.x, u.y, dot(u, dPa)] }; }
+    return { f: dot(c.n, sub(P, c.p0)) - c.t, j: [c.n.x, c.n.y, dot(c.n, dPa)] };
+  }
+  function gauss(A, r) {
+    var n = r.length, M = A.map(function (row, i) { return row.slice().concat([r[i]]); }), i, j, k;
+    for (i = 0; i < n; i++) {
+      var p = i; for (j = i + 1; j < n; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j;
+      if (Math.abs(M[p][i]) < 1e-9) return null;
+      var tmp = M[i]; M[i] = M[p]; M[p] = tmp;
+      for (j = i + 1; j < n; j++) { var f = M[j][i] / M[i][i]; for (k = i; k <= n; k++) M[j][k] -= f * M[i][k]; }
+    }
+    var x = new Array(n);
+    for (i = n - 1; i >= 0; i--) { var s = M[i][n]; for (k = i + 1; k < n; k++) s -= M[i][k] * x[k]; x[i] = s / M[i][i]; }
+    return x;
+  }
+  function houseLc(b) { var d = houseDims(b); return Math.max(1, Math.hypot(d.w, d.l) / 2); }
+  /* шаг с минимальным (взвешенным) изменением: поворот весит как сдвиг угла дома */
+  function solveCons(cs, q0, rot, Lc) {
+    var q = { x: q0.x, y: q0.y, a: q0.a }, wi = [1, 1, rot ? 1 / (Lc * Lc) : 0];
+    for (var it = 0; it < 80; it++) {
+      var ev = cs.map(function (c) { return conEval(c, q); }), mx = 0;
+      ev.forEach(function (e) { mx = Math.max(mx, Math.abs(e.f)); });
+      if (mx < 1e-7) return q;
+      var A = ev.map(function (ei) { return ev.map(function (ej) { return ei.j[0] * wi[0] * ej.j[0] + ei.j[1] * wi[1] * ej.j[1] + ei.j[2] * wi[2] * ej.j[2]; }); });
+      var lam = gauss(A, ev.map(function (e) { return -e.f; })); if (!lam) return null;
+      var dq = [0, 1, 2].map(function (k) { var s = 0; ev.forEach(function (e, i) { s += e.j[k] * lam[i]; }); return wi[k] * s; });
+      var stp = Math.max(Math.abs(dq[2]) / 0.35, 1);
+      q.x += dq[0] / stp; q.y += dq[1] / stp; q.a += dq[2] / stp;
+    }
+    return null;
+  }
+  function conDet(cs, Lc) { /* насколько уверенно три размера задают дом (0 — никак) */
+    if (cs.length !== 3) return 0;
+    var q = { x: 0, y: 0, a: 0 }, J = cs.map(function (c) { var j = conEval(c, q).j; return [j[0], j[1], j[2] / Lc]; });
+    return Math.abs(J[0][0] * (J[1][1] * J[2][2] - J[1][2] * J[2][1]) - J[0][1] * (J[1][0] * J[2][2] - J[1][2] * J[2][0]) + J[0][2] * (J[1][0] * J[2][1] - J[1][1] * J[2][0]));
+  }
+  function samePlace(a, b) { return a.v === b.v && a.kind === b.kind && (a.kind === 'p2p' ? a.t === b.t : a.seg && b.seg && a.seg.a === b.seg.a && a.seg.b === b.seg.b); }
+  /* размер вписан вручную и с тех пор не менялся (дом не двигали рукой) */
+  function anchorSet(doc, an) { if (!Number.isFinite(an.set)) return false; var inf = anchorInfo(doc, an); return !inf.lost && Math.abs(inf.dist - an.set) < 0.0015; }
+  /* Какие размеры держать, когда меняется размер `an`: до двух других вписанных вручную размеров дома.
+     Предпочтение — размеру от другого угла к той же стороне (он задаёт поворот), затем самой устойчивой паре.
+     Размеры «по схеме» (после перетаскивания) не держим — они подстраиваются. */
+  function poseKeep(doc, an) {
+    var b = doc.building; if (!b || an.src) return [];
+    var self = anchorCon(doc, an, 0); if (!self) return [];
+    var Lc = houseLc(b), cand = [];
+    doc.anchors.forEach(function (o) {
+      if (o === an || o.src || !o.primary || samePlace(o, an) || cand.some(function (c) { return samePlace(c, o); })) return;
+      if (!anchorSet(doc, o)) return;
+      cand.push(o);
+    });
+    var partner = function (o) { return an.kind === 'perp' && o.kind === 'perp' && o.v !== an.v && o.seg.a === an.seg.a && o.seg.b === an.seg.b; };
+    if (cand.length <= 1) return cand;
+    var best = null;
+    for (var i = 0; i < cand.length; i++) for (var j = i + 1; j < cand.length; j++) {
+      var cs = [self, anchorCon(doc, cand[i], 0), anchorCon(doc, cand[j], 0)];
+      if (!cs[1] || !cs[2]) continue;
+      var sc = conDet(cs, Lc) * (partner(cand[i]) || partner(cand[j]) ? 1.25 : 1) - (i + j) * 1e-6;
+      if (!best || sc > best.sc) best = { sc: sc, k: [cand[i], cand[j]] };
+    }
+    if (best && best.sc > 0.02) return best.k;
+    /* устойчивой тройки нет — держим один размер, лучше к той же стороне */
+    return [cand.filter(partner)[0] || cand[0]];
+  }
+  /* Новое положение дома: размер `an` = t, размеры keep не меняются. mode 'move' — только сдвиг. */
+  function solvePose(doc, an, t, mode) {
+    var b = doc.building; if (!b) return { err: 'Нет дома.' };
+    var keep = mode === 'move' ? [] : poseKeep(doc, an), self = anchorCon(doc, an, t);
+    if (!self) return { err: 'Размер не найден.' };
+    var cs = [self].concat(keep.map(function (o) { return anchorCon(doc, o, anchorInfo(doc, o).dist); })).filter(Boolean);
+    var q0 = { x: b.x, y: b.y, a: b.angle * Math.PI / 180 }, Lc = houseLc(b), q = null, rot = false;
+    if (cs.length <= 2) q = solveCons(cs, q0, false, Lc); /* хватает сдвига — не поворачиваем */
+    if (!q) { rot = true; q = solveCons(cs, q0, true, Lc); }
+    if (!q) return { err: 'Такие размеры не сходятся: дом нельзя поставить так, чтобы все они выполнялись. Проверьте числа.', keep: keep };
+    var ang = q.a * 180 / Math.PI; while (ang > 180) ang -= 360; while (ang <= -180) ang += 360;
+    var dAng = ang - b.angle; while (dAng > 180) dAng -= 360; while (dAng <= -180) dAng += 360;
+    if (Math.abs(dAng) > 60) return { err: 'С такими размерами дом развернётся на ' + fmt(Math.abs(dAng), 0) + '° — похоже на опечатку. Проверьте число.', keep: keep };
+    return { x: Math.round(q.x * 1e5) / 1e5, y: Math.round(q.y * 1e5) / 1e5, angle: Math.round(ang * 1e4) / 1e4, dAng: dAng, rot: rot && Math.abs(dAng) > 1e-4, keep: keep };
+  }
+  /* Угол между домом и стороной участка (0 — дом параллелен стороне) */
+  function skewTo(doc, s) {
+    var hv = houseWorld(doc.building), best = null;
+    hv.forEach(function (a, i) { var b = hv[(i + 1) % hv.length], L = len(sub(b, a)); if (!best || L > best.L) best = { L: L, a: Math.atan2(b.y - a.y, b.x - a.x) }; });
+    if (!best) return 0;
+    var d = (best.a - Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x)) * 180 / Math.PI;
+    d = ((d % 90) + 90) % 90; if (d > 45) d -= 90;
+    return d;
+  }
   function houseOutside(doc) {
     if (!doc.building || !doc.parcel.closed || doc.parcel.verts.length < 3) return false;
     var hv = houseWorld(doc.building), pv = doc.parcel.verts, i, j;
@@ -306,13 +419,26 @@
 
   /* ---------- Проверки ---------- */
   /* ---------- Рельеф: отметки углов ---------- */
+  /* Режимы ввода отметок углов:
+     mm  — отсчёт по рейке нивелира/лазера в мм (или сразу перепад от верхнего угла): больше число — ниже точка;
+     hmm — отметки в мм: больше — выше (0 у репера, −135 ниже него);
+     abs — абсолютные или условные отметки в метрах;
+     rod — отсчёт по рейке в см (файлы до 04.12.2026; при открытии переводится в мм). */
+  var EMODE = {
+    mm: { s: -0.001, unit: 'мм', dec: 0, decIn: 0, rod: true, t: 'отсчёт по рейке, мм (больше — ниже)' },
+    hmm: { s: 0.001, unit: 'мм', dec: 0, decIn: 0, rod: false, t: 'отметка, мм (больше — выше)' },
+    abs: { s: 1, unit: 'м', dec: 3, decIn: 3, rod: false, t: 'отметка, м' },
+    rod: { s: -0.01, unit: 'см', dec: 1, decIn: 1, rod: true, t: 'отсчёт по рейке, см' }
+  };
+  function elevMode(doc) { var m = doc.meta.elevMode; return EMODE[m] ? m : 'mm'; }
+  function relMm(v) { return v === 0 ? '±0' : (v > 0 ? '+' : '−') + Math.abs(v); }
   function elevInfo(doc) {
     var B = doc.building; if (!B) return null;
-    var rod = (doc.meta.elevMode || 'rod') !== 'abs', ev = B.elev || {}, hv = houseWorld(B);
+    var mode = elevMode(doc), M = EMODE[mode], ev = B.elev || {}, hv = houseWorld(B);
     var pts = hv.map(function (v, i) { var raw = ev[v.id]; return { id: v.id, L: lt(i), x: v.x, y: v.y, raw: Number.isFinite(raw) ? raw : null }; });
-    pts.forEach(function (p) { p.h = p.raw == null ? null : (rod ? -p.raw / 100 : p.raw); });
+    pts.forEach(function (p) { p.h = p.raw == null ? null : p.raw * M.s; });
     var got = pts.filter(function (p) { return p.h != null; }), miss = pts.filter(function (p) { return p.h == null; });
-    var r = { rod: rod, unit: rod ? 'см' : 'м', dec: rod ? 1 : 2, pts: pts, n: got.length, miss: miss };
+    var r = { mode: mode, rod: M.rod, unit: M.unit, dec: M.dec, decIn: M.decIn, modeText: M.t, pts: pts, n: got.length, miss: miss };
     if (got.length < 2) return r;
     var hi = got[0], lo = got[0];
     got.forEach(function (p) { if (p.h > hi.h) hi = p; if (p.h < lo.h) lo = p; });
@@ -320,9 +446,17 @@
     r.hi = hi; r.lo = lo; r.dropMm = Math.round(dz * 1000); r.dist = dist;
     r.pct = dist > 0.01 ? dz / dist * 100 : 0; r.deg = dist > 0.01 ? Math.atan(dz / dist) * 180 / Math.PI : 0;
     var tof = num(doc.meta.tofH);
-    pts.forEach(function (p) { if (p.h == null) return; p.below = Math.round((hi.h - p.h) * 1000); p.plinth = Number.isFinite(tof) ? Math.round(tof + p.below) : null; });
+    pts.forEach(function (p) { if (p.h == null) return; p.below = Math.round((hi.h - p.h) * 1000); p.rel = -p.below; p.plinth = Number.isFinite(tof) ? Math.round(tof + p.below) : null; });
     r.tof = Number.isFinite(tof) ? tof : null;
     return r;
+  }
+  /* сохранённые раньше отсчёты в сантиметрах → миллиметры */
+  function migrateElev(d) {
+    if (d.meta.elevMode === 'mm' || d.meta.elevMode === 'hmm' || d.meta.elevMode === 'abs') return d;
+    var e = d.building && d.building.elev;
+    if (e) Object.keys(e).forEach(function (k) { e[k] = Math.round(e[k] * 10 * 1000) / 1000; });
+    d.meta.elevMode = 'mm';
+    return d;
   }
   function elevText(e) {
     if (!e || e.n < 2) return '';
@@ -422,15 +556,15 @@
       else {
         var g = '';
         switch (o.type) {
-          case 'well': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#fff" stroke="' + WATER + '" stroke-width="1.8"' + ds + '/><line x1="' + (x - 8) + '" y1="' + y + '" x2="' + (x + 8) + '" y2="' + y + '" stroke="' + WATER + '" stroke-width="1.4"/><line x1="' + x + '" y1="' + (y - 8) + '" x2="' + x + '" y2="' + (y + 8) + '" stroke="' + WATER + '" stroke-width="1.4"/>'; break;
-          case 'kolodec': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#fff" stroke="' + WATER + '" stroke-width="1.8"' + ds + '/><circle cx="' + x + '" cy="' + y + '" r="4" fill="none" stroke="' + WATER + '" stroke-width="1.4"/>'; break;
-          case 'waterpt': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#fff" stroke="' + WATER + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="10" font-weight="700" text-anchor="middle" fill="' + WATER + '">В</text>'; break;
-          case 'septic': g = '<rect x="' + (x - 8) + '" y="' + (y - 8) + '" width="16" height="16" fill="#fff" stroke="' + INK + '" stroke-width="1.8"' + ds + '/><line x1="' + (x - 8) + '" y1="' + (y + 8) + '" x2="' + (x + 8) + '" y2="' + (y - 8) + '" stroke="' + INK + '" stroke-width="1.2"/>'; break;
-          case 'overflow': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#fff" stroke="' + INK + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="9" font-weight="700" text-anchor="middle" fill="' + INK + '">П</text>'; break;
-          case 'sewerpt': g = '<rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="14" height="14" fill="#fff" stroke="' + INK + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="9" font-weight="700" text-anchor="middle" fill="' + INK + '">К</text>'; break;
-          case 'pole': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#fff" stroke="' + INK + '" stroke-width="1.4"' + ds + '/><circle cx="' + x + '" cy="' + y + '" r="4" fill="' + INK + '"/>'; break;
-          case 'panel': g = '<rect x="' + (x - 9) + '" y="' + (y - 6) + '" width="18" height="12" fill="#fff" stroke="' + INK + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="9" font-weight="700" text-anchor="middle" fill="' + INK + '">Щ</text>'; break;
-          case 'powerpt': g = '<path d="M' + x + ' ' + (y - 9) + 'L' + (x + 9) + ' ' + (y + 7) + 'L' + (x - 9) + ' ' + (y + 7) + 'Z" fill="#fff" stroke="' + INK + '" stroke-width="1.6"' + ds + '/><text x="' + x + '" y="' + (y + 5) + '" font-size="8" font-weight="700" text-anchor="middle" fill="' + INK + '">Э</text>'; break;
+          case 'well': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + PW.f + '" stroke="' + PW.s + '" stroke-width="1.8"' + ds + '/><line x1="' + (x - 8) + '" y1="' + y + '" x2="' + (x + 8) + '" y2="' + y + '" stroke="' + PW.s + '" stroke-width="1.4"/><line x1="' + x + '" y1="' + (y - 8) + '" x2="' + x + '" y2="' + (y + 8) + '" stroke="' + PW.s + '" stroke-width="1.4"/>'; break;
+          case 'kolodec': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + PW.f + '" stroke="' + PW.s + '" stroke-width="1.8"' + ds + '/><circle cx="' + x + '" cy="' + y + '" r="4" fill="none" stroke="' + PW.s + '" stroke-width="1.4"/>'; break;
+          case 'waterpt': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + PW.f + '" stroke="' + PW.s + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="10" font-weight="700" text-anchor="middle" fill="' + PW.s + '">В</text>'; break;
+          case 'septic': g = '<rect x="' + (x - 8) + '" y="' + (y - 8) + '" width="16" height="16" fill="' + PS.f + '" stroke="' + PS.s + '" stroke-width="1.8"' + ds + '/><line x1="' + (x - 8) + '" y1="' + (y + 8) + '" x2="' + (x + 8) + '" y2="' + (y - 8) + '" stroke="' + PS.s + '" stroke-width="1.2"/>'; break;
+          case 'overflow': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + PS.f + '" stroke="' + PS.s + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="9" font-weight="700" text-anchor="middle" fill="' + PS.s + '">П</text>'; break;
+          case 'sewerpt': g = '<rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="14" height="14" fill="' + PS.f + '" stroke="' + PS.s + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="9" font-weight="700" text-anchor="middle" fill="' + PS.s + '">К</text>'; break;
+          case 'pole': g = '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + PE.f + '" stroke="' + PE.s + '" stroke-width="1.4"' + ds + '/><circle cx="' + x + '" cy="' + y + '" r="4" fill="' + PE.s + '"/>'; break;
+          case 'panel': g = '<rect x="' + (x - 9) + '" y="' + (y - 6) + '" width="18" height="12" fill="' + PE.f + '" stroke="' + PE.s + '" stroke-width="1.8"' + ds + '/><text x="' + x + '" y="' + (y + 4) + '" font-size="9" font-weight="700" text-anchor="middle" fill="' + PE.s + '">Щ</text>'; break;
+          case 'powerpt': g = '<path d="M' + x + ' ' + (y - 9) + 'L' + (x + 9) + ' ' + (y + 7) + 'L' + (x - 9) + ' ' + (y + 7) + 'Z" fill="' + PE.f + '" stroke="' + PE.s + '" stroke-width="1.6"' + ds + '/><text x="' + x + '" y="' + (y + 5) + '" font-size="8" font-weight="700" text-anchor="middle" fill="' + PE.s + '">Э</text>'; break;
           case 'bench': g = '<path d="M' + (x - 8) + ' ' + (y - 7) + 'L' + (x + 8) + ' ' + (y - 7) + 'L' + x + ' ' + (y + 6) + 'Z" fill="#fff" stroke="' + INK + '" stroke-width="1.6"' + ds + '/><path d="M' + (x - 8) + ' ' + (y - 7) + 'L' + x + ' ' + (y - 7) + 'L' + x + ' ' + (y + 6) + 'Z" fill="' + INK + '"/>'; break;
           default: g = '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + INK + '"/>';
         }
@@ -445,9 +579,9 @@
       var a = S({ x: o.x, y: o.y }), b = S({ x: o.x2, y: o.y2 }), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
       var ln = function (sw, col, extra) { return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + col + '" stroke-width="' + sw + '"' + (extra || '') + '/>'; };
       if (c.fence) { s += ln(1.6, INK, ds); for (var q = 12; q < L - 6; q += 22) { var fx = a[0] + Math.cos(ang) * q, fy = a[1] + Math.sin(ang) * q; s += '<path d="M' + (fx - 4) + ' ' + (fy - 4) + 'L' + (fx + 4) + ' ' + (fy + 4) + 'M' + (fx + 4) + ' ' + (fy - 4) + 'L' + (fx - 4) + ' ' + (fy + 4) + '" stroke="' + INK + '" stroke-width="1.3"/>'; } }
-      else if (c.gate) { s += ln(4, INK, ds) + tick(a[0], a[1], ang + Math.PI / 4) + tick(b[0], b[1], ang + Math.PI / 4); name += ' ' + fmt(Math.hypot(o.x2 - o.x, o.y2 - o.y), 1) + ' м'; }
+      else if (c.gate) { s += ln(4, INK, ds) + tick(a[0], a[1], ang + Math.PI / 4) + tick(b[0], b[1], ang + Math.PI / 4); if (!opt.noName) name += ' ' + fmt(Math.hypot(o.x2 - o.x, o.y2 - o.y), 1) + ' м'; }
       else if (c.ditch) { s += ln(1.4, WATER, ds); var ox = -Math.sin(ang) * 4, oy = Math.cos(ang) * 4; s += '<line x1="' + (a[0] + ox) + '" y1="' + (a[1] + oy) + '" x2="' + (b[0] + ox) + '" y2="' + (b[1] + oy) + '" stroke="' + WATER + '" stroke-width="1.4"' + ds + '/>'; for (var q2 = 30; q2 < L - 10; q2 += 70) { var mx = a[0] + Math.cos(ang) * q2 + ox / 2, my = a[1] + Math.sin(ang) * q2 + oy / 2; s += '<path d="M' + (mx - Math.cos(ang - 0.5) * 7) + ' ' + (my - Math.sin(ang - 0.5) * 7) + 'L' + mx + ' ' + my + 'L' + (mx - Math.cos(ang + 0.5) * 7) + ' ' + (my - Math.sin(ang + 0.5) * 7) + '" fill="none" stroke="' + WATER + '" stroke-width="1.4"/>'; } }
-      else if (o.type === 'powerline') s += ln(1.6, INK, ' stroke-dasharray="12 3 2 3"');
+      else if (o.type === 'powerline') s += ln(1.6, PE.s, ' stroke-dasharray="12 3 2 3"');
       else s += ln(o.type === 'entry' ? 2.4 : 1.6, o.type === 'flow' ? WATER : INK, ds);
       if (c.arrow) { var hx = b[0], hy = b[1], d = 11; s += '<path d="M' + (hx - Math.cos(ang - 0.42) * d) + ' ' + (hy - Math.sin(ang - 0.42) * d) + 'L' + hx + ' ' + hy + 'L' + (hx - Math.cos(ang + 0.42) * d) + ' ' + (hy - Math.sin(ang + 0.42) * d) + 'Z" fill="' + (o.type === 'flow' ? WATER : INK) + '"/>'; }
       if (sel) { s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + ACC + '" stroke-width="7" opacity=".25"/>'; }
@@ -466,21 +600,22 @@
       else if (o.type === 'shrub') s += el('rgba(62,107,72,.06)', FOREST, 1.4, ds || ' stroke-dasharray="1.5 3" stroke-linecap="round"');
       else if (o.type === 'pond') s += el('url(#hhw)', WATER, 1.6, ds);
       else s += el('rgba(41,40,34,.04)', INK, 1.2, ds || ' stroke-dasharray="1.5 3" stroke-linecap="round"');
-      if (o.type === 'tree') name += ' ⌀' + fmt(o.d, 1) + ' м';
+      if (o.type === 'tree' && !opt.noName) name += ' ⌀' + fmt(o.d, 1) + ' м';
     } else if (c.k === 'slabs') {
       var a2 = (o.rot || 0) * Math.PI / 180, cs = Math.cos(a2), sn = Math.sin(a2), z = slabSize(o);
       for (var r = 0; r < o.rows; r++) for (var cc = 0; cc < o.cols; cc++) {
         var lx = -z.w / 2 + cc * (o.sw + o.gap), ly = -z.h / 2 + r * (o.sh + o.gap);
         var sp = [[lx, ly], [lx + o.sw, ly], [lx + o.sw, ly + o.sh], [lx, ly + o.sh]].map(function (q) { return S({ x: o.x + q[0] * cs - q[1] * sn, y: o.y + q[0] * sn + q[1] * cs }); });
-        s += '<polygon points="' + sp.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="#ECE8DF" stroke="' + INK + '" stroke-width="1"' + ds + '/>';
+        s += '<polygon points="' + sp.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="' + SLABC.f + '" stroke="' + SLABC.s + '" stroke-width="1"' + ds + '/>';
       }
       if (!opt.noName) name += ' · ' + (o.rows * o.cols) + ' шт · ' + fmt(z.w, 2) + ' × ' + fmt(z.h, 2) + ' м';
     } else {
-      var fill = { road: '#E7E3D8', exhouse: 'url(#hhh2)', neighbor: 'url(#hhh2)', terrace: 'url(#hhd)', temproad: 'none' }[o.type] || '#fff';
-      s += '<polygon points="' + poly + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (o.type === 'road' ? 1 : 1.5) + '"' + (o.type === 'temproad' ? ' stroke-dasharray="10 5"' : ds) + '/>';
+      var fill = { road: ROADF, exhouse: 'url(#hhh2)', neighbor: 'url(#hhh2)', terrace: 'url(#hhd)', temproad: 'none', cabin: CABIN.f }[o.type] || '#fff';
+      var strk = { cabin: CABIN.s, road: '#8C8A84', temproad: '#8C8A84' }[o.type] || INK;
+      s += '<polygon points="' + poly + '" fill="' + fill + '" stroke="' + strk + '" stroke-width="' + (o.type === 'road' ? 1 : 1.5) + '"' + (o.type === 'temproad' ? ' stroke-dasharray="10 5"' : ds) + '/>';
       if (o.type === 'road') { var la = o.w >= o.h, m1 = la ? [(pts[0][0] + pts[3][0]) / 2, (pts[0][1] + pts[3][1]) / 2] : [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2], m2 = la ? [(pts[1][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2] : [(pts[2][0] + pts[3][0]) / 2, (pts[2][1] + pts[3][1]) / 2]; s += '<line x1="' + m1[0] + '" y1="' + m1[1] + '" x2="' + m2[0] + '" y2="' + m2[1] + '" stroke="#fff" stroke-width="2" stroke-dasharray="12 10"/>'; }
     }
-    if (phase === 'base') { if (name) s += txt(p[0], p[1], name, { fs: 11, bg: false, halo: o.type === 'road' ? '#E7E3D8' : '#FAF9F4' }); return s; }
+    if (phase === 'base') { if (name) s += txt(p[0], p[1], name, { fs: 11, bg: false, halo: o.type === 'road' ? ROADF : '#FAF9F4' }); return s; }
     if (phase === 'top') s = '';
     if (hit) {
       s += '<polygon points="' + poly + '" fill="transparent"' + hit + '/>';
@@ -496,11 +631,11 @@
         s += '<line x1="' + c3[0] + '" y1="' + c3[1] + '" x2="' + rh[0] + '" y2="' + rh[1] + '" stroke="' + ACC + '" stroke-width="1.5"/><rect x="' + (rh[0] - 7) + '" y="' + (rh[1] - 7) + '" width="14" height="14" rx="2" fill="#fff" stroke="' + ACC + '" stroke-width="2.2"/><path d="M' + (rh[0] - 3) + ' ' + (rh[1] + 3) + 'L' + (rh[0] + 3) + ' ' + (rh[1] - 3) + 'M' + (rh[0]) + ' ' + (rh[1] - 3) + 'H' + (rh[0] + 3) + 'V' + rh[1] + '" fill="none" stroke="' + ACC + '" stroke-width="1.4"/><circle cx="' + rh[0] + '" cy="' + rh[1] + '" r="22" fill="transparent" data-hit="ores:' + o.id + '" style="cursor:nwse-resize"/>'; }
       s += '<line x1="' + ts[0] + '" y1="' + ts[1] + '" x2="' + hp[0] + '" y2="' + hp[1] + '" stroke="' + ACC + '" stroke-width="1.5"/><circle cx="' + hp[0] + '" cy="' + hp[1] + '" r="9" fill="#fff" stroke="' + ACC + '" stroke-width="2.2"/><path d="M' + (hp[0] - 4) + ' ' + (hp[1] - 1) + 'a4 4 0 1 1 1 3" fill="none" stroke="' + ACC + '" stroke-width="1.6"/><circle cx="' + hp[0] + '" cy="' + hp[1] + '" r="22" fill="transparent" data-hit="orot:' + o.id + '" style="cursor:grab"/>';
     }
-    if (phase !== 'top' && name) s += txt(p[0], p[1], name, { fs: 11, bg: false, halo: o.type === 'road' ? '#E7E3D8' : '#FAF9F4' });
+    if (phase !== 'top' && name) s += txt(p[0], p[1], name, { fs: 11, bg: false, halo: o.type === 'road' ? ROADF : '#FAF9F4' });
     return s;
   }
 
-  var DEFS = '<defs><pattern id="hhh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#292822" stroke-width="1" opacity=".45"/></pattern><pattern id="hhh2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#292822" stroke-width=".8" opacity=".3"/></pattern><pattern id="hhd" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="6" y2="0" stroke="#292822" stroke-width=".8" opacity=".4"/></pattern><pattern id="hhw" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#E2EBEE"/><path d="M0 5 Q4 2 8 5 T16 5" fill="none" stroke="#4E6E7A" stroke-width=".8" opacity=".6"/></pattern></defs>';
+  var DEFS = '<defs><pattern id="hhh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#292822" stroke-width="1" opacity=".45"/></pattern><pattern id="hhh2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#292822" stroke-width=".8" opacity=".3"/></pattern><pattern id="hhd" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="6" y2="0" stroke="#292822" stroke-width=".8" opacity=".4"/></pattern><pattern id="hhw" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#E2EBEE"/><path d="M0 5 Q4 2 8 5 T16 5" fill="none" stroke="#4E6E7A" stroke-width=".8" opacity=".6"/></pattern><pattern id="hhhp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FBF2EC"/><line x1="0" y1="0" x2="0" y2="6" stroke="#BF512D" stroke-width=".9" opacity=".45"/></pattern></defs>';
 
   function drawScene(doc, V, ui) {
     var W = V.W, H = V.H, k = V.k, pr = ui.mode === 'print';
@@ -555,7 +690,7 @@
     if (B) {
       var hv = houseWorld(B), hs = hv.map(S), hp = hs.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
       var out = houseOutside(doc), hsel = ui.sel && ui.sel.k === 'house' && !pr;
-      o.push('<polygon points="' + hp + '" fill="url(#hhh)" stroke="' + (out ? ERR : INK) + '" stroke-width="2.6" stroke-linejoin="miter"' + (out ? ' stroke-dasharray="8 3"' : '') + (pr ? '' : ' data-hit="house" style="cursor:' + (hsel ? 'move' : 'pointer') + '"') + '/>');
+      o.push('<polygon points="' + hp + '" fill="url(#hhhp)" stroke="' + (out ? ERR : INK) + '" stroke-width="2.6" stroke-linejoin="miter"' + (out ? ' stroke-dasharray="8 3"' : '') + (pr ? '' : ' data-hit="house" style="cursor:' + (hsel ? 'move' : 'pointer') + '"') + '/>');
       if (hsel) o.push('<polygon points="' + hp + '" fill="rgba(191,81,45,.07)" stroke="' + ACC + '" stroke-width="1.6" pointer-events="none"/>');
       var cpt = S({ x: B.x, y: B.y });
       var nameSvg = txt(cpt[0], cpt[1] - 8, B.name || 'Дом', { fs: 12, fw: 700, bgc: '#fff' }) + txt(cpt[0], cpt[1] + 12, fmt(B.w) + ' × ' + fmt(B.l) + ' м', { fs: 11, bgc: '#fff' });
@@ -594,8 +729,9 @@
         var p = S(v), dx = p[0] - cpt[0], dy = p[1] - cpt[1], dl = Math.hypot(dx, dy) || 1, bx = p[0] - dx / dl * 15, by = p[1] - dy / dl * 15;
         o.push('<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="9" fill="' + (pr ? INK : ACC) + '" stroke="#fff" stroke-width="1.6" pointer-events="none"/><text x="' + bx.toFixed(1) + '" y="' + (by + 4).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" pointer-events="none">' + n + '</text>');
       });
-      var E = elevInfo(doc);
-      if (E && (E.n || (!pr && ui.step === 'slope'))) {
+      var E = elevInfo(doc), hbS = hs.reduce(function (m, q) { return [Math.min(m[0], q[0]), Math.min(m[1], q[1]), Math.max(m[2], q[0]), Math.max(m[3], q[1])]; }, [Infinity, Infinity, -Infinity, -Infinity]);
+      var tinyH = Math.max(hbS[2] - hbS[0], hbS[3] - hbS[1]) < 140 + 12 * Math.max(0, hs.length - 4); /* мелкий дом: отметки — только на шаге «Уклон» (там схема приближается к дому) */
+      if (E && (E.n || (!pr && ui.step === 'slope')) && (pr || ui.step === 'slope' || !tinyH)) {
         var marks = E.pts.map(function (p) {
           var sp = S(p), isHi = E.hi && E.hi.id === p.id && E.n >= 2, zs = ui.sel && ui.sel.k === 'corner' && ui.sel.id === p.id && !pr;
           var t = p.raw == null ? p.L + ': ?' : fmt(p.raw, E.dec), w0 = tw(t, 11), ii = hv.findIndex(function (q) { return q.id === p.id; }), pv0 = hv[(ii - 1 + hv.length) % hv.length], nv0 = hv[(ii + 1) % hv.length];
@@ -673,13 +809,337 @@
     return o.join('');
   }
 
+  /* ---------- Акт: схема для печати ----------
+     Подписи не рисуются сразу, а собираются и раскладываются так, чтобы не налезать друг на друга:
+     сначала на привычное место, потом в соседние позиции, а если места нет — в стороне с выноской.
+     Если дом на листе мелкий (большой участок), рядом рисуется «Фрагмент 1» — тот же дом крупнее
+     с размерами стен, буквами углов, отметками и уклоном, а на общем плане остаются контур и привязки. */
+  var MEAS = null;
+  function measure(t, fs, fw) {
+    try { if (!MEAS && typeof document !== 'undefined') MEAS = document.createElement('canvas').getContext('2d'); } catch (e) { MEAS = null; }
+    if (MEAS) { MEAS.font = (fw || 500) + ' ' + fs + 'px "Golos Text", Arial, sans-serif'; return MEAS.measureText(String(t)).width; }
+    return String(t).length * fs * 0.56;
+  }
+  function wrap(t, fs, fw, maxW) {
+    if (measure(t, fs, fw) <= maxW) return [t];
+    var ws = String(t).split(' '), out = [], cur = '';
+    ws.forEach(function (w) { var nx = cur ? cur + ' ' + w : w; if (cur && measure(nx, fs, fw) > maxW) { out.push(cur); cur = w; } else cur = nx; });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function obb(cx, cy, hw, hh, ang) { var a = (ang || 0) * Math.PI / 180; return { c: { x: cx, y: cy }, hw: hw, hh: hh, u: { x: Math.cos(a), y: Math.sin(a) }, v: { x: -Math.sin(a), y: Math.cos(a) } }; }
+  function obbHit(A, B, pad) {
+    var ax = [A.u, A.v, B.u, B.v], d = sub(B.c, A.c);
+    for (var i = 0; i < 4; i++) {
+      var q = ax[i], ra = A.hw * Math.abs(dot(A.u, q)) + A.hh * Math.abs(dot(A.v, q)), rb = B.hw * Math.abs(dot(B.u, q)) + B.hh * Math.abs(dot(B.v, q));
+      if (Math.abs(dot(d, q)) >= ra + rb + (pad || 0)) return false;
+    }
+    return true;
+  }
+  function obbSeg(A, p, q) {
+    var lp = { x: dot(sub(p, A.c), A.u), y: dot(sub(p, A.c), A.v) }, lq = { x: dot(sub(q, A.c), A.u), y: dot(sub(q, A.c), A.v) };
+    var t0 = 0, t1 = 1, dx = lq.x - lp.x, dy = lq.y - lp.y, P = [-dx, dx, -dy, dy], Q = [lp.x + A.hw, A.hw - lp.x, lp.y + A.hh, A.hh - lp.y];
+    for (var i = 0; i < 4; i++) {
+      if (Math.abs(P[i]) < 1e-12) { if (Q[i] < 0) return false; }
+      else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } }
+    }
+    return t0 <= t1;
+  }
+  function obbPts(A) { return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (s) { return { x: A.c.x + A.u.x * A.hw * s[0] + A.v.x * A.hh * s[1], y: A.c.y + A.u.y * A.hw * s[0] + A.v.y * A.hh * s[1] }; }); }
+  function sbox(pts) { var b = [Infinity, Infinity, -Infinity, -Infinity]; pts.forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); return b; }
+  var LEAD = '#77736A';
+  function Lab(R) { this.R = R; this.items = []; this.obs = []; this.segs = []; this.placed = []; }
+  Lab.prototype.ob = function (x0, y0, x1, y1, own) { this.obs.push({ b: obb((x0 + x1) / 2, (y0 + y1) / 2, Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, 0), own: own }); };
+  Lab.prototype.ln = function (p, q, w, own) { this.segs.push({ p: { x: p[0], y: p[1] }, q: { x: q[0], y: q[1] }, w: w == null ? 1 : w, own: own }); };
+  Lab.prototype.add = function (o) { o.i = this.items.length; this.items.push(o); return o; };
+  Lab.prototype.cost = function (B, o, lead) {
+    var c = 0, R = this.R;
+    obbPts(B).forEach(function (p) { if (p.x < R[0] + 1 || p.x > R[2] - 1 || p.y < R[1] + 1 || p.y > R[3] - 1) c += 2500; });
+    this.placed.forEach(function (P) {
+      if (obbHit(B, P.B, 1.6)) c += 1000;
+      if (lead && obbSeg(P.B, lead[0], lead[1])) c += 450;
+      if (P.lead && obbSeg(B, P.lead[0], P.lead[1])) c += 450;
+    });
+    this.obs.forEach(function (O) { if (O.own != null && O.own === o.own) return; if (obbHit(B, O.b, 0.6)) c += 360; if (lead && obbSeg(O.b, lead[0], lead[1]) && O.own !== o.own) c += 40; });
+    this.segs.forEach(function (S) { if (S.own != null && S.own === o.own) return; if (obbSeg(B, S.p, S.q)) c += 22 * S.w; });
+    return c;
+  };
+  Lab.prototype.place = function () {
+    var self = this, out = [];
+    this.items.slice().sort(function (a, b) { return (b.prio || 0) - (a.prio || 0) || a.i - b.i; }).forEach(function (o) {
+      var lines = [].concat(o.t), fs = o.fs || 10, px = (o.bg || o.box) ? 2.6 : 1, py = (o.bg || o.box) ? 1.4 : 0.6;
+      var w = Math.max.apply(null, lines.map(function (s) { return measure(s, fs, o.fw || 500); })) + 2 * px, h = lines.length * fs * 1.16 + 2 * py, best = null;
+      var cands = o.cf ? o.cf(w, h) : [{ dx: 0, dy: 0, a: 0, r: 0 }];
+      cands.forEach(function (cd) {
+        var B = obb(o.x + cd.dx, o.y + cd.dy, w / 2, h / 2, cd.a || 0), c = (cd.r || 0) + self.cost(B, o, null);
+        if (!best || c < best.c) best = { c: c, B: B, a: cd.a || 0 };
+      });
+      if (o.lead && best.c >= 300) {
+        var rings = [14, 22, 32, 44, 58, 74, 92, 114, 140, 172, 210];
+        for (var ri = 0; ri < rings.length; ri++) {
+          var r = rings[ri];
+          for (var kk = 0; kk < 24; kk++) {
+            var an = kk * Math.PI / 12, ux = Math.cos(an), uy = Math.sin(an), B = obb(o.x + ux * (r + w / 2), o.y + uy * (r + h / 2), w / 2, h / 2, 0);
+            var e = { x: Math.max(B.c.x - w / 2, Math.min(B.c.x + w / 2, o.x)), y: Math.max(B.c.y - h / 2, Math.min(B.c.y + h / 2, o.y)) }, L = [{ x: o.x, y: o.y }, e];
+            var c = self.cost(B, o, L) + r * 1.4 + 50;
+            if (c < best.c) best = { c: c, B: B, a: 0, lead: L };
+          }
+          if (best.lead && best.c < 300) break;
+        }
+      }
+      self.placed.push({ B: best.B, lead: best.lead, o: o });
+      if (best.lead) self.segs.push({ p: best.lead[0], q: best.lead[1], w: 0.6 });
+      out.push({ p: o.prio || 0, i: o.i, s: self.svg(o, best, lines, fs) });
+    });
+    /* рисуем от второстепенных к главным: буквы углов и привязки всегда поверх */
+    return out.sort(function (a, b) { return a.p - b.p || a.i - b.i; }).map(function (q) { return q.s; }).join('');
+  };
+  Lab.prototype.svg = function (o, b, lines, fs) {
+    var B = b.B, s = '', halo = !(o.bg || o.box);
+    if (b.lead) { var e = b.lead[1]; s += '<line x1="' + o.x.toFixed(1) + '" y1="' + o.y.toFixed(1) + '" x2="' + e.x.toFixed(1) + '" y2="' + e.y.toFixed(1) + '" stroke="' + LEAD + '" stroke-width=".6"/>' + (o.dot === false ? '' : '<circle cx="' + o.x.toFixed(1) + '" cy="' + o.y.toFixed(1) + '" r="1.4" fill="' + LEAD + '"/>'); }
+    s += '<g transform="translate(' + B.c.x.toFixed(1) + ',' + B.c.y.toFixed(1) + ') rotate(' + (b.a || 0).toFixed(1) + ')">';
+    if (!halo) s += '<rect x="' + (-B.hw).toFixed(1) + '" y="' + (-B.hh).toFixed(1) + '" width="' + (2 * B.hw).toFixed(1) + '" height="' + (2 * B.hh).toFixed(1) + '" rx="1.6" fill="' + (o.bg || '#fff') + '"' + (o.box ? ' stroke="' + o.box + '" stroke-width="' + (o.bw || 0.7) + '"' : '') + '/>';
+    lines.forEach(function (ln, i) {
+      var y = -B.hh + (halo ? 0.6 : 1.4) + fs * 0.93 + i * fs * 1.16;
+      s += '<text x="0" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="' + (o.fw || 500) + '" fill="' + (o.c || INK) + '"' + (halo ? ' stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"' : '') + '>' + esc(ln) + '</text>';
+    });
+    return s + '</g>';
+  };
+  /* кандидаты для подписи у точки: справа, слева, сверху, снизу и по диагоналям */
+  function ptCands(gap) { return function (w, h) { var g = gap || 10; return [[1, -0.6, 0], [1, 0.6, 4], [-1, -0.6, 6], [-1, 0.6, 8], [0, -1, 10], [0, 1, 12], [1, 0, 14], [-1, 0, 16]].map(function (q) { return { dx: q[0] * (g + w / 2), dy: q[1] === 0 ? 0 : q[1] * (Math.abs(q[0]) ? g * 0.6 + h / 2 : g + h / 2), a: 0, r: q[2] }; }); }; }
+  /* кандидаты вдоль линии (a→b, экранные координаты): по середине и смещаясь к концам, по обе стороны.
+     Смещения — от середины линии: у подписи x, y = середина. */
+  function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+  function alongCands(a, b, off, ts, rk) {
+    var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), ra = rdAng(ang), nx = -Math.sin(ang), ny = Math.cos(ang), L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = mid(a, b);
+    return function (w, h) {
+      var r = [];
+      (ts || [0.5, 0.4, 0.6, 0.3, 0.7]).forEach(function (t, i) {
+        (off == null ? [0] : [].concat(off)).forEach(function (o, j) {
+          var d = o === 0 ? 0 : (o > 0 ? 1 : -1) * (Math.abs(o) + h / 2), cx = a[0] + (b[0] - a[0]) * t + nx * d, cy = a[1] + (b[1] - a[1]) * t + ny * d;
+          r.push({ dx: cx - m[0], dy: cy - m[1], a: ra, r: i * 5 + j * 3 + (w + 6 > L ? (rk == null ? 200 : rk) : 0) });
+        });
+      });
+      return r;
+    };
+  }
+  /* сторона размерной линии стены: наружу; если там «карман» (вырез, узкий проём) — внутрь дома */
+  function dimSide(hv, i, off, clear) {
+    var n = hv.length, a = hv[i], b = hv[(i + 1) % n], d = sub(b, a), L = len(d); if (L < 1e-6 || n < 5) return 1;
+    var nx = d.y / L, ny = -d.x / L; if (polyArea(hv) <= 0) { nx = -nx; ny = -ny; }
+    for (var t = 0.1; t <= 0.901; t += 0.2) {
+      var p = { x: a.x + d.x * t + nx * off, y: a.y + d.y * t + ny * off };
+      for (var j = 0; j < n; j++) { if (j === i || j === (i + 1) % n || (j + 1) % n === i) continue; if (segDist(p, hv[j], hv[(j + 1) % n]) < clear) return -1; }
+    }
+    return 1;
+  }
+
+  function printLayout(doc, W, H, pad) {
+    var bd = bounds(doc, false);
+    var view = function (x, y, w, h, bb, p) { var k = Math.min((w - 2 * p) / Math.max(bb.x1 - bb.x0, 0.5), (h - 2 * p) / Math.max(bb.y1 - bb.y0, 0.5)); return { x: x, y: y, w: w, h: h, k: k, cx: (bb.x0 + bb.x1) / 2, cy: (bb.y0 + bb.y1) / 2 }; };
+    var full = view(0, 0, W, H, bd, pad), r = { mv: full, f: null };
+    var B = doc.building; if (!B) return r;
+    var hv = houseWorld(B), hb = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    hv.forEach(function (p) { hb.x0 = Math.min(hb.x0, p.x); hb.y0 = Math.min(hb.y0, p.y); hb.x1 = Math.max(hb.x1, p.x); hb.y1 = Math.max(hb.y1, p.y); });
+    var hm = Math.max(hb.x1 - hb.x0, hb.y1 - hb.y0), need = 150 + 12 * Math.max(0, hv.length - 4), hpx = hm * full.k;
+    if (hpx >= need) return r;
+    /* общий план можно уменьшить на 18 %, а если дом совсем мелкий — на 40 % */
+    var minK = full.k * (hpx < need * 0.6 ? 0.6 : 0.82), ops = [], best = null;
+    [0.3, 0.37, 0.45].forEach(function (f) { var fw = Math.round(W * f); ops.push({ m: [0, 0, W - fw - 8, H], f: [W - fw, 0, fw, H] }); });
+    [0.38, 0.48, 0.58].forEach(function (f) { var fh = Math.round(H * f); ops.push({ m: [0, 0, W, H - fh - 8], f: [0, H - fh, W, fh] }); });
+    ops.forEach(function (op) {
+      var mv = view(op.m[0], op.m[1], op.m[2], op.m[3], bd, pad), fv = view(op.f[0], op.f[1] + 18, op.f[2], op.f[3] - 18, hb, 44), fpx = fv.k * hm;
+      if (mv.k < minK || fpx < Math.max(hpx * 1.5, 120)) return;
+      var sc = mv.k / full.k + 0.5 * Math.min(1, fpx / need);
+      if (!best || sc > best.sc) best = { sc: sc, mv: mv, fv: fv, f: op.f };
+    });
+    if (!best) return r;
+    return { mv: best.mv, fv: best.fv, f: { x: best.f[0], y: best.f[1], w: best.f[2], h: best.f[3] } };
+  }
+
+  function objLines(ob, fs) {
+    var c = OBJ[ob.type], t = (ob.name || c.n) + stSuf(ob);
+    if (ob.type === 'tree') t += ' ⌀' + fmt(ob.d, 1) + ' м';
+    if (c.gate) t += ' ' + fmt(Math.hypot(ob.x2 - ob.x, ob.y2 - ob.y), 1) + ' м';
+    var r = wrap(t, fs, 500, 150);
+    if (c.k === 'slabs') { var z = slabSize(ob); r.push((ob.rows * ob.cols) + ' шт · ' + fmt(z.w, 2) + ' × ' + fmt(z.h, 2) + ' м'); }
+    return r;
+  }
+
+  /* один вид (общий план или фрагмент): геометрия — строкой, подписи — в раскладчик L */
+  function planPrint(doc, V, L, opt) {
+    var k = V.k, S = function (p) { return [V.x + V.w / 2 + (p.x - V.cx) * k, V.y + V.h / 2 - (p.y - V.cy) * k]; };
+    var o = [], frag = !!opt.frag, ui = { mode: 'print' }, low = [], high = [], R = L.R;
+    var inR = function (q, m) { m = m || 0; return q[0] >= R[0] + m && q[0] <= R[2] - m && q[1] >= R[1] + m && q[1] <= R[3] - m; };
+    doc.objects.forEach(function (ob) { var kk = (OBJ[ob.type] || {}).k; (kk === 'pt' || kk === 'line' || kk === 'text' ? high : low).push(ob); });
+    var fade = frag ? ' opacity=".5"' : '';
+
+    low.forEach(function (ob) {
+      o.push('<g' + fade + '>' + renderObj(ob, S, k, ui, { noName: true, noHit: true }) + '</g>');
+      if (frag) return;
+      var pts = objPts(ob).map(S), bx = sbox(pts), bw = bx[2] - bx[0], bh = bx[3] - bx[1], c = S(ob);
+      if (bw < 70 && bh < 70) L.ob(bx[0], bx[1], bx[2], bx[3], ob.id);
+      L.add({ t: objLines(ob, 9), fs: 9, fw: 500, x: c[0], y: c[1], lead: true, own: ob.id, prio: 3, cf: function (w, h) {
+        var fits = w + 4 < bw && h + 2 < bh;
+        return [{ dx: 0, dy: 0, a: 0, r: fits ? 0 : 320 }, { dx: 0, dy: -(bh / 2 + h / 2 + 3), r: 8 }, { dx: 0, dy: bh / 2 + h / 2 + 3, r: 10 }, { dx: bw / 2 + w / 2 + 4, dy: 0, r: 12 }, { dx: -(bw / 2 + w / 2 + 4), dy: 0, r: 14 }];
+      } });
+    });
+
+    /* участок */
+    var P = doc.parcel, pv = P.verts;
+    if (pv.length) {
+      o.push('<' + (P.closed ? 'polygon' : 'polyline') + ' points="' + pv.map(S).map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="none" stroke="' + INK + '" stroke-width="2" stroke-dasharray="15 4 3 4" stroke-linejoin="round"/>');
+      segs(P).forEach(function (s) {
+        var a = S(s.a), b = S(s.b), Ls = Math.hypot(b[0] - a[0], b[1] - a[1]); L.ln(a, b, 3, 'side' + s.n);
+        var nw = P.closed && pv.length > 2 ? inwardNormal(P, s).n : { x: 0, y: 1 }, nsx = nw.x, nsy = -nw.y; /* внутрь участка, на листе */
+        var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(ang), ny = Math.cos(ang), side = (nx * nsx + ny * nsy) >= 0 ? 1 : -1;
+        var lbl = s.n + (s.label ? ' · ' + s.label : '');
+        if (frag) { /* во фрагменте — только номер видимой стороны */
+          var vis = []; for (var t = 0; t <= 1.0001; t += 0.05) { var q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; if (inR(q, 8)) vis.push(t); }
+          if (vis.length < 3) return;
+          var tm = (vis[0] + vis[vis.length - 1]) / 2;
+          L.add({ t: String(s.n), fs: 9.5, fw: 700, c: '#5E5A51', x: mid(a, b)[0], y: mid(a, b)[1], own: 'side' + s.n, prio: 2, cf: alongCands(a, b, [-side * 7, side * 7], [tm, tm - 0.1, tm + 0.1], 0) });
+          return;
+        }
+        if (Ls < 4) return;
+        L.add({ t: fmt(s.len) + ' м', fs: 9.5, fw: 500, x: mid(a, b)[0], y: mid(a, b)[1], own: 'side' + s.n, prio: 4, cf: alongCands(a, b, [side * 6, side * 14, side * 24], [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8], 0) });
+        L.add({ t: lbl, fs: 9.5, fw: 700, c: '#4A473F', x: mid(a, b)[0], y: mid(a, b)[1], own: 'side' + s.n, prio: 5, cf: alongCands(a, b, [-side * 7, -side * 15, -side * 25], [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88], 0) });
+      });
+    }
+
+    /* дом */
+    var B = doc.building, hv = B ? houseWorld(B) : [], hs = hv.map(S), E = B ? elevInfo(doc) : null;
+    if (B) {
+      o.push('<polygon points="' + hs.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="url(#hhhp)" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="miter"/>');
+      hs.forEach(function (q, i) { L.ln(q, hs[(i + 1) % hs.length], opt.detail ? 2 : 1.5, 'house'); });
+      var hb = sbox(hs), cpt = S({ x: B.x, y: B.y });
+      if (!opt.detail) L.ob(hb[0] - 2, hb[1] - 2, hb[2] + 2, hb[3] + 2, 'house');
+      if (opt.callout) {
+        var cx0 = (hb[0] + hb[2]) / 2, cy0 = (hb[1] + hb[3]) / 2, rr = Math.hypot(hb[2] - hb[0], hb[3] - hb[1]) / 2 + 7;
+        o.push('<circle cx="' + cx0.toFixed(1) + '" cy="' + cy0.toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="none" stroke="' + INK + '" stroke-width=".8"/>');
+        var ca = -Math.PI / 4, ax0 = cx0 + Math.cos(ca) * rr, ay0 = cy0 + Math.sin(ca) * rr;
+        L.add({ t: 'Фрагмент 1', fs: 9.5, fw: 700, bg: '#fff', box: INK, bw: 0.8, x: ax0, y: ay0, lead: true, dot: false, prio: 3.5, cf: function (w, h) { return [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(function (q, i) { return { dx: q[0] * (w / 2 + 10), dy: q[1] * (h / 2 + 10), r: 400 + i * 4 }; }); } });
+      }
+      var bis = function (i) { /* наружу от угла, на листе */
+        var p = hv[i], a = hv[(i - 1 + hv.length) % hv.length], c = hv[(i + 1) % hv.length], e1 = sub(p, a), e2 = sub(c, p), l1 = len(e1) || 1, l2 = len(e2) || 1;
+        var bx = -e1.x / l1 + e2.x / l2, by = -e1.y / l1 + e2.y / l2, bl = Math.hypot(bx, by) || 1; bx /= bl; by /= bl;
+        if (inPoly({ x: p.x + bx * 0.05, y: p.y + by * 0.05 }, hv)) { bx = -bx; by = -by; }
+        return { x: bx, y: -by };
+      };
+      if (!opt.detail) {
+        var anch = {}; doc.anchors.forEach(function (an) { if (!an.src) anch[an.v] = 1; });
+        hv.forEach(function (v, i) {
+          if (!anch[v.id]) return;
+          var q = hs[i], d = bis(i);
+          L.add({ t: lt(i), fs: 9, fw: 800, x: q[0], y: q[1], own: 'house', prio: 10, cf: function (w, h) { return [9, 13, 18].map(function (g, j) { return { dx: d.x * (g + w / 2 - 2), dy: d.y * (g + h / 2 - 2), r: j * 6 }; }).concat([{ dx: (d.x >= 0 ? 1 : -1) * (8 + w / 2), dy: 0, r: 20 }, { dx: 0, dy: (d.y >= 0 ? 1 : -1) * (8 + h / 2), r: 22 }]); } });
+        });
+      } else {
+        /* размеры стен */
+        var hccw = polyArea(hv) > 0, edges = B.shape === 'rect' ? [2, 3] : hv.map(function (_, i) { return i; });
+        edges.forEach(function (i) {
+          var a = hv[i], b = hv[(i + 1) % hv.length], d = sub(b, a), Lw = len(d); if (Lw < 0.05) return;
+          var nx = d.y / Lw, ny = -d.x / Lw, ds = dimSide(hv, i, 15 / k, 31 / k); if (!hccw) { nx = -nx; ny = -ny; } nx *= ds; ny *= ds;
+          var off = 15 / k, a2 = S({ x: a.x + nx * off, y: a.y + ny * off }), b2 = S({ x: b.x + nx * off, y: b.y + ny * off }), sa = S(a), sb = S(b), ang = Math.atan2(b2[1] - a2[1], b2[0] - a2[0]);
+          o.push('<path d="M' + sa[0].toFixed(1) + ' ' + sa[1].toFixed(1) + 'L' + (a2[0] + (a2[0] - sa[0]) * 0.18).toFixed(1) + ' ' + (a2[1] + (a2[1] - sa[1]) * 0.18).toFixed(1) + 'M' + sb[0].toFixed(1) + ' ' + sb[1].toFixed(1) + 'L' + (b2[0] + (b2[0] - sb[0]) * 0.18).toFixed(1) + ' ' + (b2[1] + (b2[1] - sb[1]) * 0.18).toFixed(1) + '" stroke="' + INK + '" stroke-width=".5" opacity=".7"/><line x1="' + a2[0].toFixed(1) + '" y1="' + a2[1].toFixed(1) + '" x2="' + b2[0].toFixed(1) + '" y2="' + b2[1].toFixed(1) + '" stroke="' + INK + '" stroke-width=".8"/>' + tick(a2[0], a2[1], ang).replace('stroke-width="1.4"', 'stroke-width="1"') + tick(b2[0], b2[1], ang).replace('stroke-width="1.4"', 'stroke-width="1"'));
+          L.ln(a2, b2, 0.4, 'dim' + i);
+          L.add({ t: fmt(Lw), fs: 9, fw: 500, bg: '#fff', x: mid(a2, b2)[0], y: mid(a2, b2)[1], lead: true, own: 'dim' + i, prio: 6, cf: alongCands(a2, b2, [0], [0.5, 0.36, 0.64, 0.25, 0.75], 60) });
+        });
+        /* углы, буквы, точки привязки */
+        var tie = tiePoints(doc);
+        hv.forEach(function (v, i) {
+          var q = hs[i], d = bis(i);
+          o.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.3" fill="' + INK + '"/>');
+          L.ob(q[0] - 3, q[1] - 3, q[0] + 3, q[1] + 3, 'c' + i);
+          if (tie[v.id]) {
+            var tq = [q[0] - d.x * 13, q[1] - d.y * 13];
+            o.push('<circle cx="' + tq[0].toFixed(1) + '" cy="' + tq[1].toFixed(1) + '" r="7" fill="' + INK + '" stroke="#fff" stroke-width="1.2"/><text x="' + tq[0].toFixed(1) + '" y="' + (tq[1] + 3.3).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">' + tie[v.id] + '</text>');
+            L.ob(tq[0] - 8, tq[1] - 8, tq[0] + 8, tq[1] + 8, 'tie');
+          }
+          L.add({ t: lt(i), fs: 10.5, fw: 800, x: q[0], y: q[1], own: 'c' + i, prio: 10, cf: function (w, h) { return [8, 12, 17].map(function (g, j) { return { dx: d.x * (g + w / 2 - 2), dy: d.y * (g + h / 2 - 2), r: j * 6 }; }).concat([{ dx: (d.x >= 0 ? 1 : -1) * (7 + w / 2), dy: 0, r: 20 }, { dx: 0, dy: (d.y >= 0 ? 1 : -1) * (7 + h / 2), r: 22 }]); } });
+        });
+        /* отметки углов: от ТОФ, мм, в рамке */
+        if (E && E.n) {
+          E.pts.forEach(function (p, i) {
+            var q = hs[i], d = bis(i), isHi = E.n >= 2 && E.hi.id === p.id, miss = p.raw == null;
+            var t = miss ? '?' : (E.n >= 2 ? relMm(p.rel) : fmt(p.raw, E.dec)); if (isHi) t = 'ТОФ ' + t;
+            L.add({ t: t, fs: 8.5, fw: 700, c: isHi ? '#fff' : (miss ? ERR : INK), bg: isHi ? ACC : '#fff', box: isHi ? ACC : (miss ? ERR : '#77736A'), bw: 0.7, x: q[0], y: q[1], lead: true, own: 'c' + i, prio: 7, cf: function (w, h) {
+              var sx = d.x >= 0 ? 1 : -1, sy = d.y >= 0 ? 1 : -1, r = [];
+              [[sx, sy, 0], [sx, -sy, 30], [-sx, sy, 34], [-sx, -sy, 60]].forEach(function (z) { [6, 12].forEach(function (g, j) { r.push({ dx: z[0] * (g + w / 2), dy: z[1] * (g * 0.7 + h / 2), r: z[2] + j * 8 }); }); });
+              return r;
+            } });
+          });
+          if (E.n >= 2 && E.dropMm > 0) {
+            var A1 = S(E.hi), B1 = S(E.lo), vx = B1[0] - A1[0], vy = B1[1] - A1[1], vl = Math.hypot(vx, vy) || 1, ux = vx / vl, uy = vy / vl, ins = Math.min(34, vl * 0.2);
+            var a5 = [A1[0] + ux * ins, A1[1] + uy * ins], b5 = [B1[0] - ux * ins, B1[1] - uy * ins], an5 = Math.atan2(uy, ux), dh = 7;
+            o.push('<line x1="' + a5[0].toFixed(1) + '" y1="' + a5[1].toFixed(1) + '" x2="' + b5[0].toFixed(1) + '" y2="' + b5[1].toFixed(1) + '" stroke="' + ACC + '" stroke-width="1.1"/><path d="M' + (b5[0] - Math.cos(an5 - 0.38) * dh).toFixed(1) + ' ' + (b5[1] - Math.sin(an5 - 0.38) * dh).toFixed(1) + 'L' + b5[0].toFixed(1) + ' ' + b5[1].toFixed(1) + 'L' + (b5[0] - Math.cos(an5 + 0.38) * dh).toFixed(1) + ' ' + (b5[1] - Math.sin(an5 + 0.38) * dh).toFixed(1) + 'Z" fill="' + ACC + '"/>');
+            L.ln(a5, b5, 1.4, 'slope');
+            var sm = [(a5[0] + b5[0]) / 2, (a5[1] + b5[1]) / 2];
+            L.add({ t: 'уклон ' + E.dropMm + ' мм · ' + fmt(E.pct, 1) + ' %', fs: 8, fw: 700, c: ACC, bg: '#fff', x: sm[0], y: sm[1], lead: true, own: 'slope', prio: 6, cf: alongCands(a5, b5, [4, -4], [0.5, 0.4, 0.6], 80) });
+          }
+        }
+      }
+    }
+
+    /* привязки */
+    doc.anchors.forEach(function (an) {
+      var inf = anchorInfo(doc, an); if (inf.lost) return;
+      var a = S(inf.V), f = S(inf.F), ang = Math.atan2(f[1] - a[1], f[0] - a[0]);
+      if (inf.outside && inf.seg) { var e = inf.t < 0 ? S(inf.seg.a) : S(inf.seg.b); o.push('<line x1="' + e[0].toFixed(1) + '" y1="' + e[1].toFixed(1) + '" x2="' + f[0].toFixed(1) + '" y2="' + f[1].toFixed(1) + '" stroke="' + INK + '" stroke-width=".8" stroke-dasharray="4 3"/>'); }
+      o.push('<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + f[0].toFixed(1) + '" y2="' + f[1].toFixed(1) + '" stroke="' + INK + '" stroke-width="' + (an.primary ? 1.1 : 0.8) + '"' + (an.kind === 'p2p' ? ' stroke-dasharray="6 2 1 2"' : '') + '/>' + tick(a[0], a[1], ang).replace('stroke-width="1.4"', 'stroke-width="1.1"') + tick(f[0], f[1], ang).replace('stroke-width="1.4"', 'stroke-width="1.1"'));
+      L.ln(a, f, 0.8, 'an' + an.id);
+      if (frag && !inR(f, 4)) return;
+      var who = an.src ? 'объект' : letterOf(doc.building, an.v), to = an.kind === 'p2p' ? 'V' + (doc.parcel.verts.findIndex(function (q) { return q.id === an.t; }) + 1) : (inf.seg ? inf.seg.n : '?');
+      var am = mid(a, f), base = alongCands(a, f, [0, 5, -5], [0.5, 0.4, 0.6, 0.3, 0.7], 150);
+      L.add({ t: who + '→' + to + ': ' + fmt(inf.dist), fs: 9.5, fw: 800, bg: '#fff', x: am[0], y: am[1], lead: true, own: 'an' + an.id, prio: 8, cf: function (w, h) {
+        return base(w, h).concat(ptCands(6)(w, h).map(function (c) { return { dx: c.dx, dy: c.dy, a: 0, r: c.r + 90 }; }));
+      } });
+    });
+
+    /* точки, линии, подписи */
+    high.forEach(function (ob) {
+      var c = OBJ[ob.type];
+      if (c.k === 'text') { if (frag) return; var tp = S(ob); L.add({ t: ob.name || 'Подпись', fs: 10.5, fw: 600, x: tp[0], y: tp[1], lead: true, prio: 7, cf: function () { return [{ dx: 0, dy: 0, r: 0 }]; } }); return; }
+      o.push('<g' + fade + '>' + renderObj(ob, S, k, ui, { noName: true, noHit: true }) + '</g>');
+      if (frag) return;
+      if (c.k === 'pt') { var p = S(ob); L.ob(p[0] - 9, p[1] - 9, p[0] + 9, p[1] + 9, ob.id); L.add({ t: objLines(ob, 9), fs: 9, fw: 500, x: p[0], y: p[1], lead: true, own: ob.id, prio: 6, cf: ptCands(12) }); return; }
+      if (c.k === 'line') {
+        var a = S({ x: ob.x, y: ob.y }), b = S({ x: ob.x2, y: ob.y2 }); L.ln(a, b, 2, ob.id);
+        var mid2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], base2 = alongCands(a, b, [6, -6], [0.5, 0.35, 0.65, 0.2, 0.8], 120);
+        L.add({ t: objLines(ob, 9), fs: 9, fw: 500, x: mid2[0], y: mid2[1], lead: true, own: ob.id, prio: 4, cf: base2 });
+      }
+    });
+    return o.join('');
+  }
+
+  function drawPrint(doc, W, H) {
+    var lay = printLayout(doc, W, H, 26), o = [];
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 ' + W + ' ' + H + '" font-family="Golos Text, Arial, sans-serif" style="display:block">' + DEFS + '<rect width="' + W + '" height="' + H + '" fill="#fff"/>');
+    var mv = lay.mv, L1 = new Lab([mv.x, mv.y, mv.x + mv.w, mv.y + mv.h]);
+    o.push(planPrint(doc, mv, L1, { detail: !lay.f, callout: !!lay.f }));
+    if (lay.f) {
+      var F = lay.f, fv = lay.fv, R = [F.x + 1, F.y + 18, F.x + F.w - 1, F.y + F.h - 1], L2 = new Lab([R[0] + 2, R[1] + 2, R[2] - 2, R[3] - 2]);
+      o.push('<rect x="' + (F.x + 0.5) + '" y="' + (F.y + 0.5) + '" width="' + (F.w - 1) + '" height="' + (F.h - 1) + '" rx="3" fill="#fff" stroke="#B9B2A4" stroke-width=".8"/>');
+      o.push('<line x1="' + F.x + '" y1="' + (F.y + 18) + '" x2="' + (F.x + F.w) + '" y2="' + (F.y + 18) + '" stroke="#DDD8CD" stroke-width=".8"/>');
+      o.push('<text x="' + (F.x + 8) + '" y="' + (F.y + 12.6) + '" font-size="9.5" font-weight="800" fill="' + INK + '">Фрагмент 1 · дом крупнее</text>');
+      var E = elevInfo(doc);
+      o.push('<text x="' + (F.x + F.w - 8) + '" y="' + (F.y + 12.6) + '" text-anchor="end" font-size="8" fill="#6B675C">' + (E && E.n >= 2 ? 'отметки от ТОФ, мм' : 'размеры, м') + '</text>');
+      o.push('<clipPath id="hhfc"><rect x="' + R[0] + '" y="' + R[1] + '" width="' + (R[2] - R[0]) + '" height="' + (R[3] - R[1]) + '"/></clipPath>');
+      o.push('<g clip-path="url(#hhfc)">' + planPrint(doc, fv, L2, { detail: true, frag: true }) + '</g>');
+      o.push(L2.place());
+    }
+    o.push(L1.place());
+    o.push('</svg>');
+    return o.join('');
+  }
+
   function legendSvg(doc) {
     var rows = [], ref = doc.building ? ({ walls: 'наружные стены', foundation: 'фундамент', other: doc.building.refNote || 'другое' }[doc.building.ref]) : '';
     rows.push({ t: 'Граница участка', f: function (y) { return '<line x1="6" y1="' + y + '" x2="46" y2="' + y + '" stroke="' + INK + '" stroke-width="2.2" stroke-dasharray="16 4 3 4"/>'; } });
-    if (doc.building) rows.push({ t: 'Контур дома (' + ref + ')', f: function (y) { return '<rect x="10" y="' + (y - 7) + '" width="32" height="14" fill="url(#hhh)" stroke="' + INK + '" stroke-width="2"/>'; } });
+    if (doc.building) rows.push({ t: 'Контур дома (' + ref + ')', f: function (y) { return '<rect x="10" y="' + (y - 7) + '" width="32" height="14" fill="url(#hhhp)" stroke="' + INK + '" stroke-width="2"/>'; } });
     var EL = elevInfo(doc);
-    if (EL && EL.n) rows.push({ t: EL.rod ? 'Отметка угла — отсчёт по рейке, см (меньше — выше)' : 'Высотная отметка угла, м', f: function (y) { return '<rect x="10" y="' + (y - 8) + '" width="32" height="16" rx="3" fill="#fff" stroke="#9C978B"/><text x="26" y="' + (y + 4) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + INK + '">' + (EL.rod ? '131,5' : '152,30') + '</text>'; } });
-    if (EL && EL.n >= 2) { rows.push({ t: 'ТОФ — точка отсчёта верха фундамента (наивысший угол)', f: function (y) { return '<rect x="12" y="' + (y - 8) + '" width="28" height="16" rx="3" fill="' + ACC + '"/><text x="26" y="' + (y + 4) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">ТОФ</text>'; } }); rows.push({ t: 'Уклон ' + EL.dropMm + ' мм · ' + fmt(EL.pct, 1) + ' % · ' + fmt(EL.deg, 1) + '° — от угла ' + EL.hi.L + ' к углу ' + EL.lo.L, f: function (y) { return '<line x1="6" y1="' + y + '" x2="40" y2="' + y + '" stroke="' + INK + '" stroke-width="1.6"/><path d="M36 ' + (y - 4) + 'L46 ' + y + 'L36 ' + (y + 4) + 'Z" fill="' + INK + '"/>'; } }); }
+    if (EL && EL.n >= 2) rows.push({ t: 'Отметка угла от ТОФ, мм (минус — ниже)', f: function (y) { return '<rect x="10" y="' + (y - 8) + '" width="32" height="16" rx="2" fill="#fff" stroke="#77736A" stroke-width=".8"/><text x="26" y="' + (y + 4) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + INK + '">−135</text>'; } });
+    else if (EL && EL.n) rows.push({ t: 'Отметка угла — ' + EL.modeText, f: function (y) { return '<rect x="10" y="' + (y - 8) + '" width="32" height="16" rx="2" fill="#fff" stroke="#77736A" stroke-width=".8"/><text x="26" y="' + (y + 4) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + INK + '">' + (EL.unit === 'м' ? '152,300' : '1415') + '</text>'; } });
+    if (EL && EL.n >= 2) { rows.push({ t: 'ТОФ — отсчёт верха фундамента (наивысший угол)', f: function (y) { return '<rect x="8" y="' + (y - 8) + '" width="36" height="16" rx="2" fill="' + ACC + '"/><text x="26" y="' + (y + 4) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">ТОФ ±0</text>'; } }); rows.push({ t: 'Уклон ' + EL.dropMm + ' мм · ' + fmt(EL.pct, 1) + ' % · ' + fmt(EL.deg, 1) + '° — от угла ' + EL.hi.L + ' к углу ' + EL.lo.L, f: function (y) { return '<line x1="6" y1="' + y + '" x2="40" y2="' + y + '" stroke="' + ACC + '" stroke-width="1.3"/><path d="M37 ' + (y - 3.5) + 'L46 ' + y + 'L37 ' + (y + 3.5) + 'Z" fill="' + ACC + '"/>'; } }); }
     if (doc.anchors.length) rows.push({ t: 'Точка привязки дома (1, 2, 3)', f: function (y) { return '<circle cx="26" cy="' + y + '" r="8" fill="' + INK + '"/><text x="26" y="' + (y + 4) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1</text>'; } });
     if (doc.anchors.length) rows.push({ t: 'Размер привязки, м (по перпендикуляру)', f: function (y) { return '<line x1="8" y1="' + y + '" x2="44" y2="' + y + '" stroke="' + INK + '" stroke-width="1.3"/>' + tick(8, y, 0) + tick(44, y, 0); } });
     var seen = {};
@@ -698,7 +1158,7 @@
     rows.push({ t: 'существует — сплошная линия', f: function (y) { return '<line x1="6" y1="' + y + '" x2="46" y2="' + y + '" stroke="' + INK + '" stroke-width="1.6"/>'; } });
     rows.push({ t: 'планируется — штрих, «(план.)»', f: function (y) { return '<line x1="6" y1="' + y + '" x2="46" y2="' + y + '" stroke="' + INK + '" stroke-width="1.6" stroke-dasharray="7 4"/>'; } });
     rows.push({ t: 'неизвестно — пунктир, «(?)»', f: function (y) { return '<line x1="6" y1="' + y + '" x2="46" y2="' + y + '" stroke="' + INK + '" stroke-width="1.6" stroke-dasharray="2 4"/>'; } });
-    var per = rows.length, rh = 24, H = per * rh + 8, s = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 ' + H + '" font-family="Golos Text, Arial, sans-serif" style="display:block">' + DEFS;
+    var per = rows.length > 6 ? Math.ceil(rows.length / 2) : rows.length, rh = 21, H = per * rh + 8, s = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 680 ' + H + '" font-family="Golos Text, Arial, sans-serif" style="display:block">' + DEFS;
     rows.forEach(function (r, i) { var col = i < per ? 0 : 1, y = 14 + (i % per) * rh; s += '<g transform="translate(' + (col * 340) + ',0)">' + r.f(y) + '<text x="58" y="' + (y + 4) + '" font-size="11" fill="' + INK + '">' + esc(r.t) + '</text></g>'; });
     return s + '</svg>';
   }
@@ -740,6 +1200,7 @@
       if (a.src != null) { r.src = id(a.src); r.primary = false; }
       if (a.lo) r.lo = { x: fin(a.lo.x, -1e4, 1e4, 'подпись'), y: fin(a.lo.y, -1e4, 1e4, 'подпись') };
       if (a.obs) r.obs = { v: fin(a.obs.v, 0, 1e4, 'замер'), date: str(a.obs.date, 40), src: str(a.obs.src, 120) };
+      if (typeof a.set === 'number' && Number.isFinite(a.set) && a.set >= 0 && a.set < 1e4) r.set = a.set;
       return r;
     });
     if (!Array.isArray(raw.objects || []) || (raw.objects || []).length > 1000) bad('объекты');
@@ -760,8 +1221,8 @@
     }
     if (raw.review && typeof raw.review === 'object') d.review = { by: str(raw.review.by, 120), at: str(raw.review.at, 40), rev: Number.isFinite(raw.review.rev) ? raw.review.rev : -1 };
     d.print = { split: !!(raw.print && raw.print.split) };
-    return d;
+    return migrateElev(d);
   }
 
-  window.SPCore = { version: 3, SLAB: SLAB, tiePoints: tiePoints, inwardNormal: inwardNormal, segDist: segDist, perpInfo: perp, lt: lt, polyClosure: polyClosure, wallsFromPts: wallsFromPts, tplPts: tplPts, houseDims: houseDims, objAnchors: objAnchors, objPts: objPts, OBJ: OBJ, GROUPS: GROUPS, STATUS: STATUS, UT: UT, LET: LETS, esc: esc, fmt: fmt, num: num, uid: uid, today: today, blankDoc: blankDoc, demoDoc: demoDoc, rectParcel: rectParcel, newBuilding: newBuilding, newObj: newObj, slabSize: slabSize, polyArea: polyArea, segs: segs, findSeg: findSeg, selfX: selfX, inPoly: inPoly, perp: perp, houseLocal: houseLocal, houseWorld: houseWorld, letterOf: letterOf, anchorInfo: anchorInfo, placeByTwo: placeByTwo, houseOutside: houseOutside, bounds: bounds, fitView: fitView, checks: checks, elevInfo: elevInfo, elevText: elevText, drawScene: drawScene, legendSvg: legendSvg, sanitize: sanitize };
+  window.SPCore = { version: 3, SLAB: SLAB, drawPrint: drawPrint, solvePose: solvePose, poseKeep: poseKeep, anchorSet: anchorSet, skewTo: skewTo, elevMode: elevMode, EMODE: EMODE, relMm: relMm, migrateElev: migrateElev, tiePoints: tiePoints, inwardNormal: inwardNormal, segDist: segDist, perpInfo: perp, lt: lt, polyClosure: polyClosure, wallsFromPts: wallsFromPts, tplPts: tplPts, houseDims: houseDims, objAnchors: objAnchors, objPts: objPts, OBJ: OBJ, GROUPS: GROUPS, STATUS: STATUS, UT: UT, LET: LETS, esc: esc, fmt: fmt, num: num, uid: uid, today: today, blankDoc: blankDoc, demoDoc: demoDoc, rectParcel: rectParcel, newBuilding: newBuilding, newObj: newObj, slabSize: slabSize, polyArea: polyArea, segs: segs, findSeg: findSeg, selfX: selfX, inPoly: inPoly, perp: perp, houseLocal: houseLocal, houseWorld: houseWorld, letterOf: letterOf, anchorInfo: anchorInfo, placeByTwo: placeByTwo, houseOutside: houseOutside, bounds: bounds, fitView: fitView, checks: checks, elevInfo: elevInfo, elevText: elevText, drawScene: drawScene, legendSvg: legendSvg, sanitize: sanitize };
 })();
