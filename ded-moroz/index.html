@@ -147,8 +147,17 @@ p{margin:0 0 12px}
 .pcap b{display:block;font-family:'Caveat',cursive;font-size:clamp(34px,6vw,54px);line-height:1;color:#F5F1EB}
 .pcap span{display:block;margin-top:10px;font-size:16px;color:var(--chalk2)}
 .post.p4 .pcap{opacity:1;transform:none}
+.phint{position:fixed;left:0;right:0;top:max(7vh,64px);text-align:center;color:var(--chalk);padding:0 24px;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none}
+.phint b{display:block;font-family:'Caveat',cursive;font-size:clamp(30px,5.5vw,44px);line-height:1;color:#F5F1EB}
+.phint span{display:block;margin-top:8px;font-size:15px;color:var(--chalk2)}
+.post.ready .phint{opacity:1;transform:none}
+.post:not(.go) .env{transform:translateY(calc(var(--w)*.16))}
+.post:not(.go) .ppr{transform:translateY(calc(var(--w)*-.36))}
+.psend{white-space:nowrap;padding:0 14px;position:fixed;left:50%;bottom:max(6vh,24px);width:min(340px,calc(100vw - 48px));z-index:61;transform:translate(-50%,12px);opacity:0;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .3s,transform .3s,background .15s}
+.post.ready .psend{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.post.go .psend,.post.go .phint{opacity:0;pointer-events:none;transition-duration:.15s}
 .pskip{position:fixed;right:16px;top:16px;z-index:61;border:1px solid rgba(245,241,235,.3);background:rgba(7,11,13,.6);color:var(--chalk2);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.env,.env *,.mbox,.pcap{transition:none!important;animation:none!important}.env .ppr p{opacity:1}}
+@media (prefers-reduced-motion:reduce){.env,.env *,.mbox,.pcap,.phint,.psend{transition:none!important;animation:none!important}.env .ppr p{opacity:1}}
 .note{display:flex;gap:12px;align-items:flex-start;margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:rgba(9,15,11,.55);border:1px solid var(--bline);font-size:15px;line-height:1.45;color:var(--chalk2);animation:hin .4s ease both}
 .note b{flex:none;width:22px;height:22px;border-radius:50%;margin-top:1px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
 .navrow{display:flex;gap:10px;margin-top:18px}
@@ -172,6 +181,13 @@ label.f{display:block;font-size:14px;color:var(--chalk3);margin:12px 0 6px}
 .steps li.on i{background:var(--terra);border-color:var(--terra)}
 .card{display:block;width:100%;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.5);margin:6px 0 16px;aspect-ratio:4/5;object-fit:cover;background:#0e161b}
 .cardwrap{position:relative}
+.cta.shr{background:none;color:var(--chalk);border:1.5px solid var(--terra);margin:-4px 0 14px}
+.cta.shr:hover{background:rgba(188,79,43,.14)}
+.shp{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+.shp[hidden]{display:none}
+.shp a,.shp button{flex:1 1 calc(50% - 4px);display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid rgba(245,241,235,.3);background:rgba(245,241,235,.06);color:var(--chalk);font:600 15px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer;padding:0 12px}
+.shp a:hover,.shp button:hover{background:rgba(245,241,235,.12)}
+.shp .small{flex-basis:100%;margin:2px 0 0}
 .cardwrap.locked .card{filter:blur(14px) saturate(.7)}
 .lock{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font-weight:700;font-size:18px;padding:20px;text-shadow:0 2px 10px #0008}
 .wishes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
@@ -1143,7 +1159,7 @@ function garl(i){const pins=[6,134,262,390],D=17,xs=QS.map((q,k)=>24+k*(348/(N-1
 function vIntro(){
  sheet.innerHTML=`<p class="from">Кому: Деду Морозу<br>От: будущих хозяев дома</p>
  <h1>Письмо Деду Морозу</h1>
- <p class="lead">Расскажите Деду Морозу в ${N} ответах, как встречаете Новый год и о каком доме мечтаете. С каждым ответом на участке вырастает ваш каменный дом — прямой, буквой Г или П, — а на ёлке появляется игрушка.</p>
+ <p class="lead">Мечтаете о собственном доме? Напишите об этом Деду Морозу Human House! Ответьте на ${N} вопросов и смотрите, как после каждого ответа на участке растёт 3D-модель вашего будущего дома (её можно рассмотреть со всех сторон и приблизить). А вдруг следующий Новый год вы встретите уже в своём доме?</p>
  <ul class="facts"><li><b>Одна минута</b>без таймера</li><li><b>Открытка</b>с вашим домом</li><li><b>Подарок</b>подборка проектов и не только</li></ul>
  <button class="cta" id="go" type="button">${ENV}Написать письмо</button>
  <p class="small" style="margin-top:12px">На карте уже ${count()} домов · <button class="link" id="seeMap" type="button">посмотреть</button></p>`;
@@ -1183,7 +1199,7 @@ const stageOf=()=>{let s=0;for(let k=0;k<N;k++)if(st.a[k]>=0)s=Math.max(s,VIS[k]
 
 function finishQuiz(){if(st.v==='C'&&!st.sent){st.view='contact';st.cmode='deliver';render()}else{st.view='build';render()}}
 // письмо ложится в конверт и улетает в ящик «Почта Деда Мороза»; потом — звезда на ёлке и салют
-function sendLetter(done){
+function sendLetter(done,sent){
  const nm=st.name?esc(st.name):'будущие хозяева дома';const ws=wishes().slice(0,4);
  const lines=['Дорогой Дедушка Мороз!','Мы мечтаем о своём доме:',...ws.map(w=>'— '+esc(w).toLowerCase()),`<span class="sg">С Новым годом! ${nm}</span>`];
  const house='<svg viewBox="0 0 40 46" aria-hidden="true"><rect width="40" height="46" fill="#BC4F2B"/><rect x="8" y="22" width="24" height="16" fill="#F4EFE5"/><path d="M5 23 20 10l15 13" fill="none" stroke="#F4EFE5" stroke-width="3" stroke-linejoin="round"/><rect x="17" y="28" width="6" height="10" fill="#E8B566"/><circle cx="31" cy="9" r="2" fill="#F4EFE5"/></svg>';
@@ -1191,7 +1207,7 @@ function sendLetter(done){
  const box='<svg viewBox="0 0 150 210" aria-hidden="true"><rect x="66" y="120" width="18" height="90" fill="#22201d"/><rect x="18" y="30" width="114" height="100" rx="18" fill="#BC4F2B"/><path d="M18 52c0-14 10-24 24-24h66c14 0 24 10 24 24" fill="none" stroke="#a8441f" stroke-width="4"/><rect x="40" y="56" width="70" height="9" rx="4.5" fill="#3a1a10"/><path d="M14 36c2-14 16-20 30-18 10-8 30-8 42-2 14-6 32-2 40 10 6 2 10 8 8 14-40 4-80 4-120-4z" fill="#F3F6FA"/><g fill="none" stroke="#F4E3C8" stroke-width="2.4" stroke-linejoin="round"><rect x="57" y="82" width="36" height="25" rx="2"/><path d="M58 84l17 13 17-13"/></g><text x="75" y="123" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="15" fill="#F4E3C8">Деду Морозу</text><g class="fg"><rect x="118" y="58" width="5" height="36" fill="#22201d"/><rect x="118" y="58" width="22" height="13" fill="#E8B566"/></g></svg>';
  const el=document.createElement('div');el.className='post';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
  el.innerHTML=`<div class="env"><div class="bk"></div><div class="fl"></div><div class="ppr">${lines.map((l,k)=>`<p style="animation-delay:${.1+k*.12}s">${l}</p>`).join('')}</div><div class="fr"></div><div class="sl"><img src="hh-logo.png" alt=""></div><div class="ps2">${house}</div><div class="pm">${pm}</div></div>
-  <div class="mbox">${box}</div><p class="pcap"><b>Письмо у Деда Мороза!</b><span>Он уже читает — и собирает ваш дом</span></p><button class="pskip" type="button">Пропустить</button>`;
+  <div class="mbox">${box}</div><p class="phint"><b>Ваше письмо готово</b><span>Прочитайте — и отправляйте</span></p><p class="pcap"><b>Письмо у Деда Мороза!</b><span>Он уже читает — и собирает ваш дом</span></p><button class="cta psend" type="button">${ENV}Запечатать и отправить</button><button class="pskip" type="button">Пропустить</button>`;
  document.body.appendChild(el);
  let over=false;const T0=[];const at=(ms,f)=>T0.push(setTimeout(()=>{if(!over)f()},reduce?Math.min(ms,300):ms));
  const finish=()=>{if(over)return;over=true;T0.forEach(clearTimeout);if(gl)gl.pause(false);el.classList.add('out');setTimeout(()=>el.remove(),380);done()};
@@ -1199,20 +1215,24 @@ function sendLetter(done){
  requestAnimationFrame(()=>el.classList.add('on'));
  // пока письмо поверх сцены, 3D не перерисовываем — анимация не тормозит на телефонах
  if(gl&&!reduce)setTimeout(()=>{if(!over)gl.pause(true)},260);
- const wr=.1+lines.length*.12;
- at(wr*1000+250,()=>el.classList.add('p2'));
- at(wr*1000+450,()=>el.classList.add('p2b'));
- at(wr*1000+1150,()=>{const e=el.querySelector('.env').getBoundingClientRect(),m=el.querySelector('.mbox').getBoundingClientRect();
-  el.style.setProperty('--dx',(m.left+m.width*.5-(e.left+e.width/2))+'px');el.style.setProperty('--dy',(m.top+m.height*.29-(e.top+e.height/2))+'px');el.classList.add('p3')});
- at(wr*1000+1750,()=>{el.classList.add('p4');if(gl){gl.pause(false);scene(10,0,false);gl.final()}});
- at(wr*1000+2700,finish);
+ // письмо пишется строка за строкой и ждёт: человек читает сколько нужно и сам нажимает «Отправить»
+ const wr=.1+lines.length*.12;const sb=el.querySelector('.psend');let sending=false;
+ at(wr*1000+200,()=>{el.classList.add('ready');try{sb.focus({preventScroll:true})}catch(e){}});
+ sb.onclick=()=>{if(sending||over)return;sending=true;el.classList.add('ready','go');if(sent)sent();
+  at(150,()=>el.classList.add('p2'));
+  at(350,()=>el.classList.add('p2b'));
+  at(1050,()=>{const e=el.querySelector('.env').getBoundingClientRect(),m=el.querySelector('.mbox').getBoundingClientRect();
+   el.style.setProperty('--dx',(m.left+m.width*.5-(e.left+e.width/2))+'px');el.style.setProperty('--dy',(m.top+m.height*.29-(e.top+e.height/2))+'px');el.classList.add('p3')});
+  at(1650,()=>{el.classList.add('p4');if(gl){gl.pause(false);scene(10,0,false);gl.final()}});
+  at(2600,finish)};
 }
 
 function vBuild(){
  const steps=['Письмо в конверте','Марка и штемпель','Летит в Великий Устюг','Дед Мороз читает'];
- sheet.innerHTML=`<p class="from">Письмо отправлено</p><h2>Летит к Деду Морозу</h2><ul class="steps">${steps.map(s=>`<li><i></i>${s}</li>`).join('')}</ul>`;
- const li=sheet.querySelectorAll('.steps li');li.forEach((x,k)=>setTimeout(()=>x.classList.add('on'),reduce?40:400+k*650));
- sendLetter(()=>setTimeout(()=>{if(st.view!=='build')return;makeCard();st.view='result';render();saveShared()},reduce?60:750));
+ sheet.innerHTML=`<p class="from">Письмо Деду Морозу</p><h2>Письмо готово</h2><p class="lead">Перечитайте его и отправляйте.</p>`;
+ const go=()=>{if(st.view!=='build')return;sheet.innerHTML=`<p class="from">Письмо отправлено</p><h2>Летит к Деду Морозу</h2><ul class="steps">${steps.map(s=>`<li><i></i>${s}</li>`).join('')}</ul>`;
+  const li=sheet.querySelectorAll('.steps li');li.forEach((x,k)=>setTimeout(()=>x.classList.add('on'),reduce?40:300+k*550))};
+ sendLetter(()=>setTimeout(()=>{if(st.view!=='build')return;makeCard();st.view='result';render();saveShared()},reduce?60:750),go);
 }
 let cardURL='';const boardImg=new Image();boardImg.src='board.webp';
 function makeCard(){
@@ -1242,6 +1262,7 @@ function vResult(){
  <div class="cardwrap${locked?' locked':''}"><img class="card" id="cardimg" alt="Открытка: ваш дом в снегу, ёлка с игрушками и список желаний"${cardURL?` src="${cardURL}"`:''}>${locked?'<div class="lock">Оставьте телефон — и Дед Мороз покажет ваш дом</div>':''}</div>`;
  if(locked){html+=contactForm('lock')}
  else{
+  html+=`<button class="cta shr" id="shr" type="button">${SHARE_ICO}Поделиться открыткой</button><div class="shp" id="shp" hidden></div>`;
   html+=`<div class="wishes">${wishes().map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
   if(st.sent){html+=giftOpen+mgrCard()}else html+=giftClosed;
   html+=`<div class="row"><button class="cta ghost" id="save" type="button">Сохранить открытку</button><button class="cta ghost" id="tomap" type="button">Мой дом на карте</button></div><div style="height:18px"></div>`+simHTML;
@@ -1252,6 +1273,7 @@ function vResult(){
  if(locked)bindForm();
  const o=$('#open');if(o)o.onclick=()=>{st.view='contact';st.cmode='gift';render()};
  const sv=$('#save');if(sv)sv.onclick=saveCard;
+ const sr=$('#shr');if(sr)sr.onclick=shareCard;
  const tm=$('#tomap');if(tm)tm.onclick=openMap;
  const sh=$('#share');if(sh)sh.onchange=()=>{st.share=sh.checked;saveShared()};
 }
@@ -1324,8 +1346,31 @@ function render(fromIntro){
  document.querySelectorAll('#vseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.v)));
  updCount();
 }
+/* поделиться открыткой: на телефоне — системное меню «Поделиться» с картинкой (Telegram, MAX, VK, сторис и т. д.),
+   где оно недоступно — панель со ссылками и кнопкой «Скачать картинку» */
+const SHARE_ICO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
+const shareURL=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://humhouse.ru';
+const shareText=()=>(st.name?st.name+': мы':'Мы')+' написали письмо Деду Морозу Human House — вот наш будущий дом! Напишите своё:';
+function cardBlob(){if(!cardURL)return null;const bin=atob(cardURL.split(',')[1]);const u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);return new Blob([u8],{type:'image/png'})}
+function shareCard(){
+ const url=shareURL(),text=shareText(),title='Письмо Деду Морозу — Human House';
+ const fail=e=>{if(!e||e.name!=='AbortError')sharePanel()};
+ try{const b=cardBlob();if(b&&navigator.canShare&&typeof File==='function'){const f=new File([b],'Human-House-dom.png',{type:'image/png'});
+  if(navigator.canShare({files:[f]})){navigator.share({files:[f],title,text:text+' '+url}).catch(fail);return}}}catch(e){}
+ try{if(navigator.share){navigator.share({title,text,url}).catch(fail);return}}catch(e){}
+ sharePanel();
+}
+function sharePanel(){
+ const p=$('#shp');if(!p)return;if(!p.hidden){p.hidden=true;return}
+ const u=encodeURIComponent(shareURL()),t=encodeURIComponent(shareText());
+ const L=[['Telegram',`https://t.me/share/url?url=${u}&text=${t}`],['ВКонтакте',`https://vk.com/share.php?url=${u}&title=${t}`],['Одноклассники',`https://connect.ok.ru/offer?url=${u}&title=${t}`]];
+ p.innerHTML=`${L.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}<button type="button" id="shcopy">Скопировать ссылку</button><button type="button" id="shsave">Скачать картинку</button><p class="small">Чтобы выложить открытку в сторис или отправить в MAX, скачайте картинку и прикрепите её.</p>`;
+ p.hidden=false;
+ $('#shsave').onclick=saveCard;
+ $('#shcopy').onclick=async()=>{const s=shareURL();try{await navigator.clipboard.writeText(s);toast('Ссылка скопирована')}catch(e){const i=document.createElement('input');i.value=s;document.body.appendChild(i);i.select();try{document.execCommand('copy');toast('Ссылка скопирована')}catch(e2){toast(s)}i.remove()}};
+}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-async function saveCard(){try{if(!cardURL)return;const bin=atob(cardURL.split(',')[1]);const u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);const b=new Blob([u8],{type:'image/png'});
+async function saveCard(){try{const b=cardBlob();if(!b)return;
  if(!window.claude){const url=URL.createObjectURL(b);const ln=document.createElement('a');ln.href=url;ln.download='Human-House-otkrytka.png';document.body.appendChild(ln);ln.click();ln.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Открытка сохранена');return}
  const dl=await window.claude.use('downloads');if(!dl){toast('Сохранение здесь недоступно — сделайте снимок экрана');return}await dl.save({filename:'Открытка Human House.png',data:b});toast('Открытка сохранена')}catch(e){toast(e&&e.code==='declined'?'Сохранение отменено':'Не получилось сохранить открытку')}}
 
