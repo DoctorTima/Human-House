@@ -16,7 +16,7 @@
   поверх письма, уже заполненная, и телефон для звонка.
 */
 (function () {
-  var VERSION = '23';
+  var VERSION = '24';
   // верх экрана на iPhone (под «чёлкой») — в цвет ночного неба интерактива, а не белый
   (function () {
     var m = document.querySelector('meta[name="theme-color"]');

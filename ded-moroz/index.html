@@ -217,6 +217,11 @@ label.f{display:block;font-size:14px;color:var(--chalk3);margin:12px 0 6px}
 .gift h3{color:var(--terraInk)}
 .gift p{margin:0;font-size:15px;color:#3A372F}
 .gift ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:#3A372F}
+.gides{display:block;text-decoration:none;padding:16px;border-radius:6px;background:var(--paper);color:var(--ink);margin:-4px 0 16px;box-shadow:0 10px 26px rgba(0,0,0,.4);transform:rotate(.3deg)}
+.gides small{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--terraInk)}
+.gides b{display:block;font-size:19px;line-height:1.25;margin:4px 0 6px;color:var(--ink)}
+.gides em{display:block;font-style:normal;font-size:14px;line-height:1.4;color:#3A372F}
+.gides .ga{display:flex;align-items:center;justify-content:center;margin-top:12px;min-height:48px;border-radius:12px;background:var(--terra);color:#fff;font-weight:700;font-size:16px}
 .mgr{border:1px dashed rgba(245,241,235,.32);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:14px;color:var(--chalk2)}
 .mgr dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0}
 .mgr dt{color:var(--chalk3)}
@@ -1364,6 +1369,9 @@ function houseIcon(a){const w=Math.min(60,30+a/8);return `<svg viewBox="0 0 64 4
 function gifts(){const wh=st.a[QI('when')];const main=[['Схема: как ваш дом встанет на участке','Архитектор посмотрит участок по кадастровому номеру и покажет, где встанет дом, куда смотрят окна и где въезд.'],['Подбор участка под ваш дом','Подскажем, на что смотреть при выборе: размеры, назначение земли, подъезд и коммуникации.'],['Экскурсия в построенный дом Human House','Покажем готовый каменный дом изнутри — с горячим чаем.']][wh<0?2:wh];
  const extra=[wh===0?'Эскиз вашего дома от архитектора':null,wh===0?'Цена 2026 года сохраняется до весны':null,wh===1?'Гайд «Сколько стоит каменный дом в 2027»':null,wh===2?'Чек-лист «Как выбрать участок»':null,'Подборка проектов под ваши пожелания','Открытка с вашим домом'].filter(Boolean);return {main,extra}}
 const giftSVG=`<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="12" y="34" width="60" height="42" rx="4" fill="#BC4F2B"/><rect x="8" y="24" width="68" height="14" rx="3" fill="#E07A55"/><rect x="38" y="24" width="8" height="52" fill="#E8B566"/><path d="M42 24c-8-12-22-10-16 0zM42 24c8-12 22-10 16 0z" fill="none" stroke="#E8B566" stroke-width="4"/></svg>`;
+// приз тем, кто оставил контакты: закрытая страница гидов на humhouse.ru (ключ в ссылке открывает её на этом устройстве насовсем)
+const GUIDES_URL='https://humhouse.ru/gidy#'+['gid','9k4tq7'].join('-');
+function guidesCard(){return `<a class="gides" id="gides" href="${GUIDES_URL}" target="_blank" rel="noopener"><small>Бонус · открывается сразу</small><b>9 гидов будущему хозяину дома</b><em>Чек-листы, схемы и короткие интерактивы: участок, грунт, коммуникации, нормы, ТЗ на проект, смета, отделка.</em><span class="ga">Открыть 9 гидов</span></a>`}
 function vResult(){
  const g=gifts();const sim=similar();const locked=st.v==='A'&&!st.sent;
  const simHTML=`<h3>Похожие проекты Human House</h3><div class="sim">${sim.map(h=>`<a class="pj" href="https://humhouse.ru/${h[3]}"><span class="ph"><img src="${camImg(h[4])}" data-srcs="${camSrcs(h[4]).join('|')}" alt="" decoding="async">${NY_PROMO?'<i class="ny">Скидка до 800 000 ₽</i>':''}</span><span class="pt"><b>${esc(h[0])}</b><small>${String(h[1]).replace('.',',')} м²</small><em>${h[2]} млн ₽</em></span></a>`).join('')}</div><p class="small" style="margin-top:-8px">${NY_PROMO?'Новогодняя скидка до 800 000 ₽ на строительство дома по любому проекту — до 31 декабря. Условия уточняйте у менеджера. ':''}Площади и цены — с humhouse.ru.</p>`;
@@ -1375,7 +1383,7 @@ function vResult(){
  else{
   html+=`<button class="cta shr" id="shr" type="button">${SHARE_ICO}Поделиться открыткой</button><div class="shp" id="shp" hidden></div>`;
   html+=`<div class="wishes">${wishes().map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
-  if(st.sent){html+=giftOpen+(PROTO?mgrCard():'')}else html+=giftClosed;
+  if(st.sent){html+=giftOpen+guidesCard()+(PROTO?mgrCard():'')}else html+=giftClosed;
   html+=`<div class="row"><button class="cta ghost" id="save" type="button">Сохранить открытку</button><button class="cta ghost" id="tomap" type="button">Мой дом на карте</button></div><div style="height:18px"></div>`+simHTML;
  }
  sheet.innerHTML=html;
@@ -1385,6 +1393,7 @@ function vResult(){
  const sv=$('#save');if(sv)sv.onclick=saveCard;
  const sr=$('#shr');if(sr)sr.onclick=shareCard;
  const tm=$('#tomap');if(tm)tm.onclick=openMap;
+ const gd=$('#gides');if(gd)gd.onclick=()=>goal('dm_guides');
 }
 function contactForm(mode){
  const t=mode==='deliver'?'Куда прислать открытку и подборку?':mode==='lock'?'Куда прислать открытку?':'Куда прислать подарок и проект?';
