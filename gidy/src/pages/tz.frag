@@ -19,7 +19,8 @@
 .ch button[aria-pressed=true] svg .s{stroke:var(--bg)}
 .ch .sw{width:26px;height:26px;border-radius:6px;flex:none;background-size:cover;background-blend-mode:multiply;border:1px solid rgba(0,0,0,.15)}
 .in2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
-@media (max-width:700px){.in2{grid-template-columns:minmax(0,1fr)}}
+.in2-plot{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}
+@media (max-width:700px){.in2,.in2-plot{grid-template-columns:minmax(0,1fr)}}
 .ppl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:center;margin-top:20px}
 @media (max-width:700px){.ppl{grid-template-columns:minmax(0,1fr)}}
 .stp{display:flex;align-items:center;gap:10px}
@@ -67,7 +68,7 @@
 <div class="field"><label for="f-start">Начало стройки</label><input type="text" id="f-start" data-f="start" placeholder="например, весна 2027"></div>
 <div class="field"><label for="f-move">Въезд</label><input type="text" id="f-move" data-f="move" placeholder="например, осень 2028"></div>
 </div>
-<div class="in2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+<div class="in2 in2-plot">
 <div class="field"><label for="f-plot">Участок, размеры</label><input type="text" id="f-plot" data-f="plot" placeholder="например, 25 × 40 м"></div>
 <div class="q" style="margin-top:0"><span class="lbl">Уклон участка</span><div class="ch" data-f="slope"><button>ровный</button><button>небольшой</button><button>заметный</button><button>не знаю</button></div></div>
 </div>
@@ -181,6 +182,8 @@
 <script>
 {
 var st=HH.get('tz',{ppl:4});
+/* 07.12 из-за ошибки кнопки сохраняли «[object HTMLButtonElement]» вместо ответа — убираем такие значения */
+Object.keys(st).forEach(function(k){var B='[object HTMLButtonElement]';if(st[k]===B)delete st[k];else if(Array.isArray(st[k]))st[k]=st[k].filter(function(x){return x!==B})});
 var STEPS=[['s1','Цифры'],['s2','Скелет'],['s3','Начинка'],['s4','Зоны'],['s5','Комнаты'],['s6','Стиль'],['s7','Документы']];
 document.getElementById('toc').innerHTML=STEPS.map(function(s,i){return '<a href="#'+s[0]+'" data-s="'+s[0]+'">'+(i+1)+'. '+s[1]+'</a>'}).join('')+'<a href="#out">Ваше ТЗ</a>';
 function txt(b){return b.textContent.trim()}
@@ -231,8 +234,8 @@ var chan='Звонок',sf=document.getElementById('sf'),ch=document.getElementB
 ch.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;chan=b.textContent;ch.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});
 /* Поля заявки. Имена совпадают со «Скрытыми полями» формы на странице Тильды — другие Тильда не сохранит. */
 var FN=['ТЗ: исходные данные','ТЗ: объём и планировка','ТЗ: технические требования','ТЗ: зонирование','ТЗ: комнаты','ТЗ: стиль и материалы','ТЗ: документы'];
-function txt(v){return Array.isArray(v)?v.join(', '):(v==null?'':String(v))}
-function fields(){var t=document.getElementById('tz').textContent.split('\n\n'),f=[['Источник заявки','Гиды Human House — ТЗ на проект дома'],['Способ связи',chan],['Этажность',txt(st.floors)],['Спальни',txt(st.beds)],['Площадь','ориентир '+(st.ppl||4)*30+'–'+(st.ppl||4)*40+' м² (проживающих: '+(st.ppl||4)+')']];
+function fv(v){return Array.isArray(v)?v.join(', '):(v==null?'':String(v))}  /* не txt(): так называется функция кнопок выше */
+function fields(){var t=document.getElementById('tz').textContent.split('\n\n'),f=[['Источник заявки','Гиды Human House — ТЗ на проект дома'],['Способ связи',chan],['Этажность',fv(st.floors)],['Спальни',fv(st.beds)],['Площадь','ориентир '+(st.ppl||4)*30+'–'+(st.ppl||4)*40+' м² (проживающих: '+(st.ppl||4)+')']];
   t.slice(1).forEach(function(block){var ls=block.split('\n');var head=ls.shift()||'',n=parseInt(head,10);if(n>=1&&n<=7&&ls.length)f.push([FN[n-1],ls.map(function(x){return x.replace(/^— /,'')}).join('; ').slice(0,500)])});return f}
 function fail(){res.hidden=false;res.dataset.l='warn';res.innerHTML='<div class="vt">Не получилось отправить автоматически</div><p>Позвоните нам: <a href="tel:+79250666020" target="_top"><b>+7 925 066-60-20</b></a> — или скопируйте ТЗ и пришлите менеджеру в удобный мессенджер.</p><div class="btns"><button class="btn ghost s" type="button" id="sf-copy">Скопировать ТЗ</button></div>';
   document.getElementById('sf-copy').onclick=function(){HH.copy(document.getElementById('tz').textContent)}}

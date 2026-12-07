@@ -55,6 +55,7 @@ a{color:var(--goldt);text-underline-offset:3px}
 b,strong{font-weight:700}
 small,.small{font-size:14px;color:var(--mute)}
 button,input,select,textarea{font:inherit;color:inherit}
+button{-webkit-appearance:none;appearance:none;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 img{max-width:100%;height:auto;display:block}
 svg text{font-family:var(--sans)}
