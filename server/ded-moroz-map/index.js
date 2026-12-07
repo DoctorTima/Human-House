@@ -76,19 +76,19 @@ function cleanAnswers(a) {
 }
 
 /* ---------- хранилище ----------
-   Чтобы уложиться в бесплатный объём YDB, вся карта лежит в двух строках таблицы kv:
-   'all' — все дома (для записи и модерации), 'pub' — готовый ответ для карты (последние 200 видимых).
-   Карта читает одну небольшую строку 'pub'; запись меняет обе строки в одной транзакции. */
-const MAX_ALL = 5000;
-function makePub(all) {
-  const vis = Object.entries(all.h).filter(([, e]) => !e.x).sort((x, y) => y[1].t - x[1].t);
-  return { n: vis.length, houses: vis.slice(0, LIMIT).map(([id, e]) => ({ p: pub(id), label: e.l || '', a: e.a, fl: e.f ? 1 : 0, t: e.t })) };
+   Таблица kv (k, v) в YDB Serverless. Чтобы каждая запись стоила мало (бесплатный объём — 1 млн RU в месяц):
+     'pub'      — готовый ответ для карты: {n, houses} — последние 200 видимых домов (~18 КБ);
+     'h:'+id    — один дом участника (~200 байт);
+     'r:'+ipHash — время последних новых домов с этого IP (ограничение частоты).
+   Запись дома: одна транзакция читает и пишет эти три строки (~45 RU), сколько бы домов ни было на карте.
+   Полный просмотр всех домов нужен только модерации (list / hide / show). */
+const HP = 'h:';
+const pubItem = (id, e) => ({ p: pub(id), label: e.l || '', a: e.a, fl: e.f ? 1 : 0, t: e.t });
+function pubFrom(houses) {                      // houses: {id: entry}
+  const vis = Object.entries(houses).filter(([, e]) => !e.x).sort((x, y) => y[1].t - x[1].t);
+  return { n: vis.length, houses: vis.slice(0, LIMIT).map(([id, e]) => pubItem(id, e)) };
 }
-function trimAll(all) {
-  const ids = Object.keys(all.h);
-  if (ids.length <= MAX_ALL) return;
-  ids.sort((x, y) => all.h[x].t - all.h[y].t).slice(0, ids.length - MAX_ALL).forEach((id) => { delete all.h[id]; });
-}
+const emptyPub = () => ({ n: 0, houses: [] });
 
 let storePromise = null;
 function getStore() {
@@ -96,17 +96,23 @@ function getStore() {
   return storePromise;
 }
 
+// tx(keys, fn): прочитать строки keys → fn(map) → {skip:true, ...} или {put:{k:obj}, del:[k], ...}
 function memoryStore() {
-  let all = { h: {} }; let pubDoc = { n: 0, houses: [] };
+  const kv = new Map();
   return {
-    async readPub() { return pubDoc; },
-    async readAll() { return all; },
-    async mutate(fn) {
-      const copy = JSON.parse(JSON.stringify(all));
-      const res = fn(copy);
-      if (res && res.skip) return res;
-      trimAll(copy); all = copy; pubDoc = makePub(all);
+    async get(k) { return kv.has(k) ? JSON.parse(kv.get(k)) : null; },
+    async tx(keys, fn) {
+      const m = {}; keys.forEach((k) => { m[k] = kv.has(k) ? JSON.parse(kv.get(k)) : null; });
+      const res = fn(m) || {};
+      if (res.skip) return res;
+      Object.entries(res.put || {}).forEach(([k, v]) => kv.set(k, JSON.stringify(v)));
+      (res.del || []).forEach((k) => kv.delete(k));
       return res;
+    },
+    async scan(prefix) {
+      const out = {};
+      [...kv.keys()].filter((k) => k.startsWith(prefix)).forEach((k) => { out[k.slice(prefix.length)] = JSON.parse(kv.get(k)); });
+      return out;
     },
   };
 }
@@ -119,6 +125,10 @@ async function ydbStore() {
   if (!(await driver.ready(10000))) throw new Error('YDB: нет соединения');
   const tc = driver.tableClient;
   const rowsOf = (res) => (res.resultSets[0] ? TypedData.createNativeObjects(res.resultSets[0]) : []);
+  const params = (list, name) => {          // ['a','b'] → {decl, refs:['$name0','$name1'], vals}
+    const vals = {}; const refs = list.map((x, i) => { vals['$' + name + i] = TypedValues.utf8(String(x)); return '$' + name + i; });
+    return { decl: refs.map((r) => `DECLARE ${r} AS Utf8;`).join(' '), refs, vals };
+  };
 
   // таблица создаётся сама при первом запуске
   await tc.withSession(async (s) => {
@@ -130,31 +140,51 @@ async function ydbStore() {
     }
   });
 
-  const readKey = async (k) => {
-    const r = await tc.withSessionRetry((s) => s.executeQuery('DECLARE $k AS Utf8; SELECT v FROM kv WHERE k = $k;', { $k: TypedValues.utf8(k) }));
-    const row = rowsOf(r)[0];
-    return row && row.v ? JSON.parse(row.v) : null;
-  };
-
   return {
-    async readPub() { return (await readKey('pub')) || { n: 0, houses: [] }; },
-    async readAll() { return (await readKey('all')) || { h: {} }; },
-    // прочитать → изменить → записать в одной транзакции; при конфликте YDB повторит сам
-    async mutate(fn) {
+    async get(k) {
+      const r = await tc.withSessionRetry((s) => s.executeQuery('DECLARE $k AS Utf8; SELECT v FROM kv WHERE k = $k;', { $k: TypedValues.utf8(k) }));
+      const row = rowsOf(r)[0];
+      return row && row.v ? JSON.parse(row.v) : null;
+    },
+    // при конфликте транзакций YDB повторит всё сам
+    async tx(keys, fn) {
       return tc.withSessionRetry(async (s) => {
-        const r = await s.executeQuery("SELECT v FROM kv WHERE k = 'all';", {}, { beginTx: { serializableReadWrite: {} }, commitTx: false });
+        const kp = params(keys, 'k');
+        const r = await s.executeQuery(`${kp.decl} SELECT k, v FROM kv WHERE k IN (${kp.refs.join(', ')});`, kp.vals,
+          { beginTx: { serializableReadWrite: {} }, commitTx: false });
         const txId = r.txMeta && r.txMeta.id;
-        const row = rowsOf(r)[0];
-        const all = row && row.v ? JSON.parse(row.v) : { h: {} };
-        const res = fn(all);
-        if (res && res.skip) { if (txId) await s.rollbackTransaction({ txId }); return res; }
-        trimAll(all);
-        await s.executeQuery(`DECLARE $a AS Utf8; DECLARE $p AS Utf8;
-          UPSERT INTO kv (k, v) VALUES ('all', $a), ('pub', $p);`,
-        { $a: TypedValues.utf8(JSON.stringify(all)), $p: TypedValues.utf8(JSON.stringify(makePub(all))) }, { txId });
+        const m = {}; keys.forEach((k) => { m[k] = null; });
+        rowsOf(r).forEach((row) => { if (row.v) m[row.k] = JSON.parse(row.v); });
+        const res = fn(m) || {};
+        if (res.skip) { if (txId) await s.rollbackTransaction({ txId }); return res; }
+        const put = Object.entries(res.put || {});
+        if (put.length) {
+          const pk = params(put.map(([k]) => k), 'pk'); const pv = params(put.map(([, v]) => JSON.stringify(v)), 'pv');
+          await s.executeQuery(`${pk.decl} ${pv.decl} UPSERT INTO kv (k, v) VALUES ${pk.refs.map((r, i) => `(${r}, ${pv.refs[i]})`).join(', ')};`,
+            { ...pk.vals, ...pv.vals }, { txId });
+        }
+        const del = res.del || [];
+        if (del.length) {
+          const dk = params(del, 'd');
+          await s.executeQuery(`${dk.decl} DELETE FROM kv WHERE k IN (${dk.refs.join(', ')});`, dk.vals, { txId });
+        }
         await s.commitTransaction({ txId });
         return res;
       });
+    },
+    // все строки с префиксом, страницами по 1000 (только для модерации)
+    async scan(prefix) {
+      const out = {}; let last = prefix; const stop = prefix.slice(0, -1) + String.fromCharCode(prefix.charCodeAt(prefix.length - 1) + 1);
+      for (;;) {
+        const r = await tc.withSessionRetry((s) => s.executeQuery(
+          'DECLARE $last AS Utf8; DECLARE $stop AS Utf8; SELECT k, v FROM kv WHERE k > $last AND k < $stop ORDER BY k LIMIT 1000;',
+          { $last: TypedValues.utf8(last), $stop: TypedValues.utf8(stop) }));
+        const rows = rowsOf(r);
+        rows.forEach((row) => { if (row.v) out[row.k.slice(prefix.length)] = JSON.parse(row.v); });
+        if (rows.length < 1000) break;
+        last = rows[rows.length - 1].k;
+      }
+      return out;
     },
   };
 }
@@ -183,10 +213,10 @@ module.exports.handler = async function handler(ev) {
     const store = await getStore();
 
     if (method === 'GET') {
-      if (cache && Date.now() - cache.at < 15000) return reply(200, cache.body, { ...cors.headers, 'Cache-Control': 'public, max-age=15' });
-      const body = await store.readPub();
+      if (cache && Date.now() - cache.at < 60000) return reply(200, cache.body, { ...cors.headers, 'Cache-Control': 'public, max-age=60' });
+      const body = (await store.get('pub')) || emptyPub();
       cache = { at: Date.now(), body };
-      return reply(200, body, { ...cors.headers, 'Cache-Control': 'public, max-age=15' });
+      return reply(200, body, { ...cors.headers, 'Cache-Control': 'public, max-age=60' });
     }
 
     if (method !== 'POST') return reply(405, { error: 'method' }, cors.headers);
@@ -198,20 +228,25 @@ module.exports.handler = async function handler(ev) {
     const admin = process.env.ADMIN_KEY && typeof d.key === 'string' && d.key.length >= 16 && d.key === process.env.ADMIN_KEY;
     if (d.op === 'list') {
       if (!admin) return reply(403, { error: 'key' }, cors.headers);
-      const all = await store.readAll();
-      const houses = Object.entries(all.h).sort((x, y) => y[1].t - x[1].t)
+      const all = await store.scan(HP);
+      const houses = Object.entries(all).sort((x, y) => y[1].t - x[1].t)
         .map(([id, e]) => ({ p: pub(id), label: e.l, a: e.a, fl: e.f, t: e.t, hidden: !!e.x }));
       return reply(200, { n: houses.length, houses }, cors.headers);
     }
     if (d.op === 'hide' || d.op === 'show') {
       if (!admin) return reply(403, { error: 'key' }, cors.headers);
       if (typeof d.p !== 'string' || !/^[0-9a-f]{16}$/.test(d.p)) return reply(400, { error: 'p' }, cors.headers);
-      const res = await store.mutate((all) => {
-        const ids = Object.keys(all.h).filter((id) => pub(id) === d.p);
-        if (!ids.length) return { skip: true, found: 0 };
-        ids.forEach((id) => { all.h[id].x = d.op === 'hide' ? 1 : 0; });
-        return { found: ids.length };
-      });
+      const all = await store.scan(HP);
+      const ids = Object.keys(all).filter((id) => pub(id) === d.p);
+      let found = 0;
+      if (ids.length) {
+        ids.forEach((id) => { all[id].x = d.op === 'hide' ? 1 : 0; });
+        const put = { pub: pubFrom(all) };
+        ids.forEach((id) => { put[HP + id] = all[id]; });
+        await store.tx(['pub'], () => ({ put }));
+        found = ids.length;
+      }
+      const res = { found };
       cache = null;
       return reply(200, { ok: true, found: res.found }, cors.headers);
     }
@@ -222,7 +257,12 @@ module.exports.handler = async function handler(ev) {
     const id = sha(d.s);
 
     if (d.op === 'del') {
-      await store.mutate((all) => { if (!all.h[id]) return { skip: true }; delete all.h[id]; return {}; });
+      await store.tx(['pub', HP + id], (m) => {
+        const old = m[HP + id]; if (!old) return { skip: true };
+        const p = m.pub || emptyPub();
+        if (!old.x) { p.houses = p.houses.filter((h) => h.p !== pub(id)); p.n = Math.max(0, p.n - 1); }
+        return { put: { pub: p }, del: [HP + id] };
+      });
       cache = null; return reply(200, { ok: true, p: pub(id) }, cors.headers);
     }
     if (d.op !== 'put') return reply(400, { error: 'op' }, cors.headers);
@@ -231,15 +271,25 @@ module.exports.handler = async function handler(ev) {
     if (!a || a.slice(0, WHEN).some((x) => x < 0)) return reply(400, { error: 'a' }, cors.headers);
     const ip = sha((ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp) + (process.env.SALT || '')).slice(0, 24);
     const now = Date.now(); const label = cleanLabel(d.label); const fl = d.fl === 1 ? 1 : 0;
-    const res = await store.mutate((all) => {
-      const old = all.h[id];
+    const rk = 'r:' + ip;
+    const res = await store.tx(['pub', HP + id, rk], (m) => {
+      const old = m[HP + id];
+      const put = {};
       if (!old) {
-        let recent = 0;
-        for (const e of Object.values(all.h)) if (e.ip === ip && e.t > now - 3600e3) recent++;
-        if (recent >= PER_HOUR) return { skip: true, rate: true };
+        const recent = ((m[rk] && m[rk].t) || []).filter((x) => x > now - 3600e3);
+        if (recent.length >= PER_HOUR) return { skip: true, rate: true };
+        recent.push(now); put[rk] = { t: recent };
       }
-      all.h[id] = { l: label, a, f: fl, t: now, ip, x: old && old.x ? 1 : 0 };   // скрытый модератором дом не возвращается
-      return {};
+      const e = { l: label, a, f: fl, t: now, ip, x: old && old.x ? 1 : 0 };   // скрытый модератором дом не возвращается
+      put[HP + id] = e;
+      if (!e.x) {
+        const p = m.pub || emptyPub();
+        const was = p.houses.some((h) => h.p === pub(id));
+        p.houses = [pubItem(id, e)].concat(p.houses.filter((h) => h.p !== pub(id))).slice(0, LIMIT);
+        if (!old) p.n += 1; else if (!was && p.n < p.houses.length) p.n = p.houses.length;
+        put.pub = p;
+      }
+      return { put };
     });
     if (res.rate) return reply(429, { error: 'rate' }, cors.headers);
     cache = null;
@@ -250,4 +300,4 @@ module.exports.handler = async function handler(ev) {
   }
 };
 
-module.exports._test = { cleanLabel, cleanAnswers };
+module.exports._test = { cleanLabel, cleanAnswers, pubFrom };
