@@ -388,7 +388,7 @@ const QS=[
   {t:'3 спальни',w:'3 спальни',c:'#E8B566',n:'У каждой спальни своё окно — смотрите, как зажигается свет.',b:3},
   {t:'4 спальни',w:'4 спальни',c:'#BC4F2B',n:'Четыре спальни — у каждой своё окно.',b:4},
   {t:'5 и больше',w:'5 спален',c:'#E07A55',n:'Пять спален — у каждой своё окно.',b:5}]},
- {id:'size',q:'Какой дом представляете?',mgr:1,sub:'Площадь и этажность',o:[
+ {id:'size',q:'Какой дом представляете?',mgr:1,sub:'Площадь, этажность и когда новоселье',o:[
   {t:'До 100 м²',w:'До 100 м²',c:'#F3F0E7',a:90},{t:'100–150 м²',w:'100–150 м²',c:'#E8B566',a:125},{t:'150–200 м²',w:'150–200 м²',c:'#BC4F2B',a:175},{t:'Больше 200 м²',w:'Больше 200 м²',c:'#E07A55',a:240}],
   fl:['1 этаж','2 этажа']},
  {id:'when',q:'Когда справляем новоселье?',mgr:1,o:[
@@ -406,6 +406,8 @@ const ENV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="curre
 const CAT=[['Опал',81.5,'6,2','opal'],['Гранат',103.27,'8','granat'],['Агат',123.3,'9,4','agat'],['Топорково 135',135.1,'10,8','toporkovo'],['Оникс',139.4,'10,2','onyx'],['Сердолик',140.1,'10,1','serdolik'],['Танзанит',151.93,'11,76','tanzanit'],['Яшма',152.5,'9,55','yashma'],['BrickHouse',166,'11,76','brickhouse'],['Авалон',167.8,'10,8','avalon'],['Топаз',179,'12,1','topaz'],['Аквамарин',193.5,'13,1','aquamarine'],['Изумруд',193.9,'13,96','izumrud'],['Алмаз',195.92,'13,3','almaz'],['Сапфир',223.2,'14,3','sapfir'],['Кварц',231.3,'15,1','quartz'],['Рубин',255.6,'17,9','rubin'],['Пандора',262.1,'19,3','pandora'],['Малахит',269.4,'18,8','malahit'],['Аметист',271.2,'18,57','ametist'],['Терра',271.7,'17','terra']];
 const FAM='Ивановых Смирновых Кузнецовых Поповых Васильевых Петровых Соколовых Михайловых Новиковых Фёдоровых Морозовых Волковых Алексеевых Лебедевых Семёновых Егоровых Павловых Козловых Степановых Николаевых Орловых Андреевых Макаровых Никитиных Захаровых Зайцевых Соловьёвых Борисовых Яковлевых Григорьевых Романовых Воробьёвых Сергеевых Кузьминых Фроловых Александровых Дмитриевых Королёвых Гусевых Киселёвых Ильиных Максимовых Поляковых Сорокиных Виноградовых Ковалёвых Беловых'.split(' ');
 const N=QS.length;
+// экранов с вопросами на один меньше: «Когда справляем новоселье?» — на одном экране с площадью и этажностью
+const NS=N-1,WI=QI('when');
 
 /* ---------- состояние ---------- */
 let st={view:'intro',i:0,name:'',a:Array(N).fill(-1),fl:0,v:'B',ch:'MAX',sent:false,share:true,prev:'intro'};
@@ -1170,19 +1172,19 @@ function scene(stage,newStage,drop){if(!gl)return;const key=stage+'|'+st.a.join(
 
 function stamp(){return ''}
 // меловая гирлянда: каждый ответ рисует игрушку цветом ответа; последние три — вопросы для менеджера (ромбики)
-function garl(i){const pins=[6,134,262,390],D=17,xs=QS.map((q,k)=>24+k*(348/(N-1)));
+function garl(i){const pins=[6,134,262,390],D=17,SQ=QS.slice(0,NS),xs=SQ.map((q,k)=>24+k*(348/(NS-1)));
  const cy=x=>{let j=0;while(j<2&&x>pins[j+1])j++;const a=pins[j],b=pins[j+1],t=(x-a)/(b-a);return 5+4*t*(1-t)*D};
  const sw=pins.slice(0,-1).map((a,j)=>`M${a} 5Q${(a+pins[j+1])/2} ${5+2*D} ${pins[j+1]} 5`).join('');
- const toys=QS.map((q,k)=>{const x=xs[k],y=cy(x),by=y+15;const on=st.a[k]>=0,curr=k===i;const col=on?q.o[st.a[k]].c:'none';
+ const toys=SQ.map((q,k)=>{const x=xs[k],y=cy(x),by=y+15;const on=st.a[k]>=0&&(q.id!=='size'||st.a[WI]>=0),curr=k===i;const col=on?q.o[st.a[k]].c:'none';
   const st2=on?'none':curr?'#F5F1EB':'rgba(245,241,235,.3)';const dash=curr&&!on?' stroke-dasharray="3 2.4"':'';
   const shape=q.mgr?`<rect x="${x-5.6}" y="${by-5.6}" width="11.2" height="11.2" transform="rotate(45 ${x} ${by})" fill="${col}" stroke="${st2}" stroke-width="1.5"${dash}/>`:`<circle cx="${x}" cy="${by}" r="7.6" fill="${col}" stroke="${st2}" stroke-width="1.5"${dash}/>`;
   return `<path d="M${x} ${y}V${by-(q.mgr?7.9:7.6)}" stroke="rgba(245,241,235,.45)" stroke-width="1"/>${shape}${on?`<circle cx="${x-2.6}" cy="${by-2.8}" r="2" fill="rgba(255,255,255,.55)"/>`:''}`}).join('');
- return `<div class="garl"><svg viewBox="0 0 396 56" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Вопрос ${i+1} из ${N}"><g filter="url(#chalk)"><path d="${sw}" fill="none" stroke="rgba(245,241,235,.62)" stroke-width="1.6" stroke-linecap="round"/>${pins.map(x=>`<circle cx="${x}" cy="5" r="2.2" fill="rgba(245,241,235,.7)"/>`).join('')}${toys}</g></svg><span>${i+1} из ${N}</span></div>`}
+ return `<div class="garl"><svg viewBox="0 0 396 56" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Вопрос ${i+1} из ${NS}"><g filter="url(#chalk)"><path d="${sw}" fill="none" stroke="rgba(245,241,235,.62)" stroke-width="1.6" stroke-linecap="round"/>${pins.map(x=>`<circle cx="${x}" cy="5" r="2.2" fill="rgba(245,241,235,.7)"/>`).join('')}${toys}</g></svg><span>${i+1} из ${NS}</span></div>`}
 
 function vIntro(){
  sheet.innerHTML=`<p class="from">Кому: Деду Морозу<br>От: будущих хозяев дома</p>
  <h1>Письмо Деду Морозу</h1>
- <p class="lead">Мечтаете о собственном доме? Напишите об этом Деду Морозу Human House! Ответьте на ${N} вопросов и смотрите, как после каждого ответа на участке растёт 3D-модель вашего будущего дома (её можно рассмотреть со всех сторон и приблизить). А вдруг следующий Новый год вы встретите уже в своём доме?</p>
+ <p class="lead">Мечтаете о собственном доме? Напишите об этом Деду Морозу Human House! Ответьте на ${NS} вопросов и смотрите, как после каждого ответа на участке растёт 3D-модель вашего будущего дома (её можно рассмотреть со всех сторон и приблизить). А вдруг следующий Новый год вы встретите уже в своём доме?</p>
  <ul class="facts"><li><b>Одна минута</b>без таймера</li><li><b>Открытка</b>с вашим домом</li><li><b>Подарок</b>подборка проектов и не только</li></ul>
  <button class="cta" id="go" type="button">${ENV}Написать письмо</button>
  <p class="small" style="margin-top:12px">${(()=>{const n=count();return n>=10?'На карте уже '+n+' '+plural(n,'дом','дома','домов'):'Дома из писем встают в «Зимней деревне»'})()} · <button class="link" id="seeMap" type="button">посмотреть</button></p>`;
@@ -1204,19 +1206,22 @@ function vQ(){
  const mgrHead=q.mgr?`<p class="from">Пара вопросов, чтобы Дед Мороз не ошибся адресом</p>`:'';
  let body='';
  if(q.id==='size'){body=`<p class="lbl">Площадь</p><div class="chips2">${q.o.map((o,k)=>`<button class="opt" type="button" data-k="${k}" aria-pressed="${sel===k}">${esc(o.t)}</button>`).join('')}</div>
-  <p class="lbl">Этажность</p><div class="chips2">${q.fl.map((t,k)=>`<button class="opt" type="button" data-f="${k}" aria-pressed="${st.fl===k}">${t}</button>`).join('')}</div>`}
+  <p class="lbl">Этажность</p><div class="chips2">${q.fl.map((t,k)=>`<button class="opt" type="button" data-f="${k}" aria-pressed="${st.fl===k}">${t}</button>`).join('')}</div>
+  <p class="lbl">${esc(QS[WI].q)}</p><div class="chips2">${QS[WI].o.map((o,k)=>`<button class="opt" type="button" data-w="${k}" aria-pressed="${st.a[WI]===k}">${esc(o.t)}</button>`).join('')}</div>`}
  else body=`<div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-k="${k}" aria-pressed="${sel===k}"${st.just===i+':'+k?' data-just':''}>${BOX}${esc(o.t)}</button>`).join('')}</div>`;
  st.just=null;
  let nt=sel>=0?(q.o[sel].n||''):'';if(sel>=0&&/^(who|beds|size)$/.test(q.id))nt=(nt?nt+' ':'')+shapeLine(params(st.a,st.fl));
  const note=nt?`<p class="ps"><b>P.S.</b><span>${esc(nt)}</span></p>`:'';
- const stampTxt=`<i style="background:${sel>=0?q.o[sel].c:'transparent'}"></i>${i+1}/${N}`;
+ const stampTxt=`<i style="background:${sel>=0?q.o[sel].c:'transparent'}"></i>${i+1}/${NS}`;
+ const ready=sel>=0&&(q.id!=='size'||st.a[WI]>=0);
  sheet.innerHTML=`${garl(i)}${mgrHead}<h2>${esc(q.q)}</h2>${q.sub?`<p class="small">${esc(q.sub)}</p>`:''}
  <div class="letter"><div class="stampx" aria-hidden="true"><span>${stampTxt}</span></div><p class="hi">${i===0?'Дорогой Дедушка Мороз!':LINE[q.id]||''}</p>${body}${note}</div>
- <div class="navrow"><button class="cta ghost back" id="bk" type="button">Назад</button><button class="cta" id="nx" type="button" ${sel<0?'disabled':''}>${i===N-1?ENV+'Отправить письмо':'Дальше'}</button></div>`;
+ <div class="navrow"><button class="cta ghost back" id="bk" type="button">Назад</button><button class="cta" id="nx" type="button" ${ready?'':'disabled'}>${i===NS-1?ENV+'Отправить письмо':'Дальше'}</button></div>`;
  sheet.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const was=st.a[i];st.a[i]=k;st.just=i+':'+k;hud();scene(stageOf(),i+1,was<0&&!q.mgr);vQ()});
  sheet.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{st.fl=+b.dataset.f;scene(stageOf(),i+1,false);vQ()});
+ sheet.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{st.a[WI]=+b.dataset.w;scene(stageOf(),i+1,false);vQ()});
  $('#bk').onclick=()=>{if(i===0){st.view='name'}else st.i--;render()};
- $('#nx').onclick=()=>{if(i<N-1){st.i++;render()}else finishQuiz()};
+ $('#nx').onclick=()=>{if(i<NS-1){st.i++;render()}else finishQuiz()};
 }
 const stageOf=()=>{let s=0;for(let k=0;k<N;k++)if(st.a[k]>=0)s=Math.max(s,VIS[k]);return Math.max(s,answered()?1:0)};
 
@@ -1313,10 +1318,13 @@ function contactForm(mode){
  ${parentOrigin?'':'<p class="small" style="margin-top:8px">Тестовая версия: заявка никуда не отправляется.</p>'}`;
 }
 // заявка уходит странице Тильды; её скрытая форма отправляет данные туда же, куда и остальные формы сайта (заявки Тильды, CRM)
-function leadData(){const a=st.a,txt=k=>a[k]>=0?QS[k].o[a[k]].t:'—';let shape='';try{shape={I:'прямой',Г:'буквой Г',П:'буквой П'}[plan(params(a,st.fl)).shape]||''}catch(e){}
- return {name:contact.name,phone:contact.phone,channel:st.ch,letter:st.name||'',
-  answers:QS.map((q,k)=>q.q+' — '+txt(k)).join('; '),house:'Дом '+shape+(st.fl?', 2 этажа':', 1 этаж'),size:txt(QI('size')),when:txt(QI('when')),
-  gift:gifts().main[0],similar:similar().map(h=>h[0]).join(', '),form:st.cmode==='deliver'?'Куда прислать открытку':'Открыть подарок'}}
+// каждый пункт письма — отдельное поле заявки (такие же скрытые поля заведены в форме Тильды; «Спальни», «Площадь», «Этажность», «Способ связи» — как на «Азбуке»)
+function leadData(){const a=st.a,txt=id=>{const k=QI(id);return a[k]>=0?QS[k].o[a[k]].t:'—'};let shape='';try{shape={I:'прямой',Г:'буквой Г',П:'буквой П'}[plan(params(a,st.fl)).shape]||''}catch(e){}
+ const form=st.cmode==='deliver'?'Куда прислать открытку':'Открыть подарок';
+ return {name:contact.name,phone:contact.phone,channel:st.ch,form,
+  fields:[['Подпись письма',st.name||'—'],['С кем встречаете Новый год',txt('who')],['Чего не хватает зимой',txt('miss')],['Что зимой важнее всего',txt('warm')],
+   ['Спальни',txt('beds')],['Площадь',txt('size')],['Этажность',QS[QI('size')].fl[st.fl]],['Новоселье',txt('when')],['Форма дома',shape?'Дом '+shape:'—'],
+   ['Подарок',gifts().main[0]],['Похожие проекты',similar().map(h=>h[0]).join(', ')],['Способ связи',st.ch],['Источник заявки','Письмо Деду Морозу · '+form]]}}
 function sendLead(){goal('dm_lead');if(!parentOrigin)return;const data=leadData();post('hhdm:lead',{data});
  leadWait=ok=>{if(!ok){st.sent=false;toast('Заявка не отправилась. Проверьте интернет и нажмите ещё раз');if(st.view==='result')render()}};
  setTimeout(()=>{if(leadWait){leadWait=null}},600000)}  // ждём и ручную отправку формы Тильды, если она понадобится
@@ -1332,7 +1340,7 @@ function bindForm(){
   if(st.view==='contact'&&st.cmode==='deliver'){st.view='build'}else st.view='result';render()};
  const sk=$('#skip');if(sk)sk.onclick=()=>{st.view='build';render()};
 }
-function vContact(){sheet.innerHTML=(st.cmode==='deliver'?garl(N-1):'')+contactForm(st.cmode);bindForm();const b=document.createElement('button');b.className='link';b.type='button';b.textContent='Назад';b.onclick=()=>{if(st.cmode==='deliver'){st.view='q';st.i=N-1}else st.view='result';render()};sheet.appendChild(b)}
+function vContact(){sheet.innerHTML=(st.cmode==='deliver'?garl(NS-1):'')+contactForm(st.cmode);bindForm();const b=document.createElement('button');b.className='link';b.type='button';b.textContent='Назад';b.onclick=()=>{if(st.cmode==='deliver'){st.view='q';st.i=NS-1}else st.view='result';render()};sheet.appendChild(b)}
 function mgrCard(){const g=gifts();const rows=[['Источник','Новогодний интерактив'],['Имя',contact.name||'—'],['Телефон',contact.phone],['Связь',st.ch],['Подпись письма',st.name||'—'],['Пожелания',wishes().join(', ')],['Дом',(st.a[QI('size')]>=0?QS[QI('size')].o[st.a[QI('size')]].t:'—')+', '+QS[QI('size')].fl[st.fl]],['Форма дома',{I:'прямой','Г':'буквой Г','П':'буквой П'}[plan(params(st.a,st.fl)).shape]],['Сроки',st.a[QI('when')]>=0?QS[QI('when')].o[st.a[QI('when')]].t:'—'],['Подарок',g.main[0]],['Похожие',similar().map(h=>h[0]).join(', ')],['Вариант',{A:'А',B:'Б',C:'В'}[st.v]]];
  return `<div class="mgr"><b>Так заявка придёт менеджеру</b><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`}
 
@@ -1428,7 +1436,7 @@ async function saveShared(){if(!db||!uid){apiSave();return}try{const ref=db.coll
 
 if(!PROTO){document.documentElement.classList.add('no-proto');st.v='B'}
 if(API&&!window.claude)apiLoad();
-function start(data){if(data&&data.view){Object.assign(st,data);if(['build','result','contact'].includes(st.view)&&answered()===N){st.view='build'}else if(st.view==='map')st.view='intro'}render(1)}
+function start(data){if(data&&data.view){Object.assign(st,data);if(st.i>NS-1)st.i=NS-1;if(['build','result','contact'].includes(st.view)&&answered()===N){st.view='build'}else if(st.view==='map')st.view='intro'}render(1)}
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 })();
 </script>
