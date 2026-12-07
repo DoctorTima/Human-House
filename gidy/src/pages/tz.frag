@@ -75,7 +75,7 @@
 <div><span class="lbl">Сколько человек будет жить</span><div class="stp" style="margin-top:8px"><button data-d="-1" aria-label="Меньше">−</button><output id="ppl">4</output><button data-d="1" aria-label="Больше">+</button></div></div>
 <div class="area"><span class="small">Ориентир площади: 30–40 м² на человека</span><div><b id="ar-t">120–160 м²</b></div>
 <div class="atrack" aria-hidden="true"><span class="base"></span><span class="rg" id="ar-rg"></span><span class="op" id="op"></span><span class="opl" id="opl">Гранат 103,27 м²</span></div>
-<p class="small" style="margin-top:6px">Шкала 0–300 м². Для сравнения — самый популярный проект Human House, одноэтажный Гранат: 103,27 м², две спальни, кабинет и терраса.</p></div>
+<p class="small" style="margin-top:6px">Шкала 0–300 м². Для сравнения — самый популярный проект Human House, одноэтажный <a href="https://humhouse.ru/granat">Гранат</a>: 103,27 м², две спальни, кабинет и терраса.</p></div>
 </div>
 </div></div>
 
@@ -223,7 +223,7 @@ function save(){HH.set('tz',st);area();build()}
 document.getElementById('tz-copy').onclick=function(){HH.copy(document.getElementById('tz').textContent);HH.mark('tz','done')};
 document.getElementById('tz-reset').onclick=function(){st={ppl:4};HH.set('tz',st);document.querySelectorAll('.ch button').forEach(function(b){b.setAttribute('aria-pressed','false')});document.querySelectorAll('input[data-f]').forEach(function(i){i.value=''});area();build()};
 area();build();
-/* Отправка ТЗ. На странице humhouse.ru/gidy — формой Тильды этой страницы (как остальные заявки сайта: «Заявки» Тильды,
+/* Отправка ТЗ. На странице humhouse.ru/gidy/tz — формой Тильды этой страницы (tilda-lead.js) (как остальные заявки сайта: «Заявки» Тильды,
    AmoCRM, Telegram менеджеров); страница сама подстрахует резервным каналом и формой поверх. Вне Тильды — сразу в резервный
    канал (функция Яндекс Облака ded-moroz-lead). «Отправлено» показываем только при подтверждении. */
 var LEAD_URL='https://functions.yandexcloud.net/d4e9640od38jmit1hdfe';

@@ -25,8 +25,8 @@
 <div class="hub-top">
 <div>
 <span class="kicker">Гиды Human House</span>
-<h1>9 гидов будущему хозяину дома</h1>
-<p class="lead">От проверки участка до ключей: чек-листы, схемы, расчёты и короткие интерактивы. Читайте по порядку или сразу открывайте нужный — номера на картинке ведут к гидам.</p>
+<h1>9 гидов по строительству дома: от участка до ключей</h1>
+<p class="lead">Бесплатные чек-листы, схемы, расчёты и короткие интерактивы для тех, кто строит частный дом: от проверки участка до ключей. Читайте по порядку или сразу открывайте нужный — номера на картинке ведут к гидам.</p>
 </div>
 <div class="hub-prog" aria-live="polite">
 <span class="small">Вы открыли</span>
@@ -179,6 +179,6 @@
   var sc=document.querySelector('.scene');if(sc&&sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
   document.getElementById('pg-n').textContent=n;
   document.getElementById('pg-bar').style.width=(n/9*100)+'%';
-  if(n===9)document.getElementById('pg-t').textContent='Вы открыли все гиды. Сохраните ссылку — пригодится на встрече с прорабом.';
+  if(n===9)document.getElementById('pg-t').textContent='Вы открыли все гиды. Сохраните страницу в закладки — пригодится на встрече с прорабом.';
 }
 </script>

@@ -28,11 +28,11 @@
 </style>
 <section class="hero"><div class="wrap">
 <span class="kicker"><i class="mark"></i>Гид 5 из 9 · разбор</span>
-<h1>Одноэтажный или двухэтажный дом?</h1>
+<h1>Одноэтажный или двухэтажный дом: что выбрать?</h1>
 <p class="lead">Посмотрим плюсы и минусы обоих вариантов на планах и рендерах Human House, посчитаем, сколько места каждый займёт на участке, — и коротким тестом проверим, что ближе вашей семье.</p>
 <div class="vs">
-<figure><img src="img/granat-photo.webp" alt="Одноэтажный дом Гранат: кирпичный фасад, вальмовая крыша, терраса" width="1200" height="900"><figcaption><span>Один этаж — <b>Гранат</b>, 103,27 м²</span></figcaption></figure>
-<figure><img src="img/brickhouse-photo.webp" alt="Двухэтажный барнхаус BrickHouse: кирпичный фронтон, светлая кровля, навес для машины" width="1200" height="900"><figcaption><span>Два этажа — <b>BrickHouse</b>, 166 м²</span></figcaption></figure>
+<figure><img src="img/granat-photo.webp" alt="Одноэтажный дом Гранат: кирпичный фасад, вальмовая крыша, терраса" width="1200" height="900"><figcaption><span>Один этаж — <a href="https://humhouse.ru/granat"><b>Гранат</b></a>, 103,27 м²</span></figcaption></figure>
+<figure><img src="img/brickhouse-photo.webp" alt="Двухэтажный барнхаус BrickHouse: кирпичный фронтон, светлая кровля, навес для машины" width="1200" height="900"><figcaption><span>Два этажа — <a href="https://humhouse.ru/brickhouse"><b>BrickHouse</b></a>, 166 м²</span></figcaption></figure>
 <span class="badge" aria-hidden="true">VS</span>
 </div>
 </div></section>

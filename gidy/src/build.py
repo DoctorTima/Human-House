@@ -4,9 +4,11 @@ import json, pathlib, re, html
 SRC = pathlib.Path(__file__).parent / 'pages'      # исходники страниц (*.frag)
 OUT = pathlib.Path(__file__).parent.parent         # готовые страницы — в папке gidy/
 
-# Куда ведёт кнопка на экране без доступа (сейчас — новогодний интерактив; после праздников поменять здесь)
-GATE_URL = 'https://humhouse.ru/ded-moroz'
-GATE_BTN = 'Пройти интерактив и получить гиды'
+SITE = 'https://humhouse.ru'
+PAGE_URL = SITE + '/gidy'                               # страницы гидов на сайте: /gidy и /gidy/<id>
+ASSETS = 'https://doctortima.github.io/Human-House/gidy/'  # стили, скрипты и картинки гидов (GitHub Pages)
+PUBLISHED = '2026-12-07'
+MODIFIED = '2026-12-07'
 
 GUIDES = [
   ('uchastok', 'Проверка участка перед покупкой', 'Чек-лист · 21 пункт'),
@@ -20,6 +22,44 @@ GUIDES = [
   ('sleng', 'Словарь строительного сленга', 'Карточки и тест'),
 ]
 
+# SEO: заголовок вкладки и поисковой выдачи, описание (до ~160 знаков), название в «хлебных крошках».
+# Эти же значения вписываются в настройки страниц на Тильде (Настройки → SEO и Соцсети).
+SEO = {
+  'index': ('Гиды по строительству дома: 9 чек-листов и памяток — Human House',
+            'Бесплатные гиды для тех, кто строит частный дом: проверка участка, грунт, коммуникации, отступы, один или два этажа, ТЗ на проект, смета, отделка и сленг.',
+            'Гиды'),
+  'uchastok': ('Как проверить участок перед покупкой: чек-лист из 21 пункта — Human House',
+            'Что проверить при покупке участка под дом: рельеф и грунт, коммуникации, документы, соседей и стороны света. Чек-лист, калькулятор уклона и тень от дома.',
+            'Проверка участка'),
+  'grunt': ('Проблемный грунт на участке: 5 признаков до геологии — Human House',
+            'Как понять, что грунт на участке проблемный, ещё до геологических изысканий: растения, вода, опыт соседей, рельеф и история, тактильный тест.',
+            'Проблемный грунт'),
+  'kommunikacii': ('Коммуникации на участке: что проверить до строительства дома — Human House',
+            'Электричество, вода, канализация, газ, связь, чужие сети под землёй и документы: 24 проверки коммуникаций участка до стройки со схемой.',
+            'Коммуникации'),
+  'normy': ('Отступы от границ участка при строительстве дома — Human House',
+            'Нормы размещения дома на участке: 5 м до улицы, 3 м до границы с соседом, пожарные расстояния между домами, баня и хозпостройки. Планировщик с проверкой.',
+            'Отступы и нормы'),
+  'etazhi': ('Одноэтажный или двухэтажный дом: плюсы, минусы и тест — Human House',
+            'Один этаж или два: плюсы и минусы на планировках Гранат и BrickHouse, сколько места дом займёт на участке, и тест из 7 вопросов для вашей семьи.',
+            'Один или два этажа'),
+  'tz': ('ТЗ на проект дома: как составить за 7 шагов — Human House',
+            'Как составить техническое задание на проект частного дома: бюджет и сроки, этажность, инженерия, зонирование, комнаты, стиль и документы. Конструктор ТЗ.',
+            'ТЗ на проект'),
+  'smeta': ('Как читать смету на строительство дома: красные флаги — Human House',
+            'Как проверить смету на строительство дома: итог и структура, разбор строки, 4 красных флага, тренажёр с учебной сметой и вопросы перед подписанием.',
+            'Смета'),
+  'otdelka': ('Стадии готовности дома: коробка, White Box, под ключ — Human House',
+            'Чем отличаются коробка, White Box, отделка под чистовую, под ключ и под тапочки: что входит в каждую стадию готовности дома и чего в ней нет.',
+            'Стадии отделки'),
+  'sleng': ('Строительный сленг: словарь прораба с примерами — Human House',
+            'Что значат «коробка», «пирог», «тёплая керамика», «по маякам», «внатяжку», «шабашники» и White Box. Карточки с примерами, схема пирога стены и тест.',
+            'Строительный сленг'),
+}
+
+def url_of(name):
+    return PAGE_URL if name == 'index' else f'{PAGE_URL}/{name}'
+
 HEAD = '''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -30,41 +70,23 @@ HEAD = '''<!DOCTYPE html>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#F7F3EC">
 <link rel="icon" href="img/hh-mark.png">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<!-- копия на GitHub не индексируется: поисковикам — страницы на humhouse.ru (canonical) -->
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{og}">
 <link rel="stylesheet" href="hh.css">
-<script>
-/* Гиды открываются по ссылке-ключу: humhouse.ru/gidy#<ключ> (страница Тильды передаёт ключ сюда как ?k=…)
-   или напрямую …/gidy/#<ключ>. Ключ запоминается в браузере; без него показывается экран-приглашение. */
-(function(){var ok=false,h=(location.hash||'').slice(1),q=(location.search.match(/[?&]k=([^&#]*)/)||[])[1]||'';
-function hs(s){var x=5381;for(var i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;return x}
-try{q=decodeURIComponent(q)}catch(e){}
-try{ok=localStorage.getItem('hh-gifts-access')==='1'}catch(e){}
-if(!ok){try{ok=sessionStorage.getItem('hh-gifts-access')==='1'}catch(e){}}
-var k=hs(h)===-78562182?h:(hs(q)===-78562182?q:'');
-if(k){ok=true;window.HH_KEY=k;try{localStorage.setItem('hh-gifts-access','1')}catch(e){}try{sessionStorage.setItem('hh-gifts-access','1')}catch(e){}}
-if(!ok)document.documentElement.className+=' locked';})();
-</script>
 </head>
 <body data-page="{id}">
+<div class="hhg" data-page="{id}">
 <header class="top"><div class="top-in">
 <a class="brand" href="index.html" aria-label="Human House — все гиды"><i class="mark"></i><span>Human House</span></a>
 <nav><a class="hide-s" href="index.html#guides">Все 9 гидов</a><a class="pri" href="https://humhouse.ru">Проекты домов</a></nav>
 </div></header>
-<section class="gate" aria-label="Гиды Human House открываются по ссылке"><div class="wrap gate-in">
-<div>
-<span class="kicker">Гиды Human House</span>
-<h1>9 гидов будущему хозяину дома</h1>
-<p class="lead">Чек-листы, схемы и короткие интерактивы — от проверки участка до ключей. Гиды открываются по ссылке, которую Human House присылает после интерактива.</p>
-<div class="btns"><a class="btn gold" href="GATE_URL">GATE_BTN</a></div>
-<p class="small" style="margin-top:14px">Уже получили ссылку? Откройте её — на этом устройстве гиды откроются насовсем.</p>
-</div>
-<div class="gate-list"><img src="img/granat-photo.webp" alt="Одноэтажный дом Гранат от Human House" width="1200" height="900">
-<ol>
-<li>Проверка участка перед покупкой</li><li>5 признаков проблемного грунта</li><li>Коммуникации: 7 проверок до первой лопаты</li>
-<li>Как посадить дом на участке</li><li>Один этаж или два?</li><li>ТЗ на проект дома: 7 шагов</li>
-<li>Как читать строительную смету</li><li>5 стадий готовности дома</li><li>Словарь строительного сленга</li>
-</ol></div>
-</div></section>
+{crumbs}
 <main>
 '''
 
@@ -91,10 +113,13 @@ CTA = '''
 '''
 
 FOOT = '''<footer class="foot"><div class="wrap">
+<nav class="foot-g" aria-label="Все гиды Human House"><a href="index.html">Все гиды</a>{guide_links}</nav>
 <span>© Human House · проектируем и строим каменные дома · <a href="https://humhouse.ru">humhouse.ru</a></span>
 <span>Гиды справочные: требования в вашем регионе уточняйте в администрации и у проектировщика.</span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+{jsonld}
+</div>
 <script src="hh.js"></script>
 '''
 
@@ -114,6 +139,36 @@ def next_block(pid):
 </div></section>
 '''
 
+def crumbs(name):
+    t = SEO[name][2]
+    if name == 'index':
+        inner = '<a href="https://humhouse.ru">Human House</a><i aria-hidden="true">›</i><span aria-current="page">Гиды</span>'
+    else:
+        inner = f'<a href="https://humhouse.ru">Human House</a><i aria-hidden="true">›</i><a href="index.html">Гиды</a><i aria-hidden="true">›</i><span aria-current="page">{html.escape(t)}</span>'
+    return f'<nav class="crumbs" aria-label="Навигация"><div class="wrap">{inner}</div></nav>'
+
+def jsonld(name, h1):
+    title, desc, crumb = SEO[name]
+    url = url_of(name)
+    org = {'@type': 'Organization', 'name': 'Human House', 'url': SITE + '/', 'logo': {'@type': 'ImageObject', 'url': ASSETS + 'img/hh-logo.png'}}
+    bc = [{'@type': 'ListItem', 'position': 1, 'name': 'Human House', 'item': SITE + '/'},
+          {'@type': 'ListItem', 'position': 2, 'name': 'Гиды', 'item': PAGE_URL}]
+    if name != 'index':
+        bc.append({'@type': 'ListItem', 'position': 3, 'name': crumb, 'item': url})
+    graph = [{'@type': 'BreadcrumbList', 'itemListElement': bc}]
+    if name == 'index':
+        graph.append({'@type': 'CollectionPage', 'name': h1, 'description': desc, 'url': url, 'inLanguage': 'ru',
+                      'publisher': org, 'image': ASSETS + 'og/index.jpg',
+                      'mainEntity': {'@type': 'ItemList', 'itemListElement': [
+                          {'@type': 'ListItem', 'position': i + 1, 'name': SEO[g][0].split(' — ')[0], 'url': url_of(g)} for i, (g, _, _) in enumerate(GUIDES)]}})
+    else:
+        graph.append({'@type': 'Article', 'headline': h1[:110], 'description': desc, 'url': url, 'mainEntityOfPage': url,
+                      'image': [ASSETS + f'og/{name}.jpg'], 'inLanguage': 'ru', 'datePublished': PUBLISHED, 'dateModified': MODIFIED,
+                      'author': {'@type': 'Organization', 'name': 'Human House', 'url': SITE + '/'}, 'publisher': org,
+                      'isPartOf': {'@type': 'CollectionPage', 'name': 'Гиды Human House', 'url': PAGE_URL}})
+    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
+    return '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>'
+
 def build(name):
     raw = (SRC / f'{name}.frag').read_text()
     m = re.match(r'<!--meta\s*(\{.*?\})\s*-->\s*', raw, re.S)
@@ -122,12 +177,18 @@ def build(name):
     script = ''
     if '<!--script-->' in body:
         body, script = body.split('<!--script-->', 1)
-    out = HEAD.replace('GATE_URL', GATE_URL).replace('GATE_BTN', GATE_BTN).replace('{id}', name).replace('{title}', html.escape(meta['title'])).replace('{search}', html.escape(meta['search'])).replace('{desc}', html.escape(meta['desc']))
+    title, desc, _ = SEO[name]
+    h1 = re.sub(r'<[^>]+>', '', re.search(r'<h1[^>]*>(.*?)</h1>', body, re.S).group(1)).replace('&nbsp;', ' ').strip()
+    links = ''.join(f'<a href="{g}.html">{html.escape(SEO[g][2])}</a>' for g, _, _ in GUIDES)
+    out = (HEAD.replace('{id}', name).replace('{title}', html.escape(title)).replace('{search}', html.escape(meta['search']))
+           .replace('{desc}', html.escape(desc)).replace('{canonical}', url_of(name)).replace('{og}', ASSETS + f'og/{name}.jpg')
+           .replace('{crumbs}', crumbs(name)))
     out += body.strip() + '\n</main>\n'
     out += '<div class="after">'
     if name != 'index':
         out += next_block(name)
-    out += CTA + '</div>\n' + FOOT + script.strip() + '\n</body>\n</html>\n'
+    out += CTA + '</div>\n' + FOOT.replace('{guide_links}', links).replace('{jsonld}', jsonld(name, h1))
+    out += '<!--page-script-->\n' + script.strip() + '\n<!--/page-script-->\n</body>\n</html>\n'
     (OUT / f'{name}.html').write_text(out)
     return len(out)
 

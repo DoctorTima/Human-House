@@ -1369,8 +1369,8 @@ function houseIcon(a){const w=Math.min(60,30+a/8);return `<svg viewBox="0 0 64 4
 function gifts(){const wh=st.a[QI('when')];const main=[['Схема: как ваш дом встанет на участке','Архитектор посмотрит участок по кадастровому номеру и покажет, где встанет дом, куда смотрят окна и где въезд.'],['Подбор участка под ваш дом','Подскажем, на что смотреть при выборе: размеры, назначение земли, подъезд и коммуникации.'],['Экскурсия в построенный дом Human House','Покажем готовый каменный дом изнутри — с горячим чаем.']][wh<0?2:wh];
  const extra=[wh===0?'Эскиз вашего дома от архитектора':null,wh===0?'Цена 2026 года сохраняется до весны':null,wh===1?'Гайд «Сколько стоит каменный дом в 2027»':null,wh===2?'Чек-лист «Как выбрать участок»':null,'Подборка проектов под ваши пожелания','Открытка с вашим домом'].filter(Boolean);return {main,extra}}
 const giftSVG=`<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="12" y="34" width="60" height="42" rx="4" fill="#BC4F2B"/><rect x="8" y="24" width="68" height="14" rx="3" fill="#E07A55"/><rect x="38" y="24" width="8" height="52" fill="#E8B566"/><path d="M42 24c-8-12-22-10-16 0zM42 24c8-12 22-10 16 0z" fill="none" stroke="#E8B566" stroke-width="4"/></svg>`;
-// приз тем, кто оставил контакты: закрытая страница гидов на humhouse.ru (ключ в ссылке открывает её на этом устройстве насовсем)
-const GUIDES_URL='https://humhouse.ru/gidy#'+['gid','9k4tq7'].join('-');
+// приз тем, кто оставил контакты: 9 гидов по строительству дома на humhouse.ru/gidy
+const GUIDES_URL='https://humhouse.ru/gidy';
 function guidesCard(){return `<a class="gides" id="gides" href="${GUIDES_URL}" target="_blank" rel="noopener"><small>Бонус · открывается сразу</small><b>9 гидов будущему хозяину дома</b><em>Чек-листы, схемы и короткие интерактивы: участок, грунт, коммуникации, нормы, ТЗ на проект, смета, отделка.</em><span class="ga">Открыть 9 гидов</span></a>`}
 function vResult(){
  const g=gifts();const sim=similar();const locked=st.v==='A'&&!st.sent;

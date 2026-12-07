@@ -1,85 +1,31 @@
 /*
-  Гиды Human House на закрытой странице Тильды humhouse.ru/gidy (страница скрыта от поисковиков).
-  В блок T123 на странице вставлено только:
-    <div id="hhg-root"></div>
-    <script src="https://doctortima.github.io/Human-House/gidy/tilda-embed.js"></script>
-  Всё остальное — здесь: правки делаем на GitHub, Тильду трогать не нужно.
+  Заявка с ТЗ из гида «ТЗ на проект дома» на странице Тильды humhouse.ru/gidy/tz.
+  Подключается в блоке T123 этой страницы; гид вызывает window.HHG_LEAD при отправке ТЗ.
 
-  Доступ. Ссылку humhouse.ru/gidy#<ключ> человек получает в финале «Письма Деду Морозу» после того, как оставил
-  контакты. Этот код проверяет ключ из ссылки, запоминает его в браузере (на следующие визиты хватит просто humhouse.ru/gidy)
-  и передаёт гидам во встроенное окно. Без ключа гиды показывают экран-приглашение пройти интерактив.
-  Адрес конкретного гида: humhouse.ru/gidy?p=tz#<ключ> (p = uchastok, grunt, kommunikacii, normy, etazhi, tz, smeta,
-  otdelka, sleng). Пока человек листает гиды, адрес в строке браузера обновляется — после перезагрузки откроется тот же гид.
-
-  Заявка с ТЗ (гид «ТЗ на проект дома»). Как в «Письме Деду Морозу»: на странице стоит обычная форма Тильды «Имя + Телефон»
-  со «Скрытыми полями» и приёмщиками сайта; блок формы скрыт. Гид присылает сюда имя, телефон и ответы — код заполняет форму
-  Тильды и отправляет её. Если Тильда не приняла (капча, ошибка, нет ответа) — резервный канал (функция Яндекс Облака
-  ded-moroz-lead), и только если не сработал и он — форма Тильды поверх гидов, уже заполненная, и телефон.
+  Как в «Письме Деду Морозу»: на странице стоит обычная форма Тильды «Имя + Телефон» со «Скрытыми полями» и приёмщиками
+  сайта («Заявки» Тильды, AmoCRM, Telegram менеджеров); блок формы скрыт. Гид передаёт имя, телефон и ответы — код заполняет
+  форму Тильды и отправляет её. Тильда сохраняет только поля, заведённые в форме: «Источник заявки», «Способ связи»,
+  «Этажность», «Спальни», «Площадь», «ТЗ: исходные данные», «ТЗ: объём и планировка», «ТЗ: технические требования»,
+  «ТЗ: зонирование», «ТЗ: комнаты», «ТЗ: стиль и материалы», «ТЗ: документы».
+  Если Тильда не приняла (капча, ошибка, нет ответа) — резервный канал (функция Яндекс Облака ded-moroz-lead), и только
+  если не сработал и он — форма Тильды поверх страницы, уже заполненная, и телефон.
 */
 (function () {
-  var VERSION = '1';
-  var BASE = 'https://doctortima.github.io/Human-House/gidy/';
-  var PAGES = ['uchastok', 'grunt', 'kommunikacii', 'normy', 'etazhi', 'tz', 'smeta', 'otdelka', 'sleng'];
-  function hs(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return x; }
-  var KEYH = -78562182;
-
-  // ключ доступа: из ссылки или запомненный раньше
-  var key = '', h = (location.hash || '').slice(1);
-  try { h = decodeURIComponent(h); } catch (e) {}
-  if (h && hs(h) === KEYH) { key = h; try { localStorage.setItem('hh-gifts-key', h); } catch (e) {} }
-  else { try { var s0 = localStorage.getItem('hh-gifts-key') || ''; if (hs(s0) === KEYH) key = s0; } catch (e) {} }
-  var pg = (location.search.match(/[?&]p=([a-z]+)/) || [])[1] || '';
-  if (PAGES.indexOf(pg) < 0) pg = '';
-
-  // тёплый фон гидов (тёмный — если в системе тёмная тема), без белой полосы под «чёлкой» iPhone
-  var dark = false; try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
-  var BG = dark ? '#11100D' : '#F7F3EC';
-  var m = document.querySelector('meta[name="theme-color"]');
-  if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
-  m.content = BG;
-  document.documentElement.style.background = BG;
-
-  var root = document.getElementById('hhg-root') || document.body.appendChild(document.createElement('div'));
-  var st = document.createElement('style');
-  st.textContent = 'html,body,.t-body{background:' + BG + '!important} #hhg-wrap{position:relative;width:100%;height:100vh;height:100dvh;background:' + BG + '} #hhg{display:block;width:100%;height:100%;border:0} /* всплывающее «Спасибо» Тильды не нужно — гид сам пишет «ТЗ отправлено» */ .t-form-success-popup{display:none!important} /* чат Jivo перекрывал кнопки и нижнюю панель гидов */ jdiv,#jivo-iframe-container,.__jivoMobileButton{display:none!important} #hhg-form{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,18,15,.55)} #hhg-form[hidden]{display:none} #hhg-form .hhg-card{position:relative;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#FFFDF9;color:#14120F;border-radius:18px;padding:22px 22px 8px;box-shadow:0 20px 60px rgba(0,0,0,.3)} #hhg-form .hhg-t{margin:0 0 6px;font-size:20px;font-weight:700} #hhg-form .hhg-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#14120F;font-size:28px;cursor:pointer} #hhg-form .t-rec{padding:0!important;background:none!important} #hhg-form .t-container,#hhg-form .t-col{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important} #hhg-form .t-submit{background:#BC4F2B!important;color:#fff!important;border-radius:12px!important;width:100%}';
-  document.head.appendChild(st);
-  var src = BASE + (pg ? pg + '.html' : '') + '?v=' + VERSION + '&t=' + Math.floor(Date.now() / 300000) + (key ? '&k=' + encodeURIComponent(key) : '');
-  root.innerHTML = '<div id="hhg-wrap"> <iframe id="hhg" title="Гиды Human House — 9 гидов будущему хозяину дома" allow="clipboard-write; fullscreen" loading="eager"></iframe> </div> <div id="hhg-form" hidden> <div class="hhg-card"> <button type="button" class="hhg-x" aria-label="Закрыть">×</button> <p class="hhg-t">Проверьте и отправьте</p> <p class="hhg-tip" style="margin:0 0 12px;font-size:14px;color:#554D44"></p> <div class="hhg-slot"></div> </div> </div>';
-  document.getElementById('hhg').src = src;
-  // ссылку с ключом открыли поверх уже открытой страницы (меняется только #…) — гиды открываются заново, уже с ключом
-  window.addEventListener('hashchange', function () {
-    var h2 = (location.hash || '').slice(1); try { h2 = decodeURIComponent(h2); } catch (e) {}
-    if (!h2 || hs(h2) !== KEYH || h2 === key) return;
-    key = h2; try { localStorage.setItem('hh-gifts-key', h2); } catch (e) {}
-    document.getElementById('hhg').src = BASE + (pg ? pg + '.html' : '') + '?v=' + VERSION + '&t=' + Math.floor(Date.now() / 300000) + '&k=' + encodeURIComponent(key);
-  });
-})();
-(function () {
-  var APP = 'https://doctortima.github.io';   // откуда загружаются гиды
   var LEAD_API = 'https://functions.yandexcloud.net/d4e9640od38jmit1hdfe';  // резервный канал заявок (функция ded-moroz-lead)
   var PHONE = '+7 925 066-60-20', PHONE_HREF = 'tel:+79250666020';
   var METRIKA = 94046377;                     // Яндекс Метрика сайта
-  var fr = document.getElementById('hhg');
-  var box = document.getElementById('hhg-form');
-  if (!fr) return;
+  // окно для запасной формы Тильды (если не прошли ни форма, ни резервный канал)
+  var css = document.createElement('style');
+  css.textContent = '.t-form-success-popup{display:none!important} #hhg-form{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,18,15,.55)} #hhg-form[hidden]{display:none} #hhg-form .hhg-card{position:relative;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#FFFDF9;color:#14120F;border-radius:18px;padding:22px 22px 8px;box-shadow:0 20px 60px rgba(0,0,0,.3)} #hhg-form .hhg-t{margin:0 0 6px;font-size:20px;font-weight:700} #hhg-form .hhg-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#14120F;font-size:28px;cursor:pointer} #hhg-form .t-rec{padding:0!important;background:none!important} #hhg-form .t-container,#hhg-form .t-col{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important} #hhg-form .t-submit{background:#BC4F2B!important;color:#fff!important;border-radius:12px!important;width:100%}';
+  document.head.appendChild(css);
+  var box = document.createElement('div');
+  box.id = 'hhg-form'; box.hidden = true;
+  box.innerHTML = '<div class="hhg-card"> <button type="button" class="hhg-x" aria-label="Закрыть">×</button> <p class="hhg-t">Проверьте и отправьте</p> <p class="hhg-tip" style="margin:0 0 12px;font-size:14px;color:#554D44"></p> <div class="hhg-slot"></div> </div>';
+  (document.body || document.documentElement).appendChild(box);
+  var resultCb = null;
+  function result(ok) { var cb = resultCb; resultCb = null; if (cb) try { cb(!!ok); } catch (e) {} }
 
   function goal(n) { try { if (typeof ym === 'function') ym(METRIKA, 'reachGoal', n); } catch (e) {} }
-  function toApp(msg) { try { fr.contentWindow.postMessage(msg, APP); } catch (e) {} }
-  function hello() { toApp({ type: 'hhg:hello' }); }
-  fr.addEventListener('load', function () { hello(); setTimeout(hello, 700); setTimeout(hello, 2500); });
-
-  // какой гид открыт: адрес в строке браузера, заголовок вкладки, просмотр в Метрике
-  var shown = 0, opened = false;
-  function onPage(d) {
-    var page = String(d.page || ''); if (!/^[a-z]+$/.test(page)) return;
-    var title = String(d.title || '').slice(0, 140);
-    if (title) document.title = title;
-    try { history.replaceState(history.state, '', location.pathname + (page !== 'index' ? '?p=' + page : '') + location.hash); } catch (e) {}
-    if (shown++ > 0 || page !== 'index') {
-      try { if (typeof ym === 'function') ym(METRIKA, 'hit', location.origin + location.pathname + (page !== 'index' ? '/' + page : ''), { title: title }); } catch (e) {}
-    }
-    if (!opened) { opened = true; goal(d.locked ? 'gid_locked' : 'gid_open'); }
-  }
 
   // форма Тильды на этой странице (не внутри всплывающих окон)
   function findForm() {
@@ -172,7 +118,7 @@
         if (ok) { captchaOff(); done(true); return; }
         b.disabled = false; b.textContent = 'Закрыть';
         helpEl.querySelector('p').innerHTML = 'Не получилось отправить. Позвоните нам: <a href="' + PHONE_HREF + '">' + PHONE + '</a> — или выключите VPN и попробуйте ещё раз.';
-        b.onclick = function () { captchaOff(); helpOff(); if (pending === p) { clearInterval(p.poll); clearTimeout(p.limit); pending = null; } toApp({ type: 'hhg:lead-result', ok: false }); };
+        b.onclick = function () { captchaOff(); helpOff(); if (pending === p) { clearInterval(p.poll); clearTimeout(p.limit); pending = null; } result(false); };
       });
     };
   }
@@ -198,9 +144,9 @@
     var p = pending; pending = null;
     clearInterval(p.poll); clearTimeout(p.limit); clearTimeout(p.helpT);
     helpOff();
-    if (ok) { closeBox(); toApp({ type: 'hhg:lead-result', ok: true }); goal('gid_tz_lead'); }
+    if (ok) { closeBox(); result(true); }
     else if (!p.manual) { captchaOff(); openBox(p.d); }   // ни Тильда, ни резерв не приняли — форма Тильды уже заполненной
-    else toApp({ type: 'hhg:lead-result', ok: false });
+    else result(false);
   }
   window.hhg_onSuccess = function () { done(true); };
 
@@ -237,7 +183,7 @@
   }
 
   function openBox() {
-    if (!form0 || !box) { toApp({ type: 'hhg:lead-result', ok: false }); return; }
+    if (!form0 || !box) { result(false); return; }
     var tip = box.querySelector('.hhg-tip');
     if (tip) tip.innerHTML = 'Не получилось отправить автоматически — нажмите «Отправить». Или позвоните: <a href="' + PHONE_HREF + '" style="color:#14120F">' + PHONE + '</a>';
     home = rec0.parentNode; next = rec0.nextSibling;
@@ -259,15 +205,9 @@
   }
   if (box) box.querySelector('.hhg-x').onclick = function () {
     if (pending) { clearInterval(pending.poll); pending = null; }
-    closeBox(); toApp({ type: 'hhg:lead-result', ok: false });
+    closeBox(); result(false);
   };
 
-  window.addEventListener('message', function (e) {
-    if (e.origin !== APP || e.source !== fr.contentWindow) return;
-    var d = e.data || {};
-    if (d.type === 'hhg:ready') hello();
-    else if (d.type === 'hhg:page') onPage(d);
-    else if (d.type === 'hhg:goal' && /^gid_[a-z_]+$/.test(d.name || '')) goal(d.name);
-    else if (d.type === 'hhg:lead') send(d.data || {});
-  });
+  // гид «ТЗ на проект дома» вызывает HHG_LEAD(данные, cb): cb(true) — заявка принята, cb(false) — нет
+  window.HHG_LEAD = function (d, cb) { if (pending) { resultCb = cb; return; } resultCb = cb; send(d || {}); };
 })();

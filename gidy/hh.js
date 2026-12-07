@@ -69,36 +69,14 @@ var HH=window.HH={
 };
 
 /* отметка «гид открыт» */
-var page=document.body.getAttribute('data-page');
+var root=document.querySelector('[data-page]'),page=root&&root.getAttribute('data-page');
 if(page&&page!=='index')HH.mark(page,'seen');
 
 /* новогодняя акция пропадает сама после 31 декабря */
 document.querySelectorAll('[data-until]').forEach(function(el){if(Date.now()>=Date.parse(el.dataset.until))el.hidden=true});
-/* если браузер не хранит данные, ключ доступа передаётся по ссылкам между гидами (…/tz.html?k=…) */
-var nostore=false;try{localStorage.setItem('hh-t','1');localStorage.removeItem('hh-t')}catch(e){nostore=true}
-if(window.HH_KEY&&nostore){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href'),m=h.match(/^([a-z]+\.html)(#.*)?$/);if(m)a.setAttribute('href',m[1]+'?k='+encodeURIComponent(window.HH_KEY)+(m[2]||''))})}
-
-/* Гиды на странице Тильды humhouse.ru/gidy открываются во встроенном окне (iframe).
-   Ссылки на сайт и телефон открываются во всём окне; страница Тильды отправляет заявку с ТЗ своей формой. */
-var inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
-HH.parent=null;HH.inFrame=inFrame;
-HH.lead=function(data,cb){if(!HH.parent)return false;HH._leadCb=cb;try{window.parent.postMessage({type:'hhg:lead',data:data},HH.parent)}catch(e){HH._leadCb=null;return false}return true};
-HH.goal=function(n){if(HH.parent)try{window.parent.postMessage({type:'hhg:goal',name:n},HH.parent)}catch(e){}};
-if(inFrame){
-  document.documentElement.classList.add('inframe');
-  document.querySelectorAll('a[href]').forEach(function(a){if(/^(https?:|tel:|mailto:)/.test(a.getAttribute('href'))&&a.target!=='_blank')a.target='_top'});
-  var PARENT=/^https:\/\/(www\.)?humhouse\.ru$|^https?:\/\/project7239362\.tilda\.ws$/;
-  window.addEventListener('message',function(e){
-    if(e.source!==window.parent||!PARENT.test(e.origin))return;
-    var d=e.data||{};
-    if(d.type==='hhg:hello'){
-      var first=!HH.parent;HH.parent=e.origin;
-      if(first)try{window.parent.postMessage({type:'hhg:page',page:page||'index',title:document.title,locked:/(^| )locked( |$)/.test(document.documentElement.className)},e.origin)}catch(x){}
-    }else if(d.type==='hhg:lead-result'&&HH._leadCb){var cb=HH._leadCb;HH._leadCb=null;cb(!!d.ok)}
-  });
-  try{window.parent.postMessage({type:'hhg:ready'},'*')}catch(e){}
-}
-
+/* Цели Метрики (на страницах humhouse.ru счётчик ставит Тильда) и заявка через форму Тильды на странице (tilda-lead.js) */
+HH.goal=function(n){try{if(typeof ym==='function')ym(94046377,'reachGoal',n)}catch(e){}};
+HH.lead=function(data,cb){if(typeof window.HHG_LEAD!=='function')return false;window.HHG_LEAD(data,cb);return true};
 /* кнопки копирования: data-copy="#id" */
 document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var t=document.querySelector(b.dataset.copy);if(t)HH.copy(t.innerText.trim())});
 })();

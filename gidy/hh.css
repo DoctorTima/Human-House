@@ -106,6 +106,14 @@ svg text{font-family:var(--sans)}
 
 /* герой статьи */
 .hero{padding:clamp(28px,5vw,64px) 0 clamp(20px,3vw,36px)}
+/* «хлебные крошки» над первым экраном */
+.crumbs{font-size:14px;color:var(--mute);padding-top:clamp(14px,2vw,20px)}
+.crumbs .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.crumbs a{color:var(--soft);text-decoration:none}
+.crumbs a:hover{color:var(--ink);text-decoration:underline}
+.crumbs i{font-style:normal;color:var(--line2)}
+.crumbs [aria-current]{color:var(--ink);font-weight:500}
+.crumbs+main .hero,.crumbs+main>section:first-child{padding-top:clamp(14px,2.4vw,30px)}
 .hero-pic{margin-top:clamp(22px,3vw,36px);border-radius:var(--rl);overflow:hidden;background:var(--card);border:1px solid var(--line);position:relative}
 .hero-pic svg{display:block;width:100%;height:auto}
 
@@ -209,6 +217,10 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
 .foot{padding:26px 0 40px;font-size:14px;color:#9A9083;background:#0F0E0C;border-top:1px solid rgba(243,238,230,.08)}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 .foot a{color:var(--deepsoft)}
+.foot-g{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 16px;padding-bottom:14px;margin-bottom:6px;border-bottom:1px solid rgba(243,238,230,.08)}
+.foot-g a{text-decoration:none}.foot-g a:hover{text-decoration:underline}
+/* на страницах humhouse.ru гиды стоят в блоке Тильды: фон страницы — как у гидов */
+body.t-body,.t-records{background:var(--bg)}
 .done-pill{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--okbg);color:var(--ok);font-weight:600;font-size:14px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:60;transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -237,15 +249,6 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
 .qz-rt{font-size:19px;font-weight:600;margin-top:10px;max-width:560px}
 
 /* закрытый доступ: экран-приглашение */
-.gate{display:none}
-html.locked .gate{display:block;padding:clamp(28px,5vw,64px) 0 clamp(40px,6vw,80px)}
-html.locked main,html.locked .after,html.locked .sumbar{display:none!important}
-.gate-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,4vw,56px);align-items:start}
-.gate-list{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);overflow:hidden}
-.gate-list img{width:100%;height:auto}
-.gate-list ol{margin:0;padding:16px 20px 20px 44px;display:grid;gap:8px;font-weight:600;font-size:16px}
-.gate-list li::marker{color:var(--goldt);font-weight:800}
-@media (max-width:760px){.gate-in{grid-template-columns:minmax(0,1fr)}}
 
 /* варианты ответа */
 .ch{display:flex;flex-wrap:wrap;gap:8px}

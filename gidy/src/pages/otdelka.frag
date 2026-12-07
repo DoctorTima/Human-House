@@ -27,7 +27,7 @@
 </style>
 <section class="hero" style="padding-bottom:0"><div class="wrap">
 <span class="kicker">Гид 8 из 9 · памятка по отделке</span>
-<h1>5 стадий готовности дома: что входит, а&nbsp;что нет</h1>
+<h1>5 стадий готовности и отделки дома: что входит, а&nbsp;что нет</h1>
 <p class="lead">«Коробка», White Box, «под чистовую», «под ключ» и «под тапочки». Переключайте стадии — дом в разрезе достроится, а ниже появится честный список того, что входит и чего ещё нет.</p>
 </div></section>
 <section class="band" style="padding-top:clamp(20px,3vw,32px)" id="stages"><div class="wrap">
