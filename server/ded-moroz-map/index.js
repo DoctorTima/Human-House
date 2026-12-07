@@ -4,7 +4,7 @@
   Yandex Cloud Function (Node.js 18+) + YDB Serverless. Данные хранятся в России.
 
   GET                                 → {n, houses:[{p,label,a,fl,t}]}  последние 200 видимых домов (готовая строка 'pub')
-  POST {op:'put', s, label, a, fl}    → сохранить или обновить свой дом
+  POST {op:'put', s, a, fl}           → сохранить или обновить свой дом (подпись не хранится)
   POST {op:'del', s}                  → убрать свой дом с карты (снята галочка «Показать мой дом»)
   POST {op:'list', key}               → модерация: все дома, вместе со скрытыми
   POST {op:'hide'|'show', p, key}     → модерация: скрыть / вернуть дом по его публичному номеру p
@@ -287,7 +287,7 @@ module.exports.handler = async function handler(ev, context) {
     const a = cleanAnswers(d.a);
     if (!a || a.slice(0, WHEN).some((x) => x < 0)) return reply(400, { error: 'a' }, cors.headers);
     const ip = sha((ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp) + (process.env.SALT || '')).slice(0, 24);
-    const now = Date.now(); const label = cleanLabel(d.label); const fl = d.fl === 1 ? 1 : 0;
+    const now = Date.now(); const label = ''; const fl = d.fl === 1 ? 1 : 0;   // имён на общей карте не храним и не показываем — только дом
     const rk = 'r:' + ip;
     const res = await store.tx(['pub', HP + id, rk], (m) => {
       const old = m[HP + id];

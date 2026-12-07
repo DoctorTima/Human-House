@@ -29,7 +29,7 @@ window.addEventListener('unhandledrejection',function(e){bar('Promise: '+(e.reas
 :root{color-scheme:dark;--night:#070b0e;--board:#1e2b23;--chalk:#F5F1EB;--chalk2:rgba(245,241,235,.76);--chalk3:rgba(245,241,235,.54);--bline:rgba(245,241,235,.15);--card:rgba(9,15,11,.42);--grn:#7FA88B;--paper:#F3F0E7;--ink:#14120F;--terra:#BC4F2B;--terra2:#E07A55;--terraInk:#A9482A;--gold:#E8B566;--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:var(--night);overflow:hidden}
+html,body{height:100%;margin:0;background:var(--night);overflow:hidden;overscroll-behavior:none}
 body{font:16px/1.5 'Golos Text',Arial,sans-serif;color:var(--chalk)}
 button,input{font:inherit}
 #app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 480px}
@@ -49,7 +49,7 @@ button,input{font:inherit}
 .tag.me{background:var(--gold)}
 .nogl{position:absolute;inset:auto 20px 50% 20px;color:var(--chalk);text-align:center;font-size:15px;opacity:.8}
 /* доска */
-.panel{background:var(--board) url(board.webp) center/cover no-repeat;color:var(--chalk);overflow-y:auto;display:flex;flex-direction:column;position:relative;z-index:2;box-shadow:inset 1px 0 0 rgba(245,241,235,.07),-10px 0 30px rgba(0,0,0,.35);scrollbar-color:rgba(245,241,235,.25) transparent}
+.panel{background:var(--board) url(board.webp) center/cover no-repeat;color:var(--chalk);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;position:relative;z-index:2;box-shadow:inset 1px 0 0 rgba(245,241,235,.07),-10px 0 30px rgba(0,0,0,.35);scrollbar-color:rgba(245,241,235,.25) transparent}
 .sheet{padding:28px 36px 20px;flex:1}
 .no-proto .proto{display:none}
 .foot{padding:12px 36px 18px;border-top:1px solid var(--bline);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--chalk3)}
@@ -428,6 +428,8 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'|
  else if(d.type==='hhdm:lead-result'&&e.origin===parentOrigin&&leadWait){const f=leadWait;leadWait=null;f(!!d.ok)}});
 function post(type,data){if(parentOrigin)try{window.parent.postMessage(Object.assign({type},data),parentOrigin)}catch(e){}}
 function goal(name){post('hhdm:goal',{name})}
+// во встройке прокрутка колёсиком не должна уводить страницу Тильды вниз, к SEO-тексту
+if(EMBED)document.addEventListener('wheel',e=>{if(e.ctrlKey||e.defaultPrevented)return;let el=e.target;while(el&&el.nodeType===1&&el!==document.body){const oy=getComputedStyle(el).overflowY;if((oy==='auto'||oy==='scroll')&&el.scrollHeight>el.clientHeight+1){if(e.deltaY<0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1)return;break}el=el.parentElement}e.preventDefault()},{passive:false});
 if(EMBED){const b=document.createElement('base');b.target='_top';document.head.appendChild(b)} // ссылки на проекты открываются на всём окне, а не внутри встройки
 if(hot&&hot.snapshot)try{hot.snapshot(()=>({...st}))}catch(e){}
 const ans=i=>st.a[i]>=0?QS[i].o[st.a[i]]:null;
@@ -1124,7 +1126,7 @@ function init3D(){
  let lay=null,vlist=[],meI=-1,sel=-1;
  function updLabels(){const sc=$('#scene');vlabels.forEach(l=>{const p=l.p.clone();p.y=12;p.project(vcam);const vis=p.z<1;l.el.style.display=vis?'':'none';l.el.style.left=((p.x+1)/2*sc.clientWidth)+'px';l.el.style.top=((1-p.y)/2*sc.clientHeight)+'px'})}
  function setLabels(){vlabels.forEach(l=>l.el.remove());vlabels=[];const add=(i,txt,me)=>{if(i<0)return;const el=document.createElement('div');el.className='tag'+(me?' me':'');el.textContent=txt;$('#scene').appendChild(el);vlabels.push({el,p:housePos(i,lay)})};
-  add(meI,'Ваш дом',true);if(sel>=0&&sel!==meI)add(sel,vlist[sel].label||'Без подписи',false)}
+  add(meI,'Ваш дом',true);if(sel>=0&&sel!==meI)add(sel,anonLabel(vlist[sel]),false)}
 
  let down=null;canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];if(mode==='letter')fly=null});
  canvas.addEventListener('pointerup',e=>{if(mode!=='map'||!down)return;if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect();const m=new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);const rc=new T.Raycaster();rc.setFromCamera(m,vcam);const hit=rc.intersectObjects(vhits)[0];if(hit){api.select(hit.object.userData.i)}});
@@ -1155,6 +1157,8 @@ function init3D(){
 const ui={};
 const sheet=$('#sheet');
 let demo=null;
+// на общей карте нет имён: дом подписан тем, что в нём есть («Камин · 3 спальни»)
+const anonLabel=h=>{if(!h)return '';if(h.demo)return 'Пример дома';const w=[QI('warm'),QI('miss')].map(k=>h.a[k]>=0?QS[k].o[h.a[k]].w:null).filter(Boolean)[0]||'Дом';const kb=QI('beds');return w+(h.a[kb]>=0?' · '+QS[kb].o[h.a[kb]].t:'')};
 function seedDemo(){let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;const out=[];for(let i=0;i<47;i++){const a=QS.map((q,k)=>Math.floor(r()*q.o.length));out.push({label:'Пример дома',a,fl:r()<.18?1:0,demo:true})}return out}
 demo=seedDemo();
 let shared=[];
@@ -1193,7 +1197,7 @@ function vIntro(){
 }
 function vName(){
  sheet.innerHTML=`${stamp()}<p class="from">Письмо Деду Морозу</p><h2>Как подписать письмо?</h2>
- <p class="lead">Так подпишем открытку с вашим домом.</p>
+ <p class="lead">Так подпишем открытку с вашим домом. На общей карте подписи не видно — там только дома.</p>
  <label class="f" for="nm">Подпись</label><input id="nm" type="text" maxlength="40" placeholder="Семья Ивановых" value="${esc(st.name)}" autocomplete="off">
  <div class="navrow"><button class="cta ghost back" id="bk" type="button">Назад</button><button class="cta" id="nx" type="button">Дальше</button></div>
  <p class="small" style="margin-top:10px">Можно оставить пустым — открытка будет без подписи.</p>`;
@@ -1294,7 +1298,7 @@ function vResult(){
   html+=`<div class="wishes">${wishes().map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
   if(st.sent){html+=giftOpen+mgrCard()}else html+=giftClosed;
   html+=`<div class="row"><button class="cta ghost" id="save" type="button">Сохранить открытку</button><button class="cta ghost" id="tomap" type="button">Мой дом на карте</button></div><div style="height:18px"></div>`+simHTML;
-  html+=`<label class="chk"><input type="checkbox" id="share" ${st.share?'checked':''}><span>Показать мой дом на общей карте. Подпись увидят другие участники, телефон — нет.</span></label>`;
+  html+=`<label class="chk"><input type="checkbox" id="share" ${st.share?'checked':''}><span>Показать мой дом на общей карте. Без имени и телефона — только сам дом.</span></label>`;
   html+=`<p class="small">Подарки и условия — черновик для согласования с Human House.</p>`;
  }
  sheet.innerHTML=html;
@@ -1345,22 +1349,22 @@ function mgrCard(){const g=gifts();const rows=[['Источник','Нового
  return `<div class="mgr"><b>Так заявка придёт менеджеру</b><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`}
 
 /* карта */
-function myHouse(){return {label:st.name||'Без подписи',a:st.a.slice(),fl:st.fl}}
+function myHouse(){return {label:'',a:st.a.slice(),fl:st.fl}}
 function mapList(){const mine=mineDone()?[myHouse()]:[];const others=shared.filter(h=>!h.me);const L=[...others,...demo.slice(0,Math.max(0,48-others.length))];const mid=Math.floor(Math.min(L.length,49)/2);if(mine.length)L.splice(mid,0,mine[0]);return {L,me:mine.length?mid:-1}}
 function openMap(){st.prev=st.view;st.view='map';render();apiLoad();goal('dm_map')}
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 function vMap(){
  const {L,me}=mapList();
  if(gl)gl.map(L,me);
- const desc=i=>{const h=L[i];const w=h.a.map((x,k)=>x>=0&&!QS[k].mgr?QS[k].o[x].w:null).filter(Boolean);const ks=QI('size');return {t:h.label||'Без подписи',w,s:h.a[ks]>=0?QS[ks].o[h.a[ks]].t:''}};
+ const desc=i=>{const h=L[i];const w=h.a.map((x,k)=>x>=0&&!QS[k].mgr?QS[k].o[x].w:null).filter(Boolean);const ks=QI('size');return {t:anonLabel(h),w,s:h.a[ks]>=0?QS[ks].o[h.a[ks]].t:''}};
  const info=i=>{if(i<0)return `<div class="mapinfo"><p style="margin:0">Нажмите на дом, чтобы увидеть, что загадали его хозяева.</p></div>`;const d=desc(i);return `<div class="mapinfo"><h3>${esc(d.t)}${i===me?' · ваш дом':''}</h3><p class="small" style="margin:0 0 6px">${esc(d.s)}</p><div class="wishes" style="margin:0">${d.w.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`};
  const recent=L.map((h,i)=>({h,i})).filter(x=>!x.h.demo).slice(0,6);
  sheet.innerHTML=`<p class="from">Карта домов</p><h2>Зимняя деревня Human House</h2><p class="lead">${(()=>{const n=count();return n>=10?n+' '+plural(n,'дом','дома','домов')+' по письмам Деду Морозу.':'Здесь встают дома, собранные по письмам Деду Морозу.'})()} Крутите карту и нажимайте на дома.</p>
  <div id="minfo">${info(me)}</div>
  ${me>=0?'<button class="cta ghost" id="tome" type="button">Показать мой дом</button>':''}
- ${recent.length?`<h3 style="margin-top:16px">Новые дома</h3><div class="list">${recent.map(x=>`<button type="button" data-i="${x.i}"><span>${esc(x.h.label||'Без подписи')}</span><small>${x.i===me?'ваш':''}</small></button>`).join('')}</div>`:''}
+ ${recent.length?`<h3 style="margin-top:16px">Новые дома</h3><div class="list">${recent.map(x=>`<button type="button" data-i="${x.i}"><span>${esc(anonLabel(x.h))}</span><small>${x.i===me?'ваш':''}</small></button>`).join('')}</div>`:''}
  <div class="navrow"><button class="cta" id="mback" type="button">${st.prev==='intro'?'Написать своё письмо':'Вернуться к письму'}</button></div>
- ${L.some(h=>h.demo)?'<p class="small" style="margin-top:12px">Дома с подписью «Пример дома» — образцы, пока деревня заселяется.</p>':''}`;
+ ${L.some(h=>h.demo)?'<p class="small" style="margin-top:12px">Имён на карте нет — только дома. «Пример дома» — образцы, пока деревня заселяется.</p>':''}`;
  ui.onSelect=i=>{$('#minfo').innerHTML=info(i)};
  const tm=$('#tome');if(tm)tm.onclick=()=>gl&&gl.select(me);
  sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>gl&&gl.select(+b.dataset.i));
@@ -1428,9 +1432,9 @@ function secret(){if(mySecret)return mySecret;try{mySecret=localStorage.getItem(
 async function myPub(){if(myP!==null)return myP;try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret()));myP=Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('').slice(0,16)}catch(e){myP=''}return myP}
 async function apiLoad(){if(!API||db)return;try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)return;const j=await r.json();const me=await myPub();
  apiN=Math.max(0,+j.n||0);shared=(Array.isArray(j.houses)?j.houses:[]).map(d=>{const h=clean(d);if(h)h.me=!!me&&d.p===me;return h}).filter(Boolean);updCount();if(st.view==='map')vMap()}catch(e){}}
-async function apiSave(){if(!API||db)return;try{const body=st.share&&answered()===N?{op:'put',s:secret(),label:st.name||'',a:st.a.slice(),fl:st.fl}:{op:'del',s:secret()};
+async function apiSave(){if(!API||db)return;try{const body=st.share&&answered()===N?{op:'put',s:secret(),label:'',a:st.a.slice(),fl:st.fl}:{op:'del',s:secret()};
  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(body)});if(r.ok)setTimeout(apiLoad,500)}catch(e){}}
-async function saveShared(){if(!db||!uid){apiSave();return}try{const ref=db.collection('houses').doc(uid);if(st.share&&answered()===N)await ref.set({label:st.name||'Без подписи',a:st.a.slice(),fl:st.fl,t:Date.now()});else if(!st.share)await ref.delete()}catch(e){}}
+async function saveShared(){if(!db||!uid){apiSave();return}try{const ref=db.collection('houses').doc(uid);if(st.share&&answered()===N)await ref.set({label:'',a:st.a.slice(),fl:st.fl,t:Date.now()});else if(!st.share)await ref.delete()}catch(e){}}
 (async()=>{try{const c=window.claude;if(!c||!c.use)return;db=await c.use('db');const u=await c.use('user');uid=u?await u.id():null;if(!db)return;
  db.collection('houses').orderBy('t','desc').limit(200).onSnapshot(s=>{shared=s.docs.filter(d=>d.exists).map(d=>{const h=clean(d.data());if(h)h.me=d.id===uid;return h}).filter(Boolean);updCount();if(st.view==='map')vMap()},()=>{})}catch(e){}})();
 
