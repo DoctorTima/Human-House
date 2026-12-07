@@ -12,7 +12,7 @@
   поверх письма уже заполненной — человек нажмёт «Отправить» сам.
 */
 (function () {
-  var VERSION = '12';
+  var VERSION = '13';
   var root = document.getElementById('hhdm-root') || document.body.appendChild(document.createElement('div'));
   var st = document.createElement('style');
   st.textContent = '#hhdm-wrap{position:relative;width:100%;height:100vh;height:100dvh;background:#1f2e26} #hhdm{display:block;width:100%;height:100%;border:0} /* всплывающее «Спасибо» Тильды здесь не нужно — благодарит само письмо */ .t-form-success-popup{display:none!important} /* чат Jivo на этой странице перекрывал кнопки письма */ jdiv,#jivo-iframe-container,.__jivoMobileButton{display:none!important} #hhdm-form{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,12,.72)} #hhdm-form[hidden]{display:none} #hhdm-form .hhdm-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1f2e26;color:#F5F1EB;border-radius:18px;padding:22px 22px 8px;box-shadow:0 20px 60px rgba(0,0,0,.5)} #hhdm-form .hhdm-t{margin:0 0 6px;font-size:20px;font-weight:700} #hhdm-form .hhdm-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#F5F1EB;font-size:28px;cursor:pointer} #hhdm-form .t-rec{padding:0!important;background:none!important} #hhdm-form .t-container,#hhdm-form .t-col{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important} #hhdm-form .t-input-title,#hhdm-form .t-form__errorbox-text{color:#F5F1EB!important} #hhdm-form .t-submit{background:#BC4F2B!important;border-radius:12px!important;width:100%}';
@@ -57,7 +57,9 @@
   }
   function fill(form, d) {
     var name = form.querySelector('[name="Name"]');
-    if (name) { name.value = d.name || ''; name.dispatchEvent(new Event('input', { bubbles: true })); }
+    // поле «Имя» Тильды обязательно и пропускает только буквы: цифры и значки убираем, пустое — «Без имени»
+    var nm = String(d.name || '').replace(/[^\p{L}\s'’.-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Без имени';
+    if (name) { name.value = nm; name.dispatchEvent(new Event('input', { bubbles: true })); }
     var digits = String(d.phone || '').replace(/\D/g, '').replace(/^[78]/, '').slice(0, 10);
     var part = digits.length === 10 ? '(' + digits.slice(0, 3) + ') ' + digits.slice(3, 6) + '-' + digits.slice(6, 8) + '-' + digits.slice(8) : '';
     var tel = form.querySelector('[name="tildaspec-phone-part[]"]');
