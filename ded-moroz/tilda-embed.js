@@ -12,10 +12,10 @@
   поверх письма уже заполненной — человек нажмёт «Отправить» сам.
 */
 (function () {
-  var VERSION = '9';
+  var VERSION = '10';
   var root = document.getElementById('hhdm-root') || document.body.appendChild(document.createElement('div'));
   var st = document.createElement('style');
-  st.textContent = '#hhdm-wrap{position:relative;width:100%;height:100vh;height:100dvh;background:#1f2e26} #hhdm{display:block;width:100%;height:100%;border:0} /* всплывающее «Спасибо» Тильды здесь не нужно — благодарит само письмо */ .t-form-success-popup{display:none!important} #hhdm-form{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,12,.72)} #hhdm-form[hidden]{display:none} #hhdm-form .hhdm-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1f2e26;color:#F5F1EB;border-radius:18px;padding:22px 22px 8px;box-shadow:0 20px 60px rgba(0,0,0,.5)} #hhdm-form .hhdm-t{margin:0 0 6px;font-size:20px;font-weight:700} #hhdm-form .hhdm-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#F5F1EB;font-size:28px;cursor:pointer} #hhdm-form .t-rec{padding:0!important;background:none!important} #hhdm-form .t-container,#hhdm-form .t-col{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important} #hhdm-form .t-input-title,#hhdm-form .t-form__errorbox-text{color:#F5F1EB!important} #hhdm-form .t-submit{background:#BC4F2B!important;border-radius:12px!important;width:100%}';
+  st.textContent = '#hhdm-wrap{position:relative;width:100%;height:100vh;height:100dvh;background:#1f2e26} #hhdm{display:block;width:100%;height:100%;border:0} /* всплывающее «Спасибо» Тильды здесь не нужно — благодарит само письмо */ .t-form-success-popup{display:none!important} /* чат Jivo на этой странице перекрывал кнопки письма */ jdiv,#jivo-iframe-container,.__jivoMobileButton{display:none!important} #hhdm-form{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,12,.72)} #hhdm-form[hidden]{display:none} #hhdm-form .hhdm-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1f2e26;color:#F5F1EB;border-radius:18px;padding:22px 22px 8px;box-shadow:0 20px 60px rgba(0,0,0,.5)} #hhdm-form .hhdm-t{margin:0 0 6px;font-size:20px;font-weight:700} #hhdm-form .hhdm-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#F5F1EB;font-size:28px;cursor:pointer} #hhdm-form .t-rec{padding:0!important;background:none!important} #hhdm-form .t-container,#hhdm-form .t-col{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important} #hhdm-form .t-input-title,#hhdm-form .t-form__errorbox-text{color:#F5F1EB!important} #hhdm-form .t-submit{background:#BC4F2B!important;border-radius:12px!important;width:100%}';
   document.head.appendChild(st);
   root.innerHTML = '<div id="hhdm-wrap"> <iframe id="hhdm" src="https://doctortima.github.io/Human-House/ded-moroz/?v=__V__" title="Письмо Деду Морозу — интерактив Human House" allow="web-share; clipboard-write; fullscreen" loading="eager"></iframe> </div> <div id="hhdm-form" hidden> <div class="hhdm-card"> <button type="button" class="hhdm-x" aria-label="Закрыть">×</button> <p class="hhdm-t">Проверьте и отправьте</p> <div class="hhdm-slot"></div> </div> </div>'.replace('__V__', VERSION);
 })();
@@ -98,8 +98,17 @@
         if (ok0 && ok0.style.display === 'block') done(true);
         else if (err0 && err0.style.display === 'block') done(false);
       }, 300),
-      limit: setTimeout(function () { done(false); }, 12000)
+      limit: 0
     };
+    // если Тильда показала капчу, ждём, пока человек её пройдёт (до 5 минут), и не открываем запасную форму
+    var t0 = Date.now();
+    (function arm() {
+      if (!pending) return;
+      pending.limit = setTimeout(function () {
+        if (!pending) return;
+        if (document.getElementById('tildaformcaptchabox') && Date.now() - t0 < 300000) arm(); else done(false);
+      }, 12000);
+    })();
     form0.addEventListener('tildaform:aftersuccess', function () { done(true); }, { once: true });
     var btn = form0.querySelector('[type="submit"]');
     if (btn) btn.click(); else if (form0.requestSubmit) form0.requestSubmit();

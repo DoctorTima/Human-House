@@ -1185,7 +1185,7 @@ function vIntro(){
  <p class="lead">Мечтаете о собственном доме? Напишите об этом Деду Морозу Human House! Ответьте на ${N} вопросов и смотрите, как после каждого ответа на участке растёт 3D-модель вашего будущего дома (её можно рассмотреть со всех сторон и приблизить). А вдруг следующий Новый год вы встретите уже в своём доме?</p>
  <ul class="facts"><li><b>Одна минута</b>без таймера</li><li><b>Открытка</b>с вашим домом</li><li><b>Подарок</b>подборка проектов и не только</li></ul>
  <button class="cta" id="go" type="button">${ENV}Написать письмо</button>
- <p class="small" style="margin-top:12px">На карте уже ${count()} домов · <button class="link" id="seeMap" type="button">посмотреть</button></p>`;
+ <p class="small" style="margin-top:12px">${(()=>{const n=count();return n>=10?'На карте уже '+n+' '+plural(n,'дом','дома','домов'):'Дома из писем встают в «Зимней деревне»'})()} · <button class="link" id="seeMap" type="button">посмотреть</button></p>`;
  $('#go').onclick=()=>{st.view='name';render(1);goal('dm_start')};
  $('#seeMap').onclick=openMap;
 }
