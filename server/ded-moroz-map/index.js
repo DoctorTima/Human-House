@@ -91,8 +91,9 @@ function pubFrom(houses) {                      // houses: {id: entry}
 const emptyPub = () => ({ n: 0, houses: [] });
 
 let storePromise = null;
+let iamToken = null;   // {value, exp}
 function getStore() {
-  if (!storePromise) storePromise = process.env.STORE === 'memory' ? Promise.resolve(memoryStore()) : ydbStore();
+  if (!storePromise) storePromise = (process.env.STORE === 'memory' ? Promise.resolve(memoryStore()) : ydbStore()).catch((e) => { storePromise = null; throw e; });
   return storePromise;
 }
 
@@ -118,9 +119,23 @@ function memoryStore() {
 }
 
 async function ydbStore() {
-  const { Driver, MetadataAuthService, getCredentialsFromEnv, TypedValues, TypedData, TableDescription, Column, Types } = require('ydb-sdk');
+  const { Driver, TokenAuthService, getCredentialsFromEnv, TypedValues, TypedData, TableDescription, Column, Types } = require('ydb-sdk');
+  // IAM-токен сервисного аккаунта функции: из context вызова, иначе из сервиса метаданных
+  // (MetadataAuthService из ydb-sdk требует тяжёлый @yandex-cloud/nodejs-sdk — обходимся без него)
+  const iamAuth = {
+    async getAuthMetadata() {
+      let token = iamToken && iamToken.exp > Date.now() ? iamToken.value : '';
+      if (!token) {
+        const r = await fetch('http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token', { headers: { 'Metadata-Flavor': 'Google' } });
+        const j = await r.json();
+        iamToken = { value: j.access_token, exp: Date.now() + Math.max(60, (j.expires_in || 600) - 300) * 1000 };
+        token = iamToken.value;
+      }
+      return new TokenAuthService(token).getAuthMetadata();
+    },
+  };
   const authService = process.env.YDB_ACCESS_TOKEN_CREDENTIALS || process.env.YDB_SERVICE_ACCOUNT_KEY_FILE_CREDENTIALS
-    ? getCredentialsFromEnv() : new MetadataAuthService();
+    ? getCredentialsFromEnv() : iamAuth;
   const driver = new Driver({ endpoint: process.env.YDB_ENDPOINT, database: process.env.YDB_DATABASE, authService });
   if (!(await driver.ready(10000))) throw new Error('YDB: нет соединения');
   const tc = driver.tableClient;
@@ -203,7 +218,9 @@ const reply = (code, body, headers) => ({ statusCode: code, headers: { 'Content-
 
 let cache = null; // {at, body}
 
-module.exports.handler = async function handler(ev) {
+module.exports.handler = async function handler(ev, context) {
+  const t = context && context.token;
+  if (t && t.access_token) iamToken = { value: t.access_token, exp: Date.now() + Math.max(60, (t.expires_in || 600) - 300) * 1000 };
   const origin = header(ev, 'origin');
   const cors = corsFor(origin);
   const method = (ev.httpMethod || 'GET').toUpperCase();
