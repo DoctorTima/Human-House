@@ -1,0 +1,83 @@
+<!--
+  Встройка «Письма Деду Морозу» на страницу Тильды (блок T123 «HTML-код»).
+  Интерактив открывается во встроенном окне с GitHub Pages, а заявку отправляет обычная форма Тильды
+  на этой же странице (блок с формой, скрытый). Поэтому заявка попадает туда же, куда и остальные заявки сайта:
+  в «Заявки» Тильды, на почту и в CRM — по тем приёмщикам, что подключены к форме. UTM-метки Тильда подставит сама.
+
+  В скрытой форме нужны поля с такими именами переменных:
+    Name, Phone — как в остальных формах сайта;
+    Channel, Letter, Answers, House, Size, When, Gift, Similar, Source — скрытые поля (тип «Скрытое поле»).
+-->
+<div id="hhdm-wrap">
+  <iframe id="hhdm" src="https://doctortima.github.io/Human-House/ded-moroz/?v=8"
+    title="Письмо Деду Морозу — интерактив Human House"
+    allow="web-share; clipboard-write; fullscreen" loading="eager"></iframe>
+</div>
+<style>
+  #hhdm-wrap{position:relative;width:100%;height:100vh;height:100dvh;background:#1f2e26}
+  #hhdm{display:block;width:100%;height:100%;border:0}
+</style>
+<script>
+(function () {
+  var APP = 'https://doctortima.github.io';   // откуда загружается интерактив
+  var METRIKA = 94046377;                     // счётчик Яндекс Метрики сайта
+  var FIELDS = ['Channel', 'Letter', 'Answers', 'House', 'Size', 'When', 'Gift', 'Similar', 'Source'];
+  var fr = document.getElementById('hhdm');
+  if (!fr) return;
+
+  // интерактив отвечает только этой странице и только после «привета»
+  function hello() { try { fr.contentWindow.postMessage({ type: 'hhdm:hello', url: location.origin + location.pathname }, APP); } catch (e) {} }
+  fr.addEventListener('load', function () { hello(); setTimeout(hello, 700); setTimeout(hello, 2500); });
+
+  function reply(ok) { try { fr.contentWindow.postMessage({ type: 'hhdm:lead-result', ok: ok }, APP); } catch (e) {} }
+
+  // скрытая форма Тильды — та, в которой есть поле Answers
+  function findForm() {
+    var inp = document.querySelector('form input[name="Answers"]');
+    return inp ? inp.form || inp.closest('form') : null;
+  }
+  function setVal(form, name, value) {
+    var el = form.querySelector('[name="' + name + '"]');
+    if (!el) return false;
+    el.value = value == null ? '' : String(value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+
+  function sendLead(d, done) {
+    var form = findForm();
+    if (!form) { console.warn('[hhdm] нет скрытой формы с полем Answers'); done(false); return; }
+    var finished = false;
+    function finish(ok) { if (finished) return; finished = true; clearInterval(poll); clearTimeout(limit); done(ok); }
+    setVal(form, 'Name', d.name || 'Без имени');
+    setVal(form, 'Phone', d.phone || '');
+    var map = { Channel: d.channel, Letter: d.letter, Answers: d.answers, House: d.house, Size: d.size, When: d.when,
+      Gift: d.gift, Similar: d.similar, Source: 'Письмо Деду Морозу · ' + (d.form || '') };
+    FIELDS.forEach(function (k) { setVal(form, k, map[k]); });
+
+    // Тильда сообщает об успехе событием tildaform:aftersuccess и показывает блок успеха
+    form.addEventListener('tildaform:aftersuccess', function () { finish(true); }, { once: true });
+    var ok0 = form.querySelector('.js-successbox'), err0 = form.querySelector('.js-errorbox-all');
+    var poll = setInterval(function () {
+      var vis = function (el) { return el && el.offsetParent !== null && getComputedStyle(el).display !== 'none'; };
+      if (ok0 && (vis(ok0) || ok0.style.display === 'block')) finish(true);
+      else if (err0 && (vis(err0) || err0.style.display === 'block')) finish(false);
+    }, 300);
+    var limit = setTimeout(function () { finish(false); }, 15000);
+
+    var btn = form.querySelector('[type="submit"]');
+    if (btn) btn.click(); else if (form.requestSubmit) form.requestSubmit(); else form.submit();
+  }
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== APP || e.source !== fr.contentWindow) return;
+    var d = e.data || {};
+    if (d.type === 'hhdm:goal' && /^dm_[a-z_]+$/.test(d.name || '')) {
+      try { if (typeof ym === 'function') ym(METRIKA, 'reachGoal', d.name); } catch (x) {}
+    } else if (d.type === 'hhdm:lead') {
+      sendLead(d.data || {}, reply);
+    }
+  });
+})();
+</script>

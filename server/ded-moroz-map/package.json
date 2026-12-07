@@ -1,0 +1,9 @@
+{
+  "name": "ded-moroz-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Общая карта домов «Письма Деду Морозу» Human House — Yandex Cloud Function + YDB",
+  "main": "index.js",
+  "engines": { "node": ">=18" },
+  "dependencies": { "ydb-sdk": "^5.11.1" }
+}

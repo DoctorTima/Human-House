@@ -49,6 +49,7 @@ button,input{font:inherit}
 /* доска */
 .panel{background:var(--board) url(board.webp) center/cover no-repeat;color:var(--chalk);overflow-y:auto;display:flex;flex-direction:column;position:relative;z-index:2;box-shadow:inset 1px 0 0 rgba(245,241,235,.07),-10px 0 30px rgba(0,0,0,.35);scrollbar-color:rgba(245,241,235,.25) transparent}
 .sheet{padding:28px 36px 20px;flex:1}
+.no-proto .proto{display:none}
 .foot{padding:12px 36px 18px;border-top:1px solid var(--bline);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--chalk3)}
 .seg{display:inline-flex;border:1px solid var(--bline);border-radius:999px;padding:2px;background:rgba(0,0,0,.18)}
 .seg button{border:0;background:none;border-radius:999px;min-width:34px;min-height:30px;cursor:pointer;color:var(--chalk2);font-weight:600}
@@ -250,7 +251,7 @@ label.f{display:block;font-size:14px;color:var(--chalk3);margin:12px 0 6px}
   <canvas id="c" aria-label="3D-сцена: участок в снегу, дом и ёлка"></canvas>
   <div class="top">
    <a class="brand" href="https://humhouse.ru"><img src="hh-logo.png" alt="">Human House</a>
-   <button class="mapbtn" id="mapbtn" type="button">Карта домов · <b id="mapn">47</b></button>
+   <button class="mapbtn" id="mapbtn" type="button">Карта домов<span id="mapc" hidden> · <b id="mapn"></b></span></button>
   </div>
   <div class="hud" id="hud" aria-live="polite"></div>
  </div>
@@ -349,8 +350,8 @@ label.f{display:block;font-size:14px;color:var(--chalk3);margin:12px 0 6px}
  </g>
 </svg></div>
   <div class="foot">
-   <span>Прототип. Где просить телефон:</span>
-   <span class="seg" id="vseg" role="group" aria-label="Вариант контакта"><button type="button" data-v="A">А</button><button type="button" data-v="B">Б</button><button type="button" data-v="C">В</button></span>
+   <span class="proto">Прототип. Где просить телефон:</span>
+    <span class="seg proto" id="vseg" role="group" aria-label="Вариант контакта"><button type="button" data-v="A">А</button><button type="button" data-v="B">Б</button><button type="button" data-v="C">В</button></span>
    <button class="link" id="restart" type="button">Начать заново</button>
   </div>
  </section>
@@ -407,6 +408,23 @@ const N=QS.length;
 /* ---------- состояние ---------- */
 let st={view:'intro',i:0,name:'',a:Array(N).fill(-1),fl:0,v:'B',ch:'MAX',sent:false,share:true,prev:'intro'};
 const hot=window.claude&&window.claude.hot;
+/* ===== работа на сайте: GitHub Pages и страница Тильды ===== */
+const MAP_API='';                      // адрес функции Yandex Cloud для общей карты (server/ded-moroz-map); пусто — примеры + свой дом
+const POLICY='https://disk.yandex.ru/i/wYCTgJeeHZC-ZQ'; // политика конфиденциальности Human House (как на humhouse.ru)
+const qp=new URLSearchParams(location.search);
+const LOCALTEST=/^(localhost|127\.0\.0\.1|t\.local|p\.local)$/.test(location.hostname);
+const API=(LOCALTEST&&qp.get('api'))||MAP_API;
+const PROTO=!!window.claude||qp.get('proto')==='1';   // переключатель А/Б/В — только в версии для обсуждения
+const EMBED=!window.claude&&window.parent!==window;  // встроен в страницу (iframe на Тильде)
+const PARENTS=[/^https:\/\/(www\.)?humhouse\.ru$/,/^https:\/\/tilda\.cc$/];
+let parentOrigin=null,parentURL='',leadWait=null;
+// страница Тильды шлёт hhdm:hello — запоминаем её адрес и дальше пишем только ей (имя и телефон чужому сайту не уйдут)
+window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||e.source!==window.parent)return;
+ if(d.type==='hhdm:hello'&&(PARENTS.some(r=>r.test(e.origin))||(LOCALTEST&&/^https?:\/\/(localhost|127\.0\.0\.1|t\.local|p\.local)(:\d+)?$/.test(e.origin)))){parentOrigin=e.origin;if(typeof d.url==='string'&&d.url.indexOf(e.origin+'/')===0)parentURL=d.url.slice(0,300);post('hhdm:ready',{})}
+ else if(d.type==='hhdm:lead-result'&&e.origin===parentOrigin&&leadWait){const f=leadWait;leadWait=null;f(!!d.ok)}});
+function post(type,data){if(parentOrigin)try{window.parent.postMessage(Object.assign({type},data),parentOrigin)}catch(e){}}
+function goal(name){post('hhdm:goal',{name})}
+if(EMBED){const b=document.createElement('base');b.target='_top';document.head.appendChild(b)} // ссылки на проекты открываются на всём окне, а не внутри встройки
 if(hot&&hot.snapshot)try{hot.snapshot(()=>({...st}))}catch(e){}
 const ans=i=>st.a[i]>=0?QS[i].o[st.a[i]]:null;
 const answered=()=>st.a.filter(x=>x>=0).length;
@@ -1133,11 +1151,14 @@ function init3D(){
 const ui={};
 const sheet=$('#sheet');
 let demo=null;
-function seedDemo(){let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;const out=[];for(let i=0;i<47;i++){const a=QS.map((q,k)=>Math.floor(r()*q.o.length));out.push({label:'Семья '+FAM[i%FAM.length],a,fl:r()<.18?1:0,demo:true})}return out}
+function seedDemo(){let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;const out=[];for(let i=0;i<47;i++){const a=QS.map((q,k)=>Math.floor(r()*q.o.length));out.push({label:'Пример дома',a,fl:r()<.18?1:0,demo:true})}return out}
 demo=seedDemo();
 let shared=[];
-const count=()=>demo.length+shared.length+(st.view==='result'||st.sent?1:0);
-function updCount(){$('#mapn').textContent=String(count())}
+let apiN=0;
+const mineDone=()=>st.view==='result'||st.sent||answered()===N;
+// настоящие дома: из базы (или с сервера) + свой, если его там ещё нет. Примеры для заполнения деревни не считаем
+const count=()=>Math.max(apiN,shared.length)+(mineDone()&&!shared.some(h=>h.me)?1:0);
+function updCount(){const n=count();$('#mapn').textContent=String(n);$('#mapc').hidden=n<10}
 
 const narrow=matchMedia('(max-width:860px)');
 function hud(){const h=$('#hud');let items=QS.map((q,i)=>!q.mgr&&ans(i)?ans(i):null).filter(Boolean);const more=narrow.matches&&items.length>1?items.length-1:0;if(more)items=items.slice(-1);h.innerHTML=items.map(o=>`<span><i style="background:${o.c}"></i>${esc(o.w)}</span>`).join('')+(more?`<span>на ёлке ещё ${more}</span>`:'')}
@@ -1163,7 +1184,7 @@ function vIntro(){
  <ul class="facts"><li><b>Одна минута</b>без таймера</li><li><b>Открытка</b>с вашим домом</li><li><b>Подарок</b>подборка проектов и не только</li></ul>
  <button class="cta" id="go" type="button">${ENV}Написать письмо</button>
  <p class="small" style="margin-top:12px">На карте уже ${count()} домов · <button class="link" id="seeMap" type="button">посмотреть</button></p>`;
- $('#go').onclick=()=>{st.view='name';render(1)};
+ $('#go').onclick=()=>{st.view='name';render(1);goal('dm_start')};
  $('#seeMap').onclick=openMap;
 }
 function vName(){
@@ -1197,7 +1218,7 @@ function vQ(){
 }
 const stageOf=()=>{let s=0;for(let k=0;k<N;k++)if(st.a[k]>=0)s=Math.max(s,VIS[k]);return Math.max(s,answered()?1:0)};
 
-function finishQuiz(){if(st.v==='C'&&!st.sent){st.view='contact';st.cmode='deliver';render()}else{st.view='build';render()}}
+function finishQuiz(){goal('dm_answers');if(st.v==='C'&&!st.sent){st.view='contact';st.cmode='deliver';render()}else{st.view='build';render()}}
 // письмо ложится в конверт и улетает в ящик «Почта Деда Мороза»; потом — звезда на ёлке и салют
 function sendLetter(done,sent){
  const nm=st.name?esc(st.name):'будущие хозяева дома';const ws=wishes().slice(0,4);
@@ -1218,7 +1239,7 @@ function sendLetter(done,sent){
  // письмо пишется строка за строкой и ждёт: человек читает сколько нужно и сам нажимает «Отправить»
  const wr=.1+lines.length*.12;const sb=el.querySelector('.psend');let sending=false;
  at(wr*1000+200,()=>{el.classList.add('ready');try{sb.focus({preventScroll:true})}catch(e){}});
- sb.onclick=()=>{if(sending||over)return;sending=true;el.classList.add('ready','go');if(sent)sent();
+ sb.onclick=()=>{if(sending||over)return;sending=true;goal('dm_sent');el.classList.add('ready','go');if(sent)sent();
   at(150,()=>el.classList.add('p2'));
   at(350,()=>el.classList.add('p2b'));
   at(1050,()=>{const e=el.querySelector('.env').getBoundingClientRect(),m=el.querySelector('.mbox').getBoundingClientRect();
@@ -1271,7 +1292,7 @@ function vResult(){
  }
  sheet.innerHTML=html;
  if(locked)bindForm();
- const o=$('#open');if(o)o.onclick=()=>{st.view='contact';st.cmode='gift';render()};
+ const o=$('#open');if(o)o.onclick=()=>{st.view='contact';st.cmode='gift';render();goal('dm_gift')};
  const sv=$('#save');if(sv)sv.onclick=saveCard;
  const sr=$('#shr');if(sr)sr.onclick=shareCard;
  const tm=$('#tomap');if(tm)tm.onclick=openMap;
@@ -1283,12 +1304,20 @@ function contactForm(mode){
  <div class="chan" role="group" aria-label="Как удобнее получить">${['MAX','Telegram','Звонок'].map(c=>`<button type="button" data-ch="${c}" aria-pressed="${st.ch===c}">${c}</button>`).join('')}</div>
  <label class="f" for="cn">Имя</label><input id="cn" type="text" autocomplete="name" maxlength="40" value="">
  <label class="f" for="cp">Телефон</label><input id="cp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00">
- <label class="chk"><input type="checkbox" id="cc"><span>Соглашаюсь на обработку персональных данных по <a href="https://humhouse.ru" style="color:var(--terraInk)">политике Human House</a></span></label>
+ <label class="chk"><input type="checkbox" id="cc"><span>Соглашаюсь на обработку персональных данных по <a href="${POLICY}" target="_blank" rel="noopener" style="color:var(--terraInk)">политике конфиденциальности Human House</a></span></label>
  <p class="err" id="ce" hidden></p>
  <button class="cta" id="cs" type="button" style="margin-top:12px">${mode==='gift'?'Открыть подарок':mode==='lock'?'Показать мой дом':'Отправить'}</button>
  ${mode==='deliver'?'<button class="link" id="skip" type="button">Пока без контакта — просто показать дом</button>':''}
- <p class="small" style="margin-top:8px">Прототип: данные никуда не отправляются.</p>`;
+ ${parentOrigin?'':'<p class="small" style="margin-top:8px">Тестовая версия: заявка никуда не отправляется.</p>'}`;
 }
+// заявка уходит странице Тильды; её скрытая форма отправляет данные туда же, куда и остальные формы сайта (заявки Тильды, CRM)
+function leadData(){const a=st.a,txt=k=>a[k]>=0?QS[k].o[a[k]].t:'—';let shape='';try{shape={I:'прямой',Г:'буквой Г',П:'буквой П'}[plan(params(a,st.fl)).shape]||''}catch(e){}
+ return {name:contact.name,phone:contact.phone,channel:st.ch,letter:st.name||'',
+  answers:QS.map((q,k)=>q.q+' — '+txt(k)).join('; '),house:'Дом '+shape+(st.fl?', 2 этажа':', 1 этаж'),size:txt(QI('size')),when:txt(QI('when')),
+  gift:gifts().main[0],similar:similar().map(h=>h[0]).join(', '),form:st.cmode==='deliver'?'Куда прислать открытку':'Открыть подарок'}}
+function sendLead(){goal('dm_lead');if(!parentOrigin)return;const data=leadData();post('hhdm:lead',{data});
+ leadWait=ok=>{if(!ok){st.sent=false;toast('Заявка не отправилась. Проверьте интернет и нажмите ещё раз');if(st.view==='result')render()}};
+ setTimeout(()=>{if(leadWait){leadWait=null}},15000)}
 function fmtPhone(v){let d=v.replace(/\D/g,'');if(d[0]==='8'||d[0]==='7')d=d.slice(1);d=d.slice(0,10);let s='+7';if(d.length)s+=' ('+d.slice(0,3);if(d.length>=3)s+=') '+d.slice(3,6);if(d.length>=6)s+='-'+d.slice(6,8);if(d.length>=8)s+='-'+d.slice(8,10);return {s,d}}
 let contact={name:'',phone:''};
 function bindForm(){
@@ -1297,7 +1326,7 @@ function bindForm(){
  $('#cs').onclick=()=>{const n=$('#cn').value.trim(),{d}=fmtPhone(ph.value),ok=$('#cc').checked;const e=$('#ce');
   if(d.length!==10){e.textContent='Проверьте номер: нужно 10 цифр после +7';e.hidden=false;ph.focus();return}
   if(!ok){e.textContent='Отметьте согласие на обработку данных';e.hidden=false;return}
-  contact={name:n,phone:fmtPhone(d).s};st.sent=true;
+  contact={name:n,phone:fmtPhone(d).s};st.sent=true;sendLead();
   if(st.view==='contact'&&st.cmode==='deliver'){st.view='build'}else st.view='result';render()};
  const sk=$('#skip');if(sk)sk.onclick=()=>{st.view='build';render()};
 }
@@ -1307,20 +1336,21 @@ function mgrCard(){const g=gifts();const rows=[['Источник','Нового
 
 /* карта */
 function myHouse(){return {label:st.name||'Без подписи',a:st.a.slice(),fl:st.fl}}
-function mapList(){const mine=(st.view==='result'||st.sent||answered()===N)?[myHouse()]:[];const others=shared.filter(h=>!h.me);const L=[...others,...demo];const mid=Math.floor(Math.min(L.length,49)/2);if(mine.length)L.splice(mid,0,mine[0]);return {L,me:mine.length?mid:-1}}
-function openMap(){st.prev=st.view;st.view='map';render()}
+function mapList(){const mine=mineDone()?[myHouse()]:[];const others=shared.filter(h=>!h.me);const L=[...others,...demo.slice(0,Math.max(0,48-others.length))];const mid=Math.floor(Math.min(L.length,49)/2);if(mine.length)L.splice(mid,0,mine[0]);return {L,me:mine.length?mid:-1}}
+function openMap(){st.prev=st.view;st.view='map';render();apiLoad();goal('dm_map')}
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 function vMap(){
  const {L,me}=mapList();
  if(gl)gl.map(L,me);
  const desc=i=>{const h=L[i];const w=h.a.map((x,k)=>x>=0&&!QS[k].mgr?QS[k].o[x].w:null).filter(Boolean);const ks=QI('size');return {t:h.label||'Без подписи',w,s:h.a[ks]>=0?QS[ks].o[h.a[ks]].t:''}};
  const info=i=>{if(i<0)return `<div class="mapinfo"><p style="margin:0">Нажмите на дом, чтобы увидеть, что загадали его хозяева.</p></div>`;const d=desc(i);return `<div class="mapinfo"><h3>${esc(d.t)}${i===me?' · ваш дом':''}</h3><p class="small" style="margin:0 0 6px">${esc(d.s)}</p><div class="wishes" style="margin:0">${d.w.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`};
  const recent=L.map((h,i)=>({h,i})).filter(x=>!x.h.demo).slice(0,6);
- sheet.innerHTML=`<p class="from">Карта домов</p><h2>Зимняя деревня Human House</h2><p class="lead">${L.length} домов, собранных по письмам Деду Морозу. Крутите карту и нажимайте на дома.</p>
+ sheet.innerHTML=`<p class="from">Карта домов</p><h2>Зимняя деревня Human House</h2><p class="lead">${(()=>{const n=count();return n>=10?n+' '+plural(n,'дом','дома','домов')+' по письмам Деду Морозу.':'Здесь встают дома, собранные по письмам Деду Морозу.'})()} Крутите карту и нажимайте на дома.</p>
  <div id="minfo">${info(me)}</div>
  ${me>=0?'<button class="cta ghost" id="tome" type="button">Показать мой дом</button>':''}
  ${recent.length?`<h3 style="margin-top:16px">Новые дома</h3><div class="list">${recent.map(x=>`<button type="button" data-i="${x.i}"><span>${esc(x.h.label||'Без подписи')}</span><small>${x.i===me?'ваш':''}</small></button>`).join('')}</div>`:''}
  <div class="navrow"><button class="cta" id="mback" type="button">${st.prev==='intro'?'Написать своё письмо':'Вернуться к письму'}</button></div>
- <p class="small" style="margin-top:12px">${shared.filter(h=>!h.me).length?'':''}Дома с фамилиями из списка — примеры для прототипа.</p>`;
+ ${L.some(h=>h.demo)?'<p class="small" style="margin-top:12px">Дома с подписью «Пример дома» — образцы, пока деревня заселяется.</p>':''}`;
  ui.onSelect=i=>{$('#minfo').innerHTML=info(i)};
  const tm=$('#tome');if(tm)tm.onclick=()=>gl&&gl.select(me);
  sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>gl&&gl.select(+b.dataset.i));
@@ -1349,10 +1379,10 @@ function render(fromIntro){
 /* поделиться открыткой: на телефоне — системное меню «Поделиться» с картинкой (Telegram, MAX, VK, сторис и т. д.),
    где оно недоступно — панель со ссылками и кнопкой «Скачать картинку» */
 const SHARE_ICO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
-const shareURL=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://humhouse.ru';
+const shareURL=()=>parentURL||(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://humhouse.ru');
 const shareText=()=>(st.name?st.name+': мы':'Мы')+' написали письмо Деду Морозу Human House — вот наш будущий дом! Напишите своё:';
 function cardBlob(){if(!cardURL)return null;const bin=atob(cardURL.split(',')[1]);const u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);return new Blob([u8],{type:'image/png'})}
-function shareCard(){
+function shareCard(){goal('dm_share');
  const url=shareURL(),text=shareText(),title='Письмо Деду Морозу — Human House';
  const fail=e=>{if(!e||e.name!=='AbortError')sharePanel()};
  try{const b=cardBlob();if(b&&navigator.canShare&&typeof File==='function'){const f=new File([b],'Human-House-dom.png',{type:'image/png'});
@@ -1381,10 +1411,21 @@ $('#mapbtn').onclick=openMap;
 /* общая карта через базу артефакта */
 let db=null,uid=null;
 function clean(d){if(!d||typeof d!=='object')return null;const a=Array.isArray(d.a)?migrate(d.a).slice(0,N).map((x,k)=>Number.isInteger(x)&&x>=-1&&x<QS[k].o.length?x:-1):null;if(!a||a.length!==N)return null;return {label:typeof d.label==='string'?d.label.slice(0,40):'Без подписи',a,fl:d.fl===1?1:0}}
-async function saveShared(){if(!db||!uid)return;try{const ref=db.collection('houses').doc(uid);if(st.share&&answered()===N)await ref.set({label:st.name||'Без подписи',a:st.a.slice(),fl:st.fl,t:Date.now()});else if(!st.share)await ref.delete()}catch(e){}}
+/* общая карта на сайте: функция Yandex Cloud (server/ded-moroz-map). В браузере хранится только случайный ключ участника */
+const SKEY='hhdm-s';let mySecret=null,myP=null;
+function secret(){if(mySecret)return mySecret;try{mySecret=localStorage.getItem(SKEY)}catch(e){}
+ if(!mySecret||mySecret.length<16){const r=new Uint8Array(18);crypto.getRandomValues(r);mySecret=Array.from(r,b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(SKEY,mySecret)}catch(e){}}return mySecret}
+async function myPub(){if(myP!==null)return myP;try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret()));myP=Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('').slice(0,16)}catch(e){myP=''}return myP}
+async function apiLoad(){if(!API||db)return;try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)return;const j=await r.json();const me=await myPub();
+ apiN=Math.max(0,+j.n||0);shared=(Array.isArray(j.houses)?j.houses:[]).map(d=>{const h=clean(d);if(h)h.me=!!me&&d.p===me;return h}).filter(Boolean);updCount();if(st.view==='map')vMap()}catch(e){}}
+async function apiSave(){if(!API||db)return;try{const body=st.share&&answered()===N?{op:'put',s:secret(),label:st.name||'',a:st.a.slice(),fl:st.fl}:{op:'del',s:secret()};
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(body)});if(r.ok)setTimeout(apiLoad,500)}catch(e){}}
+async function saveShared(){if(!db||!uid){apiSave();return}try{const ref=db.collection('houses').doc(uid);if(st.share&&answered()===N)await ref.set({label:st.name||'Без подписи',a:st.a.slice(),fl:st.fl,t:Date.now()});else if(!st.share)await ref.delete()}catch(e){}}
 (async()=>{try{const c=window.claude;if(!c||!c.use)return;db=await c.use('db');const u=await c.use('user');uid=u?await u.id():null;if(!db)return;
  db.collection('houses').orderBy('t','desc').limit(200).onSnapshot(s=>{shared=s.docs.filter(d=>d.exists).map(d=>{const h=clean(d.data());if(h)h.me=d.id===uid;return h}).filter(Boolean);updCount();if(st.view==='map')vMap()},()=>{})}catch(e){}})();
 
+if(!PROTO){document.documentElement.classList.add('no-proto');st.v='B'}
+if(API&&!window.claude)apiLoad();
 function start(data){if(data&&data.view){Object.assign(st,data);if(['build','result','contact'].includes(st.view)&&answered()===N){st.view='build'}else if(st.view==='map')st.view='intro'}render(1)}
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 })();
