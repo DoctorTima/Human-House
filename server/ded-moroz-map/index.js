@@ -3,7 +3,7 @@
   Общая карта домов «Письма Деду Морозу» (Human House).
   Yandex Cloud Function (Node.js 18+) + YDB Serverless. Данные хранятся в России.
 
-  GET                                 → {n, houses:[{p,label,a,fl,t}]}  последние 200 видимых домов
+  GET                                 → {n, houses:[{p,label,a,fl,t}]}  последние 200 видимых домов (готовая строка 'pub')
   POST {op:'put', s, label, a, fl}    → сохранить или обновить свой дом
   POST {op:'del', s}                  → убрать свой дом с карты (снята галочка «Показать мой дом»)
   POST {op:'list', key}               → модерация: все дома, вместе со скрытыми
@@ -75,7 +75,21 @@ function cleanAnswers(a) {
   return out;
 }
 
-/* ---------- хранилище ---------- */
+/* ---------- хранилище ----------
+   Чтобы уложиться в бесплатный объём YDB, вся карта лежит в двух строках таблицы kv:
+   'all' — все дома (для записи и модерации), 'pub' — готовый ответ для карты (последние 200 видимых).
+   Карта читает одну небольшую строку 'pub'; запись меняет обе строки в одной транзакции. */
+const MAX_ALL = 5000;
+function makePub(all) {
+  const vis = Object.entries(all.h).filter(([, e]) => !e.x).sort((x, y) => y[1].t - x[1].t);
+  return { n: vis.length, houses: vis.slice(0, LIMIT).map(([id, e]) => ({ p: pub(id), label: e.l || '', a: e.a, fl: e.f ? 1 : 0, t: e.t })) };
+}
+function trimAll(all) {
+  const ids = Object.keys(all.h);
+  if (ids.length <= MAX_ALL) return;
+  ids.sort((x, y) => all.h[x].t - all.h[y].t).slice(0, ids.length - MAX_ALL).forEach((id) => { delete all.h[id]; });
+}
+
 let storePromise = null;
 function getStore() {
   if (!storePromise) storePromise = process.env.STORE === 'memory' ? Promise.resolve(memoryStore()) : ydbStore();
@@ -83,15 +97,16 @@ function getStore() {
 }
 
 function memoryStore() {
-  const rows = new Map();
+  let all = { h: {} }; let pubDoc = { n: 0, houses: [] };
   return {
-    async count(ip, since) { let c = 0; for (const r of rows.values()) if (r.ip === ip && r.t > since) c++; return c; },
-    async put(r) { const old = rows.get(r.id); rows.set(r.id, { ...r, hidden: old ? old.hidden : false }); },
-    async del(id) { rows.delete(id); },
-    async setHidden(p, hidden) { let n = 0; for (const r of rows.values()) if (pub(r.id) === p) { r.hidden = hidden; n++; } return n; },
-    async list(all) {
-      const v = [...rows.values()].filter((r) => all || !r.hidden).sort((x, y) => y.t - x.t);
-      return { n: v.length, rows: all ? v : v.slice(0, LIMIT) };
+    async readPub() { return pubDoc; },
+    async readAll() { return all; },
+    async mutate(fn) {
+      const copy = JSON.parse(JSON.stringify(all));
+      const res = fn(copy);
+      if (res && res.skip) return res;
+      trimAll(copy); all = copy; pubDoc = makePub(all);
+      return res;
     },
   };
 }
@@ -103,54 +118,43 @@ async function ydbStore() {
   const driver = new Driver({ endpoint: process.env.YDB_ENDPOINT, database: process.env.YDB_DATABASE, authService });
   if (!(await driver.ready(10000))) throw new Error('YDB: нет соединения');
   const tc = driver.tableClient;
-  const run = (q, params) => tc.withSession((s) => s.executeQuery(q, params || {}));
   const rowsOf = (res) => (res.resultSets[0] ? TypedData.createNativeObjects(res.resultSets[0]) : []);
 
   // таблица создаётся сама при первом запуске
   await tc.withSession(async (s) => {
-    try { await s.describeTable('houses'); } catch (e) {
-      await s.createTable('houses', new TableDescription()
-        .withColumn(new Column('id', Types.optional(Types.UTF8)))
-        .withColumn(new Column('label', Types.optional(Types.UTF8)))
-        .withColumn(new Column('a', Types.optional(Types.UTF8)))
-        .withColumn(new Column('fl', Types.optional(Types.UINT8)))
-        .withColumn(new Column('t', Types.optional(Types.UINT64)))
-        .withColumn(new Column('ip', Types.optional(Types.UTF8)))
-        .withColumn(new Column('hidden', Types.optional(Types.BOOL)))
-        .withPrimaryKey('id'));
+    try { await s.describeTable('kv'); } catch (e) {
+      await s.createTable('kv', new TableDescription()
+        .withColumn(new Column('k', Types.optional(Types.UTF8)))
+        .withColumn(new Column('v', Types.optional(Types.UTF8)))
+        .withPrimaryKey('k'));
     }
   });
 
+  const readKey = async (k) => {
+    const r = await tc.withSessionRetry((s) => s.executeQuery('DECLARE $k AS Utf8; SELECT v FROM kv WHERE k = $k;', { $k: TypedValues.utf8(k) }));
+    const row = rowsOf(r)[0];
+    return row && row.v ? JSON.parse(row.v) : null;
+  };
+
   return {
-    async count(ip, since) {
-      const r = await run(`DECLARE $ip AS Utf8; DECLARE $since AS Uint64;
-        SELECT COUNT(*) AS c FROM houses WHERE ip = $ip AND t > $since;`,
-      { $ip: TypedValues.utf8(ip), $since: TypedValues.uint64(since) });
-      const x = rowsOf(r)[0]; return x ? num(x.c) : 0;
-    },
-    async put(r) {
-      // hidden не трогаем: если модератор скрыл дом, повторное сохранение его не вернёт
-      await run(`DECLARE $id AS Utf8; DECLARE $label AS Utf8; DECLARE $a AS Utf8; DECLARE $fl AS Uint8; DECLARE $t AS Uint64; DECLARE $ip AS Utf8;
-        UPSERT INTO houses (id, label, a, fl, t, ip) VALUES ($id, $label, $a, $fl, $t, $ip);`, {
-        $id: TypedValues.utf8(r.id), $label: TypedValues.utf8(r.label), $a: TypedValues.utf8(JSON.stringify(r.a)),
-        $fl: TypedValues.uint8(r.fl), $t: TypedValues.uint64(r.t), $ip: TypedValues.utf8(r.ip),
+    async readPub() { return (await readKey('pub')) || { n: 0, houses: [] }; },
+    async readAll() { return (await readKey('all')) || { h: {} }; },
+    // прочитать → изменить → записать в одной транзакции; при конфликте YDB повторит сам
+    async mutate(fn) {
+      return tc.withSessionRetry(async (s) => {
+        const r = await s.executeQuery("SELECT v FROM kv WHERE k = 'all';", {}, { beginTx: { serializableReadWrite: {} }, commitTx: false });
+        const txId = r.txMeta && r.txMeta.id;
+        const row = rowsOf(r)[0];
+        const all = row && row.v ? JSON.parse(row.v) : { h: {} };
+        const res = fn(all);
+        if (res && res.skip) { if (txId) await s.rollbackTransaction({ txId }); return res; }
+        trimAll(all);
+        await s.executeQuery(`DECLARE $a AS Utf8; DECLARE $p AS Utf8;
+          UPSERT INTO kv (k, v) VALUES ('all', $a), ('pub', $p);`,
+        { $a: TypedValues.utf8(JSON.stringify(all)), $p: TypedValues.utf8(JSON.stringify(makePub(all))) }, { txId });
+        await s.commitTransaction({ txId });
+        return res;
       });
-    },
-    async del(id) {
-      await run('DECLARE $id AS Utf8; DELETE FROM houses WHERE id = $id;', { $id: TypedValues.utf8(id) });
-    },
-    async setHidden(p, hidden) {
-      await run(`DECLARE $p AS Utf8; DECLARE $h AS Bool;
-        UPDATE houses SET hidden = $h WHERE StartsWith(id, $p);`, { $p: TypedValues.utf8(p), $h: TypedValues.bool(hidden) });
-      return 1;
-    },
-    async list(all) {
-      const where = all ? '' : 'WHERE hidden IS NULL OR hidden = false';
-      const r = await run(`SELECT id, label, a, fl, t, hidden FROM houses ${where} ORDER BY t DESC LIMIT ${all ? 5000 : LIMIT};
-        SELECT COUNT(*) AS c FROM houses ${where};`);
-      const rows = rowsOf(r).map((x) => ({ ...x, a: JSON.parse(x.a || '[]'), t: num(x.t), fl: num(x.fl) }));
-      const c = r.resultSets[1] ? TypedData.createNativeObjects(r.resultSets[1])[0] : null;
-      return { n: c ? num(c.c) : rows.length, rows };
     },
   };
 }
@@ -180,8 +184,7 @@ module.exports.handler = async function handler(ev) {
 
     if (method === 'GET') {
       if (cache && Date.now() - cache.at < 15000) return reply(200, cache.body, { ...cors.headers, 'Cache-Control': 'public, max-age=15' });
-      const { n, rows } = await store.list(false);
-      const body = { n, houses: rows.map((r) => ({ p: pub(r.id), label: r.label || '', a: r.a, fl: r.fl ? 1 : 0, t: r.t })) };
+      const body = await store.readPub();
       cache = { at: Date.now(), body };
       return reply(200, body, { ...cors.headers, 'Cache-Control': 'public, max-age=15' });
     }
@@ -195,14 +198,22 @@ module.exports.handler = async function handler(ev) {
     const admin = process.env.ADMIN_KEY && typeof d.key === 'string' && d.key.length >= 16 && d.key === process.env.ADMIN_KEY;
     if (d.op === 'list') {
       if (!admin) return reply(403, { error: 'key' }, cors.headers);
-      const { n, rows } = await store.list(true);
-      return reply(200, { n, houses: rows.map((r) => ({ p: pub(r.id), label: r.label, a: r.a, fl: r.fl, t: r.t, hidden: !!r.hidden })) }, cors.headers);
+      const all = await store.readAll();
+      const houses = Object.entries(all.h).sort((x, y) => y[1].t - x[1].t)
+        .map(([id, e]) => ({ p: pub(id), label: e.l, a: e.a, fl: e.f, t: e.t, hidden: !!e.x }));
+      return reply(200, { n: houses.length, houses }, cors.headers);
     }
     if (d.op === 'hide' || d.op === 'show') {
       if (!admin) return reply(403, { error: 'key' }, cors.headers);
       if (typeof d.p !== 'string' || !/^[0-9a-f]{16}$/.test(d.p)) return reply(400, { error: 'p' }, cors.headers);
-      await store.setHidden(d.p, d.op === 'hide'); cache = null;
-      return reply(200, { ok: true }, cors.headers);
+      const res = await store.mutate((all) => {
+        const ids = Object.keys(all.h).filter((id) => pub(id) === d.p);
+        if (!ids.length) return { skip: true, found: 0 };
+        ids.forEach((id) => { all.h[id].x = d.op === 'hide' ? 1 : 0; });
+        return { found: ids.length };
+      });
+      cache = null;
+      return reply(200, { ok: true, found: res.found }, cors.headers);
     }
 
     // запись — только со своих страниц
@@ -210,15 +221,27 @@ module.exports.handler = async function handler(ev) {
     if (typeof d.s !== 'string' || d.s.length < 16 || d.s.length > 100) return reply(400, { error: 's' }, cors.headers);
     const id = sha(d.s);
 
-    if (d.op === 'del') { await store.del(id); cache = null; return reply(200, { ok: true, p: pub(id) }, cors.headers); }
+    if (d.op === 'del') {
+      await store.mutate((all) => { if (!all.h[id]) return { skip: true }; delete all.h[id]; return {}; });
+      cache = null; return reply(200, { ok: true, p: pub(id) }, cors.headers);
+    }
     if (d.op !== 'put') return reply(400, { error: 'op' }, cors.headers);
 
     const a = cleanAnswers(d.a);
     if (!a || a.slice(0, WHEN).some((x) => x < 0)) return reply(400, { error: 'a' }, cors.headers);
     const ip = sha((ev.requestContext && ev.requestContext.identity && ev.requestContext.identity.sourceIp) + (process.env.SALT || '')).slice(0, 24);
-    const now = Date.now();
-    if ((await store.count(ip, now - 3600e3)) >= PER_HOUR) return reply(429, { error: 'rate' }, cors.headers);
-    await store.put({ id, label: cleanLabel(d.label), a, fl: d.fl === 1 ? 1 : 0, t: now, ip });
+    const now = Date.now(); const label = cleanLabel(d.label); const fl = d.fl === 1 ? 1 : 0;
+    const res = await store.mutate((all) => {
+      const old = all.h[id];
+      if (!old) {
+        let recent = 0;
+        for (const e of Object.values(all.h)) if (e.ip === ip && e.t > now - 3600e3) recent++;
+        if (recent >= PER_HOUR) return { skip: true, rate: true };
+      }
+      all.h[id] = { l: label, a, f: fl, t: now, ip, x: old && old.x ? 1 : 0 };   // скрытый модератором дом не возвращается
+      return {};
+    });
+    if (res.rate) return reply(429, { error: 'rate' }, cors.headers);
     cache = null;
     return reply(200, { ok: true, p: pub(id) }, cors.headers);
   } catch (e) {
