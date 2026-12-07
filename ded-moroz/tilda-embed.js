@@ -1,42 +1,24 @@
-<!--
-  Встройка «Письма Деду Морозу» на страницу Тильды humhouse.ru/ded-moroz (блок T123 «HTML-код»).
+/*
+  «Письмо Деду Морозу» на странице Тильды humhouse.ru/ded-moroz.
+  В блок T123 на странице вставлено только:
+    <div id="hhdm-root"></div>
+    <script src="https://doctortima.github.io/Human-House/ded-moroz/tilda-embed.js"><\/script>
+  Всё остальное — здесь: правки делаем на GitHub, Тильду трогать не нужно.
 
-  Как устроено (как на «Азбуке»): на странице стоит обычная форма Тильды — блок с полями Имя и Телефон,
-  скопированный с «Азбуки», с теми же приёмщиками (заявки Тильды, AmoCRM, Telegram). Блок формы скрыт.
-  Человек заполняет форму в интерфейсе письма, а этот код переносит имя, телефон и ответы в форму Тильды
-  и отправляет её. Поэтому заявка приходит туда же и в том же виде, что и остальные заявки сайта, с UTM-метками.
-  Ответы письма добавляются в форму скрытыми полями (как «Этажность», «Спальни» на «Азбуке»).
-  Если Тильда не примет отправку (например, не прошла проверка), форма Тильды появится поверх письма
-  уже заполненной — человек нажмёт «Отправить» сам.
--->
-<div id="hhdm-wrap">
-  <iframe id="hhdm" src="https://doctortima.github.io/Human-House/ded-moroz/?v=9"
-    title="Письмо Деду Морозу — интерактив Human House"
-    allow="web-share; clipboard-write; fullscreen" loading="eager"></iframe>
-</div>
-<div id="hhdm-form" hidden>
-  <div class="hhdm-card">
-    <button type="button" class="hhdm-x" aria-label="Закрыть">×</button>
-    <p class="hhdm-t">Проверьте и отправьте</p>
-    <div class="hhdm-slot"></div>
-  </div>
-</div>
-<style>
-  #hhdm-wrap{position:relative;width:100%;height:100vh;height:100dvh;background:#1f2e26}
-  #hhdm{display:block;width:100%;height:100%;border:0}
-  /* всплывающее «Спасибо» Тильды здесь не нужно — благодарит само письмо */
-  .t-form-success-popup{display:none!important}
-  #hhdm-form{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,12,.72)}
-  #hhdm-form[hidden]{display:none}
-  #hhdm-form .hhdm-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1f2e26;color:#F5F1EB;border-radius:18px;padding:22px 22px 8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  #hhdm-form .hhdm-t{margin:0 0 6px;font-size:20px;font-weight:700}
-  #hhdm-form .hhdm-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#F5F1EB;font-size:28px;cursor:pointer}
-  #hhdm-form .t-rec{padding:0!important;background:none!important}
-  #hhdm-form .t-container,#hhdm-form .t-col{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
-  #hhdm-form .t-input-title,#hhdm-form .t-form__errorbox-text{color:#F5F1EB!important}
-  #hhdm-form .t-submit{background:#BC4F2B!important;border-radius:12px!important;width:100%}
-</style>
-<script>
+  Как устроено (как на «Азбуке»): на странице стоит обычная форма Тильды (блок «Имя + Телефон», скопированный
+  с «Азбуки», с теми же приёмщиками: заявки Тильды, AmoCRM, Telegram). Блок формы скрыт. Человек заполняет форму
+  в письме, а этот код переносит имя, телефон и ответы в форму Тильды и отправляет её — заявка приходит туда же
+  и в том же виде, что остальные заявки сайта, с UTM-метками. Если Тильда не примет отправку, её форма появится
+  поверх письма уже заполненной — человек нажмёт «Отправить» сам.
+*/
+(function () {
+  var VERSION = '9';
+  var root = document.getElementById('hhdm-root') || document.body.appendChild(document.createElement('div'));
+  var st = document.createElement('style');
+  st.textContent = '#hhdm-wrap{position:relative;width:100%;height:100vh;height:100dvh;background:#1f2e26} #hhdm{display:block;width:100%;height:100%;border:0} /* всплывающее «Спасибо» Тильды здесь не нужно — благодарит само письмо */ .t-form-success-popup{display:none!important} #hhdm-form{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,12,.72)} #hhdm-form[hidden]{display:none} #hhdm-form .hhdm-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1f2e26;color:#F5F1EB;border-radius:18px;padding:22px 22px 8px;box-shadow:0 20px 60px rgba(0,0,0,.5)} #hhdm-form .hhdm-t{margin:0 0 6px;font-size:20px;font-weight:700} #hhdm-form .hhdm-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#F5F1EB;font-size:28px;cursor:pointer} #hhdm-form .t-rec{padding:0!important;background:none!important} #hhdm-form .t-container,#hhdm-form .t-col{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important} #hhdm-form .t-input-title,#hhdm-form .t-form__errorbox-text{color:#F5F1EB!important} #hhdm-form .t-submit{background:#BC4F2B!important;border-radius:12px!important;width:100%}';
+  document.head.appendChild(st);
+  root.innerHTML = '<div id="hhdm-wrap"> <iframe id="hhdm" src="https://doctortima.github.io/Human-House/ded-moroz/?v=__V__" title="Письмо Деду Морозу — интерактив Human House" allow="web-share; clipboard-write; fullscreen" loading="eager"></iframe> </div> <div id="hhdm-form" hidden> <div class="hhdm-card"> <button type="button" class="hhdm-x" aria-label="Закрыть">×</button> <p class="hhdm-t">Проверьте и отправьте</p> <div class="hhdm-slot"></div> </div> </div>'.replace('__V__', VERSION);
+})();
 (function () {
   var APP = 'https://doctortima.github.io';   // откуда загружается интерактив
   var METRIKA = 94046377;                     // Яндекс Метрика сайта
@@ -154,4 +136,3 @@
     else if (d.type === 'hhdm:lead') send(d.data || {});
   });
 })();
-</script>
