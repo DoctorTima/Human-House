@@ -202,8 +202,10 @@ label.f{display:block;font-size:14px;color:var(--chalk3);margin:12px 0 6px}
 .sim{display:grid;gap:12px;margin:8px 0 18px}
 .sim a.pj{display:block;border:1px solid var(--bline);border-radius:14px;overflow:hidden;background:var(--card);color:var(--chalk);text-decoration:none}
 .sim a.pj:hover{border-color:var(--terra2)}
-.pj .ph{display:block;position:relative;aspect-ratio:16/10;background:#2a3a31}
-.pj .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.pj .ph{display:block;position:relative;aspect-ratio:16/10;background:#2a3a31 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='%23F5F1EB' stroke-opacity='.28' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M10 24 32 8l22 16M15 21v19h34V21M27 40V29h10v11'/%3E%3C/svg%3E") center/64px no-repeat;overflow:hidden}
+.pj .ph img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;color:transparent}
+.pj .ph img.ok{opacity:1}
+.pj .ph.noimg img{display:none}
 .pj .ny{position:absolute;left:10px;top:10px;background:#A30E17;color:#fff;font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .pj .pt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:10px 14px 12px}
 .pj b{font-size:17px;line-height:1.25}
@@ -419,7 +421,19 @@ const FAM='Ивановых Смирновых Кузнецовых Поповы
 const N=QS.length;
 // новогодняя акция с главной humhouse.ru: до 800 000 ₽ на строительство любого дома, до 31 декабря (1 января 00:00 МСК пропадает сама)
 const NY_PROMO=Date.now()<Date.UTC(2026,11,31,21,0,0);
-const camImg=f=>{const m=String(f).match(/^(til[ad][0-9a-f-]+)\/(.+)$/);return m?`https://thb.tildacdn.com/${m[1]}/-/resize/640x/${m[2]}`:''};
+/* фото проекта: несколько адресов по очереди. CDN Тильды открывается не у всех (VPN, некоторые операторы) —
+   тогда фото берётся через нашу функцию в Яндекс Облаке, потом оригинал; если не вышло ничего — аккуратная заглушка, без ошибок */
+const IMG_PROXY='https://functions.yandexcloud.net/d4eujrhaad08k0bjc685';
+const camSrcs=f=>{const m=String(f).match(/^(til[ad][0-9a-f-]+)\/(.+)$/);if(!m)return[];const id=m[1],fn=m[2],png=/\.png$/i.test(fn);
+ const thb=`https://thb.tildacdn.com/${id}/-/resize/640x/${fn}`,opt=`https://optim.tildacdn.com/${id}/-/resize/640x/-/format/webp/${fn}.webp`;
+ return[png?opt:thb,`${IMG_PROXY}?f=${encodeURIComponent(id)}/${encodeURIComponent(fn)}&w=640`,png?thb:opt,`https://static3.tildacdn.com/${id}/${fn}`]};
+const camImg=f=>camSrcs(f)[0]||'';
+function imgNext(im){const l=(im.dataset.srcs||'').split('|').filter(Boolean);let i=+(im.dataset.i||0)+1;clearTimeout(im._t);
+ if(i>=l.length){im.dataset.i=i;im.removeAttribute('src');im.closest('.ph')&&im.closest('.ph').classList.add('noimg');return}
+ im.dataset.i=i;im.src=l[i];imgArm(im)}
+function imgArm(im){clearTimeout(im._t);im._t=setTimeout(()=>{if(!im.complete||!im.naturalWidth)imgNext(im)},7000)}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.srcs)imgNext(t)},true);
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.srcs&&t.naturalWidth){clearTimeout(t._t);t.classList.add('ok')}},true);
 // экранов с вопросами на один меньше: «Когда справляем новоселье?» — на одном экране с площадью и этажностью
 const NS=N-1,WI=QI('when');
 
@@ -1352,7 +1366,7 @@ function gifts(){const wh=st.a[QI('when')];const main=[['Схема: как ва
 const giftSVG=`<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="12" y="34" width="60" height="42" rx="4" fill="#BC4F2B"/><rect x="8" y="24" width="68" height="14" rx="3" fill="#E07A55"/><rect x="38" y="24" width="8" height="52" fill="#E8B566"/><path d="M42 24c-8-12-22-10-16 0zM42 24c8-12 22-10 16 0z" fill="none" stroke="#E8B566" stroke-width="4"/></svg>`;
 function vResult(){
  const g=gifts();const sim=similar();const locked=st.v==='A'&&!st.sent;
- const simHTML=`<h3>Похожие проекты Human House</h3><div class="sim">${sim.map(h=>`<a class="pj" href="https://humhouse.ru/${h[3]}"><span class="ph"><img src="${camImg(h[4])}" alt="Проект ${esc(h[0])}" loading="lazy" decoding="async">${NY_PROMO?'<i class="ny">Скидка до 800 000 ₽</i>':''}</span><span class="pt"><b>${esc(h[0])}</b><small>${String(h[1]).replace('.',',')} м²</small><em>${h[2]} млн ₽</em></span></a>`).join('')}</div><p class="small" style="margin-top:-8px">${NY_PROMO?'Новогодняя скидка до 800 000 ₽ на строительство дома по любому проекту — до 31 декабря. Условия уточняйте у менеджера. ':''}Площади и цены — с humhouse.ru.</p>`;
+ const simHTML=`<h3>Похожие проекты Human House</h3><div class="sim">${sim.map(h=>`<a class="pj" href="https://humhouse.ru/${h[3]}"><span class="ph"><img src="${camImg(h[4])}" data-srcs="${camSrcs(h[4]).join('|')}" alt="" decoding="async">${NY_PROMO?'<i class="ny">Скидка до 800 000 ₽</i>':''}</span><span class="pt"><b>${esc(h[0])}</b><small>${String(h[1]).replace('.',',')} м²</small><em>${h[2]} млн ₽</em></span></a>`).join('')}</div><p class="small" style="margin-top:-8px">${NY_PROMO?'Новогодняя скидка до 800 000 ₽ на строительство дома по любому проекту — до 31 декабря. Условия уточняйте у менеджера. ':''}Площади и цены — с humhouse.ru.</p>`;
  const giftOpen=`<div class="gift">${giftSVG}<div><h3>${esc(g.main[0])}</h3><p>${esc(g.main[1])}</p><ul>${g.extra.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
  const giftClosed=`<div class="gift">${giftSVG}<div><h3>Под ёлкой подарок и проект для вас</h3><p>Дед Мороз подобрал по вашим ответам подарок и проект похожего дома. Скажите, куда прислать.</p></div></div><button class="cta" id="open" type="button">Забрать подарок и проект</button>`;
  let html=`<p class="from">${st.name?esc('Письмо от: '+st.name):'Письмо исполнено'}</p><h2>${st.sent?'Подарок ваш':'Ваш дом готов'}</h2>
@@ -1365,6 +1379,7 @@ function vResult(){
   html+=`<div class="row"><button class="cta ghost" id="save" type="button">Сохранить открытку</button><button class="cta ghost" id="tomap" type="button">Мой дом на карте</button></div><div style="height:18px"></div>`+simHTML;
  }
  sheet.innerHTML=html;
+ sheet.querySelectorAll('img[data-srcs]').forEach(im=>{if(im.complete&&im.naturalWidth)im.classList.add('ok');else imgArm(im)});
  if(locked)bindForm();
  const o=$('#open');if(o)o.onclick=()=>{st.view='contact';st.cmode='gift';render();goal('dm_gift')};
  const sv=$('#save');if(sv)sv.onclick=saveCard;

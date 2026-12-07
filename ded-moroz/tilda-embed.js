@@ -2,7 +2,8 @@
   «Письмо Деду Морозу» на странице Тильды humhouse.ru/ded-moroz.
   В блок T123 на странице вставлено только:
     <div id="hhdm-root"></div>
-    <script src="https://doctortima.github.io/Human-House/ded-moroz/tilda-embed.js"><\/script>
+    <script>(function(){var s=document.createElement('script');s.src='https://doctortima.github.io/Human-House/ded-moroz/tilda-embed.js?t='+Math.floor(Date.now()/300000);document.getElementById('hhdm-root').parentNode.appendChild(s)})();<\/script>
+  (метка времени меняется раз в 5 минут — исправления доходят до людей без ожидания кеша GitHub Pages)
   Всё остальное — здесь: правки делаем на GitHub, Тильду трогать не нужно.
 
   Как устроено (как на «Азбуке»): на странице стоит обычная форма Тильды (блок «Имя + Телефон», скопированный
@@ -12,7 +13,7 @@
   поверх письма уже заполненной — человек нажмёт «Отправить» сам.
 */
 (function () {
-  var VERSION = '21';
+  var VERSION = '22';
   // верх экрана на iPhone (под «чёлкой») — в цвет ночного неба интерактива, а не белый
   (function () {
     var m = document.querySelector('meta[name="theme-color"]');
