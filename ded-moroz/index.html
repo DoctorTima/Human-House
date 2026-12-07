@@ -416,7 +416,7 @@ const LOCALTEST=/^(localhost|127\.0\.0\.1|t\.local|p\.local)$/.test(location.hos
 const API=(LOCALTEST&&qp.get('api'))||MAP_API;
 const PROTO=!!window.claude||qp.get('proto')==='1';   // переключатель А/Б/В — только в версии для обсуждения
 const EMBED=!window.claude&&window.parent!==window;  // встроен в страницу (iframe на Тильде)
-const PARENTS=[/^https:\/\/(www\.)?humhouse\.ru$/,/^https:\/\/tilda\.cc$/];
+const PARENTS=[/^https:\/\/(www\.)?humhouse\.ru$/,/^https:\/\/(project7239362|human\.house)\.tilda\.ws$/];
 let parentOrigin=null,parentURL='',leadWait=null;
 // страница Тильды шлёт hhdm:hello — запоминаем её адрес и дальше пишем только ей (имя и телефон чужому сайту не уйдут)
 window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object'||e.source!==window.parent)return;
@@ -1317,7 +1317,7 @@ function leadData(){const a=st.a,txt=k=>a[k]>=0?QS[k].o[a[k]].t:'—';let shape=
   gift:gifts().main[0],similar:similar().map(h=>h[0]).join(', '),form:st.cmode==='deliver'?'Куда прислать открытку':'Открыть подарок'}}
 function sendLead(){goal('dm_lead');if(!parentOrigin)return;const data=leadData();post('hhdm:lead',{data});
  leadWait=ok=>{if(!ok){st.sent=false;toast('Заявка не отправилась. Проверьте интернет и нажмите ещё раз');if(st.view==='result')render()}};
- setTimeout(()=>{if(leadWait){leadWait=null}},15000)}
+ setTimeout(()=>{if(leadWait){leadWait=null}},600000)}  // ждём и ручную отправку формы Тильды, если она понадобится
 function fmtPhone(v){let d=v.replace(/\D/g,'');if(d[0]==='8'||d[0]==='7')d=d.slice(1);d=d.slice(0,10);let s='+7';if(d.length)s+=' ('+d.slice(0,3);if(d.length>=3)s+=') '+d.slice(3,6);if(d.length>=6)s+='-'+d.slice(6,8);if(d.length>=8)s+='-'+d.slice(8,10);return {s,d}}
 let contact={name:'',phone:''};
 function bindForm(){
