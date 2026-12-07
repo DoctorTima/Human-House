@@ -8,7 +8,7 @@
 window.__diag=bar;window.addEventListener('error',function(e){bar((e.message||'ошибка загрузки')+(e.lineno?' (стр. '+e.lineno+':'+e.colno+')':'')+(e.target&&e.target!==window&&(e.target.src||e.target.href)?' '+(e.target.src||e.target.href):''))},true);
 window.addEventListener('unhandledrejection',function(e){bar('Promise: '+(e.reason&&(e.reason.message||e.reason)))});})();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Письмо Деду Морозу</title>
 <meta name="description" content="Новогодний интерактив Human House: напишите письмо Деду Морозу — по ответам вырастет ваш каменный дом и украсится ёлка.">
 <meta property="og:title" content="Письмо Деду Морозу — Human House">
@@ -29,7 +29,7 @@ window.addEventListener('unhandledrejection',function(e){bar('Promise: '+(e.reas
 :root{color-scheme:dark;--night:#070b0e;--board:#1e2b23;--chalk:#F5F1EB;--chalk2:rgba(245,241,235,.76);--chalk3:rgba(245,241,235,.54);--bline:rgba(245,241,235,.15);--card:rgba(9,15,11,.42);--grn:#7FA88B;--paper:#F3F0E7;--ink:#14120F;--terra:#BC4F2B;--terra2:#E07A55;--terraInk:#A9482A;--gold:#E8B566;--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:var(--night);overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;margin:0;background:var(--night);overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body{font:16px/1.5 'Golos Text',Arial,sans-serif;color:var(--chalk)}
 button,input{font:inherit}
 #app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 480px}
@@ -450,6 +450,9 @@ function spinHint(ms){if(spun||!spinEl)return;spinEl.querySelector('span').textC
 function spinOff(){if(!spinEl)return;spinEl.classList.remove('on');clearTimeout(spinT);spinT=setTimeout(()=>{spinEl.hidden=true},900)}
 function spinDone(){if(spun)return;spun=true;try{sessionStorage.setItem('hhdm-spun','1')}catch(e){}spinOff()}
 ['pointerdown','wheel'].forEach(ev=>document.getElementById('c').addEventListener(ev,spinDone,{passive:true}));
+// страницу не увеличиваем: щипок и двойной тап по письму не зумят страницу (у 3D-сцены своё приближение)
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!(e.target&&e.target.id==='c'))e.preventDefault()},{passive:false});
 // во встройке прокрутка колёсиком не должна уводить страницу Тильды вниз, к SEO-тексту
 if(EMBED)document.addEventListener('wheel',e=>{if(e.ctrlKey||e.defaultPrevented)return;let el=e.target;while(el&&el.nodeType===1&&el!==document.body){const oy=getComputedStyle(el).overflowY;if((oy==='auto'||oy==='scroll')&&el.scrollHeight>el.clientHeight+1){if(e.deltaY<0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1)return;break}el=el.parentElement}e.preventDefault()},{passive:false});
 if(EMBED){const b=document.createElement('base');b.target='_top';document.head.appendChild(b)} // ссылки на проекты открываются на всём окне, а не внутри встройки
@@ -1145,10 +1148,12 @@ function init3D(){
    const ph=t/420;LM.vStreetA.opacity=.4+.6*Math.max(0,Math.sin(ph));LM.vStreetB.opacity=.4+.6*Math.max(0,-Math.sin(ph));
    R.render(V,vcam)}
  }
- // качество подстраивается под устройство: если кадры медленные, рисуем в меньшем разрешении и с меньшим снегом
- let fpsN=0,fpsAcc=0,fpsLast=0,qLevel=0;
- function perf(t){if(!fpsLast){fpsLast=t;return}const d=Math.min(120,t-fpsLast);fpsLast=t;if(document.hidden||popList.some(o=>o.userData.pop))return;fpsAcc+=d;if(++fpsN<45)return;const avg=fpsAcc/fpsN;fpsN=0;fpsAcc=0;
-  if(avg>26&&qLevel<2){qLevel++;if(qLevel===1){R.setPixelRatio(Math.max(1,R.getPixelRatio()-.5));resize()}else{R.setPixelRatio(1);resize();snowG.setDrawRange(0,SN/2);const ms=512;const mo=S.userData.moon;mo.shadow.mapSize.set(ms,ms);if(mo.shadow.map){mo.shadow.map.dispose();mo.shadow.map=null}dirtyShadow(5)}}}
+ // качество подстраивается под устройство, но очень осторожно: только Android и подобные, только если долго совсем медленно
+ // (на iPhone Safari сам ограничивает встроенное окно до 30 кадров, пока его не коснулись, — это не повод снижать чёткость)
+ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let fpsN=0,fpsAcc=0,fpsLast=0,qLevel=0,slowWin=0;const T0=now();
+ function perf(t){if(IOS||qLevel)return;if(!fpsLast){fpsLast=t;return}const d=Math.min(150,t-fpsLast);fpsLast=t;if(document.hidden||t-T0<5000||popList.some(o=>o.userData.pop))return;fpsAcc+=d;if(++fpsN<60)return;const avg=fpsAcc/fpsN;fpsN=0;fpsAcc=0;
+  slowWin=avg>42?slowWin+1:0;if(slowWin>=2&&R.getPixelRatio()>1){qLevel=1;R.setPixelRatio(1);resize()}}
  // прогрев шейдеров при загрузке: каждый материал один раз рисуется невидимой крошкой — новые части дома потом появляются без подтормаживания
  (function warm(){try{const g=new T.Group();const geo=new T.BoxGeometry(.001,.001,.001);const mats=[...Object.values(M),...giftM,tm(0xBC4F2B),tubeM,bulbA,bulbB];
   mats.forEach(m=>{const o=new T.Mesh(geo,m);o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;o.position.set(0,-.5,0);g.add(o)});

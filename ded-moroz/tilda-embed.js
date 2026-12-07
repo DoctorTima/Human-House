@@ -12,13 +12,19 @@
   поверх письма уже заполненной — человек нажмёт «Отправить» сам.
 */
 (function () {
-  var VERSION = '18';
+  var VERSION = '19';
   // верх экрана на iPhone (под «чёлкой») — в цвет ночного неба интерактива, а не белый
   (function () {
     var m = document.querySelector('meta[name="theme-color"]');
     if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
     m.content = '#070b0e';
     document.documentElement.style.background = '#070b0e';
+    // страница с письмом не увеличивается щипком и двойным тапом
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
+    vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
+    document.documentElement.style.touchAction = 'manipulation';
+    ['gesturestart', 'gesturechange'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   })();
   var root = document.getElementById('hhdm-root') || document.body.appendChild(document.createElement('div'));
   var st = document.createElement('style');
