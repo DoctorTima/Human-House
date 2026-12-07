@@ -1197,10 +1197,10 @@ function vIntro(){
 }
 function vName(){
  sheet.innerHTML=`${stamp()}<p class="from">Письмо Деду Морозу</p><h2>Как подписать письмо?</h2>
- <p class="lead">Так подпишем открытку с вашим домом. На общей карте подписи не видно — там только дома.</p>
+ <p class="lead">Так подпишем открытку с вашим домом.</p>
  <label class="f" for="nm">Подпись</label><input id="nm" type="text" maxlength="40" placeholder="Семья Ивановых" value="${esc(st.name)}" autocomplete="off">
  <div class="navrow"><button class="cta ghost back" id="bk" type="button">Назад</button><button class="cta" id="nx" type="button">Дальше</button></div>
- <p class="small" style="margin-top:10px">Можно оставить пустым — открытка будет без подписи.</p>`;
+ <p class="small" style="margin-top:10px">Можно оставить пустым — открытка будет без подписи. На общей карте подписи не видно — там только дома.</p>`;
  const f=$('#nm');setTimeout(()=>f.focus({preventScroll:true}),50);
  const go=()=>{st.name=f.value.trim().slice(0,40);st.view='q';st.i=0;render()};
  f.onkeydown=e=>{if(e.key==='Enter')go()};$('#nx').onclick=go;$('#bk').onclick=()=>{st.view='intro';render()};
