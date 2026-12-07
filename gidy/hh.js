@@ -74,6 +74,14 @@ if(page&&page!=='index')HH.mark(page,'seen');
 
 /* новогодняя акция пропадает сама после 31 декабря */
 document.querySelectorAll('[data-until]').forEach(function(el){if(Date.now()>=Date.parse(el.dataset.until))el.hidden=true});
+/* Заплатка для страницы ТЗ, пока на Тильде стоит блок от 07.12: там вспомогательная функция заявки перекрыла txt() кнопок,
+   и вместо текста кнопки получалось «[object HTMLButtonElement]» — одно нажатие включало всю группу.
+   String(кнопка) теперь даёт её текст, а испорченные сохранённые ответы удаляются. В исходниках ошибка исправлена (tz.frag). */
+try{Object.defineProperty(HTMLButtonElement.prototype,'toString',{value:function(){return (this.textContent||'').trim()},configurable:true,writable:true})}catch(e){}
+(function(){var B='[object HTMLButtonElement]',t=HH.get('tz',null),ch=false;if(!t||typeof t!=='object')return;
+  Object.keys(t).forEach(function(k){if(t[k]===B){delete t[k];ch=true}else if(Array.isArray(t[k])&&t[k].indexOf(B)>=0){t[k]=t[k].filter(function(x){return x!==B});ch=true}});
+  if(ch)HH.set('tz',t)})();
+
 /* Цели Метрики (на страницах humhouse.ru счётчик ставит Тильда) и заявка через форму Тильды на странице (tilda-lead.js) */
 HH.goal=function(n){try{if(typeof ym==='function')ym(94046377,'reachGoal',n)}catch(e){}};
 HH.lead=function(data,cb){if(typeof window.HHG_LEAD!=='function')return false;window.HHG_LEAD(data,cb);return true};
