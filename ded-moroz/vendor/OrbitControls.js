@@ -946,6 +946,8 @@
 
 				if ( scope.enabled === false ) return;
 				event.preventDefault(); // prevent scrolling
+				// Human House: один палец уже отпущен, а жест ещё двухпальцевый — пропускаем кадр (иначе touches[1] нет и Safari падает)
+				if ( ( state === STATE.TOUCH_DOLLY_PAN || state === STATE.TOUCH_DOLLY_ROTATE ) && ( ! event.touches || event.touches.length < 2 ) ) return;
 
 				switch ( state ) {
 

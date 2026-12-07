@@ -12,7 +12,7 @@
   поверх письма уже заполненной — человек нажмёт «Отправить» сам.
 */
 (function () {
-  var VERSION = '20';
+  var VERSION = '21';
   // верх экрана на iPhone (под «чёлкой») — в цвет ночного неба интерактива, а не белый
   (function () {
     var m = document.querySelector('meta[name="theme-color"]');
