@@ -2,11 +2,15 @@
   «Письмо Деду Морозу» — резервный канал заявок.
   Заявка из письма сначала уходит обычной формой Тильды (в заявки Тильды, AmoCRM и Telegram, как все формы сайта).
   Тильда иногда требует капчу «Я не робот» (часто — с VPN), а у части людей галочка не появляется вовсе.
-  Тогда интерактив отправляет заявку сюда, и функция присылает её менеджерам в Telegram отдельным ботом.
+  Тогда интерактив тихо отправляет ту же заявку сюда, и функция создаёт сделку в той же AmoCRM
+  (и, если настроен бот, дублирует менеджерам в Telegram). Человек видит обычное «отправлено».
 
   Переменные окружения:
-    TG_TOKEN  — токен бота из @BotFather (вводит владелец в консоли сам);
-    TG_CHATS  — id чатов через запятую, куда слать заявки (пока пусто — режим настройки, см. ?op=chats).
+    AMO_TOKEN    — долгосрочный токен приватной интеграции AmoCRM (вводит владелец в консоли сам);
+    AMO_DOMAIN   — адрес AmoCRM, по умолчанию mgstroy1.amocrm.ru;
+    AMO_PIPELINE, AMO_STATUS — необязательно: воронка и этап для сделки (иначе — первый этап основной воронки);
+    TG_TOKEN     — необязательно: токен бота из @BotFather;
+    TG_CHATS     — id чатов через запятую, куда слать заявки (пока пусто — режим настройки, см. ?op=chats).
   Node.js 22, index.handler, 128 МБ, таймаут 10 с, публичная, без зависимостей.
 
   POST (text/plain с JSON):  {id, name, phone, channel, form, fields:[[имя, значение],…], page, reason}
@@ -29,6 +33,15 @@ function cors(origin) {
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 
+async function amo(path, body) {
+  const r = await fetch(`https://${process.env.AMO_DOMAIN || 'mgstroy1.amocrm.ru'}/api/v4/${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.AMO_TOKEN },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(7000)
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error('amo ' + r.status + ' ' + t.slice(0, 300));
+  return t ? JSON.parse(t) : {};
+}
 async function tg(method, body) {
   const r = await fetch(`https://api.telegram.org/bot${process.env.TG_TOKEN}/${method}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}),
@@ -80,30 +93,53 @@ module.exports.handler = async (event) => {
   if (ip && ipv.n >= 8) return reply(429, { ok: false });
 
   const phone = '+7 (' + digits.slice(0, 3) + ') ' + digits.slice(3, 6) + '-' + digits.slice(6, 8) + '-' + digits.slice(8);
-  const lines = [
-    '🎄 <b>Заявка: Письмо Деду Морозу</b>',
-    '<i>Резервный канал: форма Тильды не прошла' + (d.reason ? ' (' + esc(clip(d.reason, 60)) + ')' : '') + '. В AmoCRM эта заявка сама не попадёт.</i>',
-    '',
-    '<b>Имя:</b> ' + esc(clip(d.name, 60) || '—'),
-    '<b>Телефон:</b> ' + phone,
-    '<b>Способ связи:</b> ' + esc(clip(d.channel, 40) || '—')
-  ];
+  const name = clip(d.name, 60) || 'Без имени';
+  const fields = [];
   (Array.isArray(d.fields) ? d.fields : []).slice(0, 20).forEach(p => {
     if (!Array.isArray(p)) return;
     const k = clip(p[0], 60), v = clip(p[1], 400);
-    if (k && k !== 'Способ связи') lines.push('<b>' + esc(k) + ':</b> ' + esc(v || '—'));
+    if (k && k !== 'Способ связи') fields.push([k, v || '—']);
   });
-  if (d.page) lines.push('', esc(clip(d.page, 300)));
-  const text = lines.join('\n').slice(0, 4000);
-  console.log(JSON.stringify({ lead: id, name: clip(d.name, 60), phone, channel: clip(d.channel, 40), reason: clip(d.reason, 60) }));
+  console.log(JSON.stringify({ lead: id, name, phone, channel: clip(d.channel, 40), reason: clip(d.reason, 60) }));
 
+  let delivered = false, amoOk = false;
+  // 1) AmoCRM — та же CRM, куда пишет Тильда
+  if (process.env.AMO_TOKEN) {
+    try {
+      const lead = {
+        name: 'Письмо Деду Морозу — ' + name,
+        _embedded: {
+          tags: [{ name: 'Письмо Деду Морозу' }],
+          contacts: [{ first_name: name, custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+7' + digits, enum_code: 'WORK' }] }] }]
+        }
+      };
+      if (process.env.AMO_PIPELINE) lead.pipeline_id = Number(process.env.AMO_PIPELINE);
+      if (process.env.AMO_STATUS) lead.status_id = Number(process.env.AMO_STATUS);
+      const r = await amo('leads/complex', [lead]);
+      const leadId = Array.isArray(r) && r[0] && r[0].id;
+      if (leadId) {
+        amoOk = delivered = true;
+        const note = ['Заявка из интерактива «Письмо Деду Морозу» (humhouse.ru/ded-moroz).',
+          'Способ связи: ' + (clip(d.channel, 40) || '—')].concat(fields.map(f => f[0] + ': ' + f[1]))
+          .concat(['', 'Пришла напрямую: форма Тильды попросила капчу или не ответила' + (d.reason ? ' (' + clip(d.reason, 60) + ')' : '') + '.']).join('\n');
+        try { await amo('leads/notes', [{ entity_id: leadId, note_type: 'common', params: { text: note.slice(0, 4000) } }]); } catch (e) { console.log('amo note: ' + e.message); }
+      }
+    } catch (e) { console.log(e.message); }
+  }
+  // 2) Telegram — если настроен бот
   const chats = String(process.env.TG_CHATS || '').split(',').map(s => s.trim()).filter(Boolean);
-  if (!process.env.TG_TOKEN || !chats.length) return reply(200, { ok: true, delivered: false });
-  let delivered = false;
-  for (const chat of chats) {
-    try { const r = await tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true }); if (r && r.ok) delivered = true; }
-    catch (e) { /* следующий чат */ }
+  if (process.env.TG_TOKEN && chats.length) {
+    const lines = ['🎄 <b>Заявка: Письмо Деду Морозу</b>',
+      '<i>' + (amoOk ? 'Уже в AmoCRM (тег «Письмо Деду Морозу»).' : 'В AmoCRM не попала — занесите вручную.') + ' Форма Тильды не прошла' + (d.reason ? ' (' + esc(clip(d.reason, 60)) + ')' : '') + '.</i>',
+      '', '<b>Имя:</b> ' + esc(name), '<b>Телефон:</b> ' + phone, '<b>Способ связи:</b> ' + esc(clip(d.channel, 40) || '—')]
+      .concat(fields.map(f => '<b>' + esc(f[0]) + ':</b> ' + esc(f[1])));
+    if (d.page) lines.push('', esc(clip(d.page, 300)));
+    const text = lines.join('\n').slice(0, 4000);
+    for (const chat of chats) {
+      try { const r = await tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true }); if (r && r.ok) delivered = true; }
+      catch (e) { /* следующий чат */ }
+    }
   }
   if (delivered) { seen.set(id, now); if (ip) ipc.set(ip, { n: ipv.n + 1, t: ipv.t }); }
-  return reply(200, { ok: true, delivered });
+  return reply(200, { ok: true, delivered, amo: amoOk });
 };
