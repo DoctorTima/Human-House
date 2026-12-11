@@ -9,6 +9,8 @@
   с «Азбуки», с теми же приёмщиками: заявки Тильды, AmoCRM, Telegram). Блок формы скрыт. Человек заполняет форму
   в письме, а этот код переносит имя, телефон и ответы в форму Тильды и отправляет её — заявка приходит туда же
   и в том же виде, что остальные заявки сайта, с UTM-метками.
+  Источник (v26): в заявку добавляется поле «Откуда пришли» — UTM-метки ссылки и сайт, с которого перешли.
+  В Тильде оно сохранится, когда в форме будет «Скрытое поле» с таким именем; в резервном канале (AmoCRM) — уже сейчас.
   Резервный канал (v23): если Тильда не приняла заявку — потребовала капчу «Я не робот» (с VPN галочка часто не
   появляется вовсе), показала ошибку или не ответила, — заявка уходит в функцию Яндекс Облака ded-moroz-lead,
   и та присылает её менеджерам в Telegram. Поверх капчи Тильды через 4 секунды появляется плашка
@@ -16,7 +18,7 @@
   поверх письма, уже заполненная, и телефон для звонка.
 */
 (function () {
-  var VERSION = '25';
+  var VERSION = '26';
   // верх экрана на iPhone (под «чёлкой») — в цвет ночного неба интерактива, а не белый
   (function () {
     var m = document.querySelector('meta[name="theme-color"]');
@@ -94,6 +96,34 @@
     Object.keys(f).forEach(function (k) { field(form, k, f[k]); });
   }
 
+  // ---- откуда пришёл человек (v26): UTM-метки и сайт, с которого перешли ----
+  // Берётся последний заход с меткой или с другого сайта; хранится 30 дней, чтобы не потерять источник,
+  // если человек вернулся позже по закладке. В заявку — полем «Откуда пришли» (и в Тильду, и в резервный канал).
+  // Свои utm_source… Тильда по-прежнему подставляет сама из куки.
+  var SRC_KEY = 'hhdm-src';
+  function readSrc() {
+    var u = {}, ref = '', cur = null, old = null;
+    try {
+      var q = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) { var v = q.get(k); if (v) u[k] = v.slice(0, 120); });
+    } catch (e) {}
+    try { if (document.referrer) { var h = new URL(document.referrer).hostname.replace(/^www\./, ''); if (h && !/(^|\.)humhouse\.ru$/.test(h)) ref = h; } } catch (e) {}
+    if (Object.keys(u).length || ref) cur = { u: u, ref: ref, t: Date.now() };
+    try { old = JSON.parse(localStorage.getItem(SRC_KEY) || 'null'); } catch (e) {}
+    if (old && (!old.t || Date.now() - old.t > 30 * 864e5)) old = null;
+    if (cur) { try { localStorage.setItem(SRC_KEY, JSON.stringify(cur)); } catch (e) {} return cur; }
+    return old;
+  }
+  var SRC = readSrc();
+  function srcText() {
+    if (!SRC) return 'прямой заход: без UTM-меток и без сайта-источника';
+    var parts = Object.keys(SRC.u || {}).map(function (k) { return k + '=' + SRC.u[k]; });
+    if (SRC.ref) parts.push('переход с ' + SRC.ref);
+    var s = parts.join(' · ');
+    if (Date.now() - SRC.t > 6 * 3600e3) s += ' (заход ' + new Date(SRC.t).toLocaleDateString('ru-RU') + ')';
+    return s.slice(0, 480);
+  }
+
   // ---- резервный канал ----
   function leadBody(d, reason) {
     return JSON.stringify({ id: d.__id, name: d.name, phone: d.phone, channel: d.channel, form: d.form, fields: d.fields,
@@ -148,6 +178,7 @@
 
   function send(d) {
     d.__id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    d.fields = (Array.isArray(d.fields) ? d.fields : []).filter(function (f) { return !(f && f[0] === 'Откуда пришли'); }).concat([['Откуда пришли', srcText()]]);
     if (!form0) prepare();
     var p = { manual: false, d: d, t0: Date.now(), poll: 0, limit: 0, cap: false };
     if (!form0) { console.warn('[hhdm] на странице нет формы Тильды'); pending = p; fallback(p, 'нет формы Тильды'); return; }
