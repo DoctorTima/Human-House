@@ -97,6 +97,9 @@ p{margin:0 0 12px}
 .chips2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
 .chips2 .opt{min-height:46px;padding:8px 14px;flex:1 1 auto}
 .chips2 .opt i{display:none}
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
+.regs .opt{min-height:46px;padding:8px 12px;font-size:15px;justify-content:center;text-align:center}
+.regs .opt i{display:none}
 /* ответы — лист письма: кремовая бумага, рукописные квадратики и галочка, марка с номером вопроса, приписка P.S. */
 .letter{position:relative;margin:16px 0 4px;padding:14px 18px 12px;background:#F4EFE5;color:var(--ink);border-radius:3px;box-shadow:0 14px 30px rgba(0,0,0,.38),inset 0 0 0 1px rgba(20,18,15,.06);background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 40%),radial-gradient(120% 80% at 100% 100%,rgba(196,170,130,.18),transparent 60%)}
 .letter .hi{font-family:'Caveat',cursive;font-weight:700;font-size:22px;line-height:1;color:var(--terraInk);margin:2px 70px 6px 0}
@@ -444,17 +447,26 @@ const NS=N-1,WI=QI('when');
 
 /* ---------- состояние ---------- */
 let st={view:'intro',i:0,name:'',reg:-1,city:'',a:Array(N).fill(-1),fl:0,v:'B',ch:'MAX',sent:false,share:true,prev:'intro'};
-// регион стройки (11.12, просьба Human House): спрашиваем на первом шаге, рядом с подписью; уходит в заявку полем «Регион»
-const REG=['Москва и Подмосковье','Тверская область','Другой регион'];
+// регион стройки (11.12, просьба Human House): спрашиваем на первом шаге, рядом с подписью; уходит в заявку полем «Регион».
+// Ничего не выбрано заранее, пропустить нельзя; «Другой регион» — только с городом. Строим: Москва, Подмосковье, Тверская обл. (HOME)
+const REG=[['Москва','Москва'],['Подмосковье','Московская область'],['Тверская обл.','Тверская область'],['Владимирская обл.','Владимирская область'],
+ ['Тульская обл.','Тульская область'],['Калужская обл.','Калужская область'],['Ярославская обл.','Ярославская область'],['Рязанская обл.','Рязанская область'],
+ ['Смоленская обл.','Смоленская область'],['Другой регион','Другой регион']];
+const REG_OTHER=REG.length-1,REG_HOME=[0,1,2];
 const regK=()=>typeof st.reg==='number'&&st.reg>=0&&st.reg<REG.length?st.reg:-1;
-const regText=()=>{const k=regK();return k<0?'—':REG[k]+(k===2&&st.city?': '+st.city:'')};
-function regHTML(){const k=regK();return `<label class="f" id="rgl">Где планируете строить?</label>
- <div class="chips2" role="group" aria-labelledby="rgl" style="margin-top:0">${REG.map((r,i)=>`<button class="opt" type="button" data-r="${i}" aria-pressed="${k===i}">${r}</button>`).join('')}</div>
- <div id="cw"${k===2?'':' hidden'}><label class="f" for="ct" style="margin-top:0">Город или область</label><input id="ct" type="text" maxlength="60" placeholder="Например, Калуга" value="${esc(st.city||'')}" autocomplete="address-level2">
- <p class="note" style="margin-top:10px">Human House строит в Москве, Подмосковье и Тверской области. Письмо можно написать в любом случае — дом и открытка останутся у вас.</p></div>`}
-function bindReg(onPick){const cw=$('#cw'),ct=$('#ct');if(ct)ct.oninput=()=>{st.city=ct.value.trim().slice(0,60)};
+const regOK=()=>{const k=regK();return k>=0&&(k!==REG_OTHER||(st.city||'').trim().length>=2)};
+const regText=()=>{const k=regK();return k<0?'—':REG[k][1]+(k===REG_OTHER&&st.city?': '+st.city:'')};
+function regHTML(){const k=regK(),away=k>=0&&!REG_HOME.includes(k);return `<label class="f" id="rgl">Где планируете строить?</label>
+ <div class="regs" role="group" aria-labelledby="rgl">${REG.map((r,i)=>`<button class="opt" type="button" data-r="${i}" aria-pressed="${k===i}">${r[0]}</button>`).join('')}</div>
+ <div id="cw"${k===REG_OTHER?'':' hidden'}><label class="f" for="ct" style="margin-top:4px">Город или область</label><input id="ct" type="text" maxlength="60" placeholder="Например, Нижний Новгород" value="${esc(st.city||'')}" autocomplete="address-level1"></div>
+ <p class="note" id="rgn" style="margin-top:10px"${away?'':' hidden'}>Human House строит в Москве, Подмосковье и Тверской области. Письмо можно написать в любом случае — дом и открытка останутся у вас.</p>
+ <p class="small" id="rgh" style="margin-top:8px"${regOK()?' hidden':''}>${k===REG_OTHER?'Напишите город или область':'Выберите регион — чтобы Дед Мороз не ошибся адресом'}</p>`}
+function bindReg(onChange){const cw=$('#cw'),ct=$('#ct'),rn=$('#rgn'),rh=$('#rgh');
+ const upd=()=>{const k=regK();if(cw)cw.hidden=k!==REG_OTHER;if(rn)rn.hidden=!(k>=0&&!REG_HOME.includes(k));
+  if(rh){rh.hidden=regOK();rh.textContent=k===REG_OTHER?'Напишите город или область':'Выберите регион — чтобы Дед Мороз не ошибся адресом'}if(onChange)onChange(regOK())};
+ if(ct)ct.oninput=()=>{st.city=ct.value.trim().slice(0,60);upd()};
  sheet.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{st.reg=+b.dataset.r;sheet.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  if(cw)cw.hidden=st.reg!==2;if(st.reg!==2)st.city='';goal('dm_region');if(onPick)onPick()})}
+  if(st.reg!==REG_OTHER)st.city='';goal('dm_region');upd();if(st.reg===REG_OTHER&&ct)setTimeout(()=>ct.focus({preventScroll:true}),30)})}
 const hot=window.claude&&window.claude.hot;
 /* ===== работа на сайте: GitHub Pages и страница Тильды ===== */
 const MAP_API='https://functions.yandexcloud.net/d4en6t1eb3r9b6gmrq6o';                      // адрес функции Yandex Cloud для общей карты (server/ded-moroz-map); пусто — примеры + свой дом
@@ -1296,12 +1308,11 @@ function vName(){
  <label class="f" for="nm">Подпись</label><input id="nm" type="text" maxlength="40" placeholder="Семья Ивановых" value="${esc(st.name)}" autocomplete="off">
  <p class="small" style="margin-top:8px">Можно оставить пустым — открытка будет без подписи. На общей карте подписи не видно — там только дома.</p>
  ${regHTML()}
- <div class="navrow"><button class="cta ghost back" id="bk" type="button">Назад</button><button class="cta" id="nx" type="button"${regK()<0?' disabled':''}>Дальше</button></div>
- <p class="small" id="rgh" style="margin-top:10px"${regK()<0?'':' hidden'}>Выберите регион — чтобы Дед Мороз не ошибся адресом.</p>`;
+ <div class="navrow"><button class="cta ghost back" id="bk" type="button">Назад</button><button class="cta" id="nx" type="button"${regOK()?'':' disabled'}>Дальше</button></div>`;
  const f=$('#nm');setTimeout(()=>f.focus({preventScroll:true}),50);
- bindReg(()=>{$('#nx').disabled=false;$('#rgh').hidden=true;if(st.reg===2){const ct=$('#ct');if(ct)setTimeout(()=>ct.focus({preventScroll:true}),30)}});
- const go=()=>{st.name=f.value.trim().slice(0,40);if(regK()<0){$('#rgh').hidden=false;const b=sheet.querySelector('[data-r]');if(b)b.focus();return}
-  const ct=$('#ct');st.city=st.reg===2&&ct?ct.value.trim().slice(0,60):'';st.view='q';st.i=0;render()};
+ bindReg(ok=>{$('#nx').disabled=!ok});
+ const go=()=>{st.name=f.value.trim().slice(0,40);if(!regOK()){$('#rgh').hidden=false;const el=regK()===REG_OTHER?$('#ct'):sheet.querySelector('[data-r]');if(el)el.focus();return}
+  st.view='q';st.i=0;render()};
  f.onkeydown=e=>{if(e.key==='Enter')go()};$('#nx').onclick=go;$('#bk').onclick=()=>{st.name=f.value.trim().slice(0,40);st.view='intro';render()};
 }
 function vQ(){
@@ -1415,7 +1426,7 @@ function contactForm(mode){
  const t=mode==='deliver'?'Куда прислать открытку и подборку?':mode==='lock'?'Куда прислать открытку?':'Куда прислать подарок и проект?';
  return `${mode==='deliver'?stamp():''}<h2 style="margin-top:6px">${t}</h2><p class="lead">${mode==='deliver'?'Открытку покажем сразу, а подборку проектов и подарок пришлём туда, где вам удобно.':'Пришлём подарок и подборку проектов в течение дня.'}</p>
  <div class="chan" role="group" aria-label="Как удобнее получить">${['MAX','Telegram','Звонок'].map(c=>`<button type="button" data-ch="${c}" aria-pressed="${st.ch===c}">${c}</button>`).join('')}</div>
- ${regK()<0?regHTML():''}
+ ${regOK()?'':regHTML()}
  <label class="f" for="cn">Имя</label><input id="cn" type="text" autocomplete="name" maxlength="40" value="">
  <label class="f" for="cp">Телефон</label><input id="cp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00">
  <label class="chk"><input type="checkbox" id="cc"><span>Соглашаюсь на обработку персональных данных по <a href="${POLICY}" target="_blank" rel="noopener" style="color:var(--terraInk)">политике конфиденциальности Human House</a></span></label>
@@ -1440,9 +1451,9 @@ let contact={name:'',phone:''};
 function bindForm(){
  sheet.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{st.ch=b.dataset.ch;sheet.querySelectorAll('[data-ch]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  const ph=$('#cp');ph.oninput=()=>{const {s}=fmtPhone(ph.value);ph.value=s};
- if(sheet.querySelector('[data-r]'))bindReg(()=>{const e=$('#ce');if(e)e.hidden=true});
+ if(sheet.querySelector('[data-r]'))bindReg(ok=>{const e=$('#ce');if(e&&ok)e.hidden=true});
  $('#cs').onclick=()=>{const n=$('#cn').value.trim(),{d}=fmtPhone(ph.value),ok=$('#cc').checked;const e=$('#ce');
-  if(regK()<0){e.textContent='Выберите, где планируете строить';e.hidden=false;const b=sheet.querySelector('[data-r]');if(b)b.focus();return}
+  if(!regOK()){e.textContent=regK()===REG_OTHER?'Напишите город или область':'Выберите, где планируете строить';e.hidden=false;const b=regK()===REG_OTHER?$('#ct'):sheet.querySelector('[data-r]');if(b)b.focus();return}
   if(d.length!==10){e.textContent='Проверьте номер: нужно 10 цифр после +7';e.hidden=false;ph.focus();return}
   if(!ok){e.textContent='Отметьте согласие на обработку данных';e.hidden=false;return}
   contact={name:n,phone:fmtPhone(d).s};st.sent=true;sendLead();
