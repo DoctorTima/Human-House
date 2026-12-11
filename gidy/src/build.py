@@ -21,6 +21,10 @@ GUIDES = [
   ('otdelka', '5 стадий готовности дома', 'Памятка по отделке'),
   ('sleng', 'Словарь строительного сленга', 'Карточки и тест'),
 ]
+# отдельные материалы вне серии из 9 гидов: свои страницы /gidy/<id>, после них — гид «Смета»
+EXTRA = [
+  ('stoimost-2027', 'Сколько стоит каменный дом в 2027 году', 'Калькулятор по этапам'),
+]
 
 # SEO: заголовок вкладки и поисковой выдачи, описание (до ~160 знаков), название в «хлебных крошках».
 # Эти же значения вписываются в настройки страниц на Тильде (Настройки → SEO и Соцсети).
@@ -52,6 +56,9 @@ SEO = {
   'otdelka': ('Стадии готовности дома: коробка, White Box, под ключ — Human House',
             'Чем отличаются коробка, White Box, отделка под чистовую, под ключ и под тапочки: что входит в каждую стадию готовности дома и чего в ней нет.',
             'Стадии отделки'),
+  'stoimost-2027': ('Сколько стоит каменный дом в 2027 году: калькулятор по этапам — Human House',
+            'Калькулятор стоимости каменного дома по этапам: фундамент, коробка, тёплый контур, фасад, инженерия, отделка, интерьер. Цены Human House и прогноз на 2027 год.',
+            'Цена дома в 2027'),
   'sleng': ('Строительный сленг: словарь прораба с примерами — Human House',
             'Что значат «коробка», «пирог», «тёплая керамика», «по маякам», «внатяжку», «шабашники» и White Box. Карточки с примерами, схема пирога стены и тест.',
             'Строительный сленг'),
@@ -127,7 +134,10 @@ ARROW = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><pat
 
 def next_block(pid):
     ids = [g[0] for g in GUIDES]
-    i = ids.index(pid)
+    if pid not in ids:
+        i = ids.index('smeta') - 1          # после калькулятора — «Как читать смету»
+    else:
+        i = ids.index(pid)
     if i + 1 < len(GUIDES):
         nid, nt, nk = GUIDES[i + 1]
         lab = f'Следующий гид · {i + 2} из 9'
@@ -179,7 +189,7 @@ def build(name):
         body, script = body.split('<!--script-->', 1)
     title, desc, _ = SEO[name]
     h1 = re.sub(r'<[^>]+>', '', re.search(r'<h1[^>]*>(.*?)</h1>', body, re.S).group(1)).replace('&nbsp;', ' ').strip()
-    links = ''.join(f'<a href="{g}.html">{html.escape(SEO[g][2])}</a>' for g, _, _ in GUIDES)
+    links = ''.join(f'<a href="{g}.html">{html.escape(SEO[g][2])}</a>' for g, _, _ in GUIDES + EXTRA)
     out = (HEAD.replace('{id}', name).replace('{title}', html.escape(title)).replace('{search}', html.escape(meta['search']))
            .replace('{desc}', html.escape(desc)).replace('{canonical}', url_of(name)).replace('{og}', ASSETS + f'og/{name}.jpg')
            .replace('{crumbs}', crumbs(name)))

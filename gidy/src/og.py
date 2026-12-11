@@ -1,11 +1,12 @@
 """Картинки для соцсетей и поиска (1200×630) для каждой страницы гидов: gidy/og/<id>.jpg."""
 import asyncio, pathlib, sys, base64, html
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from build import GUIDES
+from build import GUIDES, EXTRA
 ROOT = pathlib.Path(__file__).parent.parent
 TITLES = {'index': ('Гиды Human House', '9 гидов по строительству дома', 'Чек-листы, схемы и интерактивы: от участка до ключей')}
 for i, (g, t, k) in enumerate(GUIDES):
     TITLES[g] = (f'Гид {i + 1} из 9 · {k}', t, '')
+TITLES['stoimost-2027'] = ('Калькулятор · цены Human House', 'Сколько стоит каменный дом в 2027 году', 'Фундамент, коробка, фасад, инженерия, отделка, интерьер — и прогноз на 2027 год')
 SUB = {'uchastok': 'Рельеф, сети, документы, соседи и солнце', 'grunt': 'Что видно до геологических изысканий',
        'kommunikacii': 'Свет, вода, канализация, газ, связь, документы', 'normy': 'Отступы от улицы, соседей и бани',
        'etazhi': 'Плюсы и минусы на планировках и тест', 'tz': 'Бюджет, этажность, зоны, комнаты, стиль, документы',
@@ -39,7 +40,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel='chrome', args=['--no-sandbox'])
         pg = await b.new_page(viewport={'width': 1200, 'height': 630})
-        for pid in TITLES:
+        for pid in (sys.argv[1:] or TITLES):
             await pg.set_content(page(pid)); await pg.wait_for_timeout(200)
             await pg.screenshot(path=str(ROOT / 'og' / f'{pid}.jpg'), type='jpeg', quality=86)
             print(pid)

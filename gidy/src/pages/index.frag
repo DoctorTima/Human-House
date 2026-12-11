@@ -145,6 +145,7 @@
 </style>
 <section class="band" id="guides"><div class="wrap">
 <div class="sec-h"><h2>Путь от участка до новоселья</h2><p>Гиды идут в том порядке, в каком возникают вопросы: сначала земля и сети, потом проект, потом договор и стройка.</p></div>
+<a class="next" href="stoimost-2027.html" style="margin-bottom:clamp(20px,3vw,32px)"><span><small>Новое · калькулятор по этапам</small><b>Сколько стоит каменный дом в 2027 году</b><span class="small" style="display:block;margin-top:6px">Фундамент, коробка, фасад, инженерия, отделка и интерьер — по ценам Human House и прогнозу на 2027 год.</span></span><span class="arr"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
 
 <div class="stage"><div class="stage-h"><h2>До покупки участка</h2><span>гиды 1–3</span></div>
 <div class="g3">
