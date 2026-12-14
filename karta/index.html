@@ -367,6 +367,7 @@ function syncMap(){
  const inR=o=>(!S.tour||S.tour.some(y=>y.i===o.i))&&(!S.route||S.route.some(y=>y.i===o.i));
  const st=o=>(o.i===S.sel||(S.view==='klient'&&o.i===CLIENT))?'on':S.view==='klient'?(dist(o.c,OBJ[CLIENT].c)>16?'dim':'n'):(inR(o)?'n':'dim');
  const useClus=!site&&S.view!=='klient'&&!S.route;
+ const mz=site?11:18;if(map.options.get('maxZoom')!==mz)map.options.set('maxZoom',mz);
  const key=[S.view,S.mode,useClus,list.map(o=>o.i+st(o)).join(','),S.hex,S.cl,S.user?S.user.c.join():'',S.route?S.route.map(o=>o.i).join():''].join('|');
  if(key===lastKey)return;lastKey=key;
  for(const o of list){const m=st(o),pm=PM[o.i];if(pm._m!==m){pm._m=m;pm.options.set({iconImageHref:ICON[o.s][m],zIndex:m==='on'?2000:m==='dim'?100:500});}}
@@ -440,7 +441,7 @@ function vitrinaPanel(){
  }
  if(S.ptab==='near'){
   h+=`<div class="sec"><h3>Где ваш участок?</h3><form class="inp" data-f="near"><input id="nearIn" list="towns" placeholder="Город или посёлок, например Истра" value="${S.user?esc(S.user.n):''}" autocomplete="off"><button class="btn dark">Найти</button></form>
-  <div class="btns" style="margin-top:8px"><button class="btn ghost" data-a="pick">Указать точку на карте</button></div><p class="note">В прототипе ищем по городам области. В рабочей версии — по любому посёлку и по кадастровому номеру.</p></div>`;
+  <div class="btns" style="margin-top:8px"><button class="btn ghost" data-a="pick">Указать точку на карте</button></div><p class="note">Сейчас ищем по городам области. Посёлки и СНТ найдутся, когда подключим ключ Яндекс Карт; позже — и по кадастровому номеру.</p></div>`;
   if(S.user){const ns=OBJ.filter(o=>o.s>0).map(o=>({o,d:dist(S.user.c,o.c)})).sort((a,b)=>a.d-b.d);const in30=ns.filter(x=>x.d<=30);const sh=ns.find(x=>x.o.show);
    h+=`<div class="res">В 30 км от точки «${esc(S.user.n)}» — <b>${in30.length} ${pl(in30.length,'дом','дома','домов')} Human House</b>.${sh?` Ближайший готовый, который можно посмотреть, — <b>${esc(sh.o.t)}</b>, примерно ${road(sh.d)} км по дороге.`:''}</div>
    <div class="sec" style="margin-top:12px"><h3>Ближайшие дома</h3><ul class="list">${ns.slice(0,7).map(x=>rowO(x.o,`<em>≈ ${road(x.d)} км</em>`)).join('')}</ul></div>
@@ -488,7 +489,7 @@ function card(o){
  return h;
 }
 
-function grpPanel(){const os=S.grp.map(i=>OBJ[i]);return `<button class="back" data-a="back">← Назад</button><h2 class="p-h">${os.length} ${pl(os.length,'объект','объекта','объектов')} рядом друг с другом</h2><p class="p-sub">${esc(nearTxt(os[0]))}</p><ul class="list">${os.map(o=>rowO(o)).join('')}</ul>`;}
+function grpPanel(){const os=S.grp.map(i=>OBJ[i]);return `<button class="back" data-a="back">← Назад</button><h2 class="p-h">${os.length} ${pl(os.length,'объект','объекта','объектов')} в этой группе</h2><p class="p-sub">Карта приблизилась — дома видны по отдельности. Выберите дом из списка или на карте.</p><ul class="list">${os.map(o=>rowO(o)).join('')}</ul>`;}
 
 /* ---------- клиент ---------- */
 function klientPanel(){
@@ -617,7 +618,7 @@ function select(i){S.sel=i;S.hex=null;S.grp=null;render();panel.scrollTop=0;cons
 const tog=(set,v)=>{set.has(v)?set.delete(v):set.add(v);};
 function act(a,v,el){
  switch(a){
-  case 'mode':S.mode=v;S.sel=null;S.hex=null;S.tour=null;S.route=null;S.grp=null;break;
+  case 'mode':S.mode=v;S.sel=null;S.hex=null;S.tour=null;S.route=null;S.grp=null;render();fitAll();return;
   case 'fs':tog(S.f.s,+v);S.sel=null;break;
   case 'fp':tog(S.f.p,v);break;
   case 'fm':tog(S.f.m,v);break;
@@ -672,9 +673,10 @@ async function open3D(p){const m=M3D[p];
  catch(e){$('#mvb').innerHTML='<p class="note">Просмотрщик 3D не загрузился. Откройте конфигуратор по кнопке ниже.</p>';}}
 
 /* ---------- вид по адресу ---------- */
+const kb=()=>flyBox([OBJ[CLIENT].c,...OBJ.filter(x=>x.i!==CLIENT&&dist(x.c,OBJ[CLIENT].c)<=16).map(x=>x.c)],60);
 function route(){const v=(location.hash||'#vitrina').slice(1);S.view=['vitrina','klient','shtab'].includes(v)?v:'vitrina';S.sel=null;S.grp=null;S.hex=null;S.route=null;S.tour=null;S.tourK=null;S.cl=null;S.user=S.view==='klient'?null:S.user;
  render();
- if(S.view==='klient')flyTo(OBJ[CLIENT].c,11);else fitAll(400);}
+ if(S.view==='klient')kb();else fitAll(400);}
 addEventListener('hashchange',route);
 new ResizeObserver(()=>{if(map)map.container.fitToViewport();}).observe($('#map'));
 
@@ -687,7 +689,7 @@ seed=5;OBJ.forEach(o=>{UPD[o.i]=o.s===6?30:Math.round(1+rnd()*(o.s===0?22:16));}
 {const dl=document.createElement('datalist');dl.id='towns';dl.innerHTML=TOWNS.filter(t=>t.r==='Московская'||t.r==='Москва').map(t=>`<option value="${esc(t.n)}">`).join('');document.body.append(dl);}
 route();
 {const ys=document.createElement('script');ys.src='https://api-maps.yandex.ru/2.1/?lang=ru_RU'+(KEY?'&apikey='+encodeURIComponent(KEY):'');
- ys.onload=()=>ymaps.ready(()=>{initMap();$('#load').remove();lastKey='';syncMap();if(S.view==='klient')flyTo(OBJ[CLIENT].c,11);else fitAll(0);});
+ ys.onload=()=>ymaps.ready(()=>{initMap();$('#load').remove();lastKey='';syncMap();if(S.view==='klient')kb();else fitAll(0);});
  ys.onerror=()=>{$('#load').textContent='Не удалось загрузить Яндекс Карты. Проверьте интернет и обновите страницу.';};
  document.head.append(ys);}
 }
