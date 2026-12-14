@@ -358,6 +358,7 @@ function initMap(){
  map.events.add('click',e=>{if(!S.pick)return;const c=e.get('coords'),lc=[c[1],c[0]];const t=nearT(lc,3000);S.user={c:lc,n:t.t&&t.d<6?t.t.n:'Ваш участок'};endPick();
   if(S.view==='shtab')S.callT=S.user.n;else S.ptab='near';render();});
 }
+function vis(){return S.view==='klient'?OBJ:OBJ.filter(match);}
 function endPick(){S.pick=false;if(CUR){CUR.remove();CUR=null;}$('#hint').classList.remove('on');}
 function syncMap(){
  if(!map)return;
