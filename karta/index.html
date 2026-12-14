@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карта объектов Human House</title>
+<style>
+@font-face{font-family:'Golos Text';font-weight:400;font-display:swap;src:url(../gidy/fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:'Golos Text';font-weight:400;font-display:swap;src:url(../gidy/fonts/golos-text-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:'Golos Text';font-weight:500;font-display:swap;src:url(../gidy/fonts/golos-text-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:'Golos Text';font-weight:500;font-display:swap;src:url(../gidy/fonts/golos-text-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:'Golos Text';font-weight:600;font-display:swap;src:url(../gidy/fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:'Golos Text';font-weight:600;font-display:swap;src:url(../gidy/fonts/golos-text-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:'Golos Text';font-weight:800;font-display:swap;src:url(../gidy/fonts/golos-text-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:'Golos Text';font-weight:800;font-display:swap;src:url(../gidy/fonts/golos-text-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{color-scheme:light dark;--bg:light-dark(#F7F3EC,#11100D);--card:light-dark(#FFFDF9,#1A1814);--ink:light-dark(#14120F,#F3EEE6);--soft:light-dark(#554D44,#C3B9AB);--mute:light-dark(#776D61,#958A7C);--line:light-dark(#E2DBCD,#2E2A23);--acc:light-dark(#BC4F2B,#E07A55);--acct:light-dark(#A9482A,#EBA584);--accbg:light-dark(#F3E4D8,#2A1F18);--deep:#14120F;--deepink:#F3EEE6;--land:light-dark(#EEE5D4,#1F1C17);--out:light-dark(#F7F3EC,#141310);--city:light-dark(#E1D3BC,#2C2720);--road:light-dark(#CDBFA9,#3B342A);--road2:light-dark(#A89782,#5A4D3D);--water:light-dark(#A8C8D8,#27424F);--s0:light-dark(#A59B8E,#7F766A);--s1:light-dark(#D3B88F,#C9A877);--s2:light-dark(#D7894F,#DB915C);--s3:light-dark(#B4462A,#E07A55);--s4:light-dark(#4D7890,#79A6BE);--s5:light-dark(#7B5A45,#B08A70);--s6:light-dark(#1E1B17,#EDE6DA);--ok:light-dark(#2F6E47,#82BC97);--warn:light-dark(#94600B,#E6B05A);--bad:light-dark(#A9391D,#F08D6C);--r:14px;--sans:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.01em}
+a{color:var(--acct);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:var(--deepink)}
+.top .in{max-width:1480px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-right:auto}
+.brand img{width:40px;height:40px}
+.brand b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.brand span{font-size:13px;color:#B9AE9F}
+.tabs{display:flex;gap:4px;background:#24211C;border-radius:12px;padding:4px;flex-wrap:wrap}
+.tabs a{color:#D9D0C3;text-decoration:none;padding:10px 16px;border-radius:9px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+.tabs a small{font-weight:400;color:#958A7C;font-size:13px}
+.tabs a[aria-current=page]{background:#BC4F2B;color:#fff}
+.tabs a[aria-current=page] small{color:#F6D9CB}
+</style>
+<header class="top"><div class="in">
+ <a class="brand" href="#vitrina"><img src="../gidy/img/hh-logo.png" alt=""><span><b>Карта объектов Human House</b><span>41 объект из карты «ОБЪЕКТЫ» на 4 декабря · прототип</span></span></a>
+ <nav class="tabs" aria-label="Вид карты">
+  <a href="#vitrina" data-v="vitrina">Витрина <small>сайт и выставка</small></a>
+  <a href="#klient" data-v="klient">Ссылка клиента</a>
+  <a href="#shtab" data-v="shtab">Штаб <small>для своих</small></a>
+ </nav>
+</div></header>
+
+<style>
+.stage{max-width:1480px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 410px;height:min(80vh,860px);min-height:560px;border-bottom:1px solid var(--line)}
+.mapw{position:relative;overflow:hidden;background:var(--out);border-right:1px solid var(--line)}
+.mapw{display:flex;flex-direction:column}
+.mbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.mbox{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0}
+.zfit{position:absolute;right:14px;top:132px;z-index:900;width:38px;height:38px;border-radius:8px;border:0;background:#fff;color:#14120F;font-size:18px;box-shadow:0 1px 2px rgba(0,0,0,.15),0 2px 5px rgba(0,0,0,.15)}
+.ylab{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:700 13px/1.2 'Golos Text',system-ui,sans-serif;color:#A9482A;background:rgba(255,253,249,.94);border:1px solid #E2DBCD;border-radius:8px;padding:3px 8px;cursor:pointer}
+.reg{stroke:var(--road);stroke-width:.8;vector-effect:non-scaling-stroke}
+.reg.mo{fill:var(--land)}.reg.msk{fill:var(--city)}.reg.oth{fill:var(--out)}
+.road{fill:none;stroke:var(--road);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.road.big{stroke:var(--road2);stroke-width:1.6}
+.riv{fill:none;stroke:var(--water);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.lake{fill:var(--water)}
+.town text{font-size:12px;fill:var(--soft);paint-order:stroke;stroke:var(--out);stroke-width:3px;stroke-linejoin:round}
+.town circle{fill:var(--mute)}
+.town.cap text{font-size:15px;font-weight:700;fill:var(--ink)}
+.pin{cursor:pointer}
+.pin .b{stroke:var(--card);stroke-width:2}
+.pin .gl{fill:#fff;fill-rule:evenodd}
+.pin.s1 .gl,.pin.s0 .gl{fill:#14120F}
+:root[data-theme=dark] .pin.s6 .gl{fill:#14120F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pin.s6 .gl{fill:#14120F}}
+.pin.dim{opacity:.22}
+.pin .ring{fill:none;stroke:var(--acc);stroke-width:3;opacity:0}
+.pin.on .ring{opacity:1}
+.hex{fill:var(--acc);fill-opacity:.12;stroke:var(--acc);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer}
+.hex.on{fill-opacity:.3}
+.hb{cursor:pointer}.hb circle{fill:var(--deep);stroke:var(--card);stroke-width:2}.hb text{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.hb.show circle{fill:var(--acc)}
+.hull{fill:var(--acc);fill-opacity:.07;stroke:var(--acc);stroke-dasharray:5 5;stroke-width:1.3;vector-effect:non-scaling-stroke}
+.hull.on{fill-opacity:.05;stroke-dasharray:none;stroke-width:2}
+.clab text{font-size:13px;font-weight:700;fill:var(--acct);paint-order:stroke;stroke:var(--out);stroke-width:4px;stroke-linejoin:round}
+.route{fill:none;stroke:var(--acc);stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:1 7;stroke-linecap:round}
+.rnum circle{fill:var(--acc)}.rnum text{fill:#fff;font-size:11px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.ucirc{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.upin path{fill:var(--ink)}.upin text{font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--out);stroke-width:4px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;z-index:950}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 12px;min-height:40px;font-weight:600;font-size:14px;color:var(--soft);text-align:left;line-height:1.2}
+.seg button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}.seg button[aria-pressed=true] small{color:#B9AE9F}
+.leg{display:flex;gap:4px;flex-wrap:wrap}
+.leg button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px;min-height:34px;color:var(--soft)}
+.leg button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.leg svg{width:24px;height:24px;flex:none}
+.hint{position:absolute;z-index:950;left:50%;top:16px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;display:none}
+.hint.on{display:block}
+#panel{overflow:auto;background:var(--card);padding:18px 20px 28px}
+@media (max-width:600px){.leg{display:none}.seg button small{display:none}}
+@media (max-width:980px){.stage{grid-template-columns:1fr;height:auto;min-height:0}.mapw{height:64vh;min-height:420px;border-right:0;border-bottom:1px solid var(--line)}#panel{overflow:visible}}
+</style>
+<main class="stage">
+ <div class="mapw">
+  <div class="mbar"><div class="seg" id="seg"></div><div class="leg" id="leg"></div></div>
+  <div class="mbox">
+   <div id="map" role="region" aria-label="Яндекс Карта с объектами Human House"></div>
+   <div class="load" id="load">Загружаю Яндекс Карту…</div>
+   <div class="hint" id="hint">Нажмите на карте, где ваш участок</div>
+   <button class="zfit" id="zfit" aria-label="Показать все объекты" title="Показать все объекты">⤢</button>
+  </div>
+ </div>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="g0" viewBox="-8 -8 16 16"><path d="M-2.5-3.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.8-1.1 1.6v.5h-1.6v-.7c0-1.2.5-1.8 1.4-2.3a1.1 1.1 0 1 0-1.6-1z M-1.6 3h1.8v1.8h-1.8z"/></symbol>
+    <symbol id="g1" viewBox="-8 -8 16 16"><path d="M-7 2h14v3.5h-14z M-5-1h2v3h-2z M3-1h2v3h-2z"/></symbol>
+    <symbol id="g2" viewBox="-8 -8 16 16"><path d="M-6.5 5.5V-3h2.6v6h7.8v-6h2.6v8.5z"/></symbol>
+    <symbol id="g3" viewBox="-8 -8 16 16"><path d="M-7.5-.5 0-7l7.5 6.5z M-5.5 .5h2.4v5h-2.4z M3.1 .5h2.4v5h-2.4z M-5.5 4h11v1.5h-11z"/></symbol>
+    <symbol id="g4" viewBox="-8 -8 16 16"><path d="M-7.5-.5 0-7l7.5 6.5z M-5.5 .5h11v5.5h-11z M-3.6 1.8h3v2.4h-3z M1.2 1.8h2.6v2.4h-2.6z"/></symbol>
+    <symbol id="g5" viewBox="-8 -8 16 16"><path d="M-7.5-.5 0-7l7.5 6.5z M-5.5 .5h11v5.5h-11z M-3.8 1.8h2.6v2.2h-2.6z M1 2.2h2.4v3.8h-2.4z"/></symbol>
+    <symbol id="g6" viewBox="-8 -8 16 16"><path d="M-7.5-.5 0-7l7.5 6.5z M3-6h1.8v3.6l-1.8-1.5z M-5.5 .5h11v5.5h-11z M-3.8 1.8h2.6v2.2h-2.6z M1 2.2h2.4v3.8h-2.4z"/></symbol>
+   </defs></svg>
+ <aside id="panel" aria-live="polite"></aside>
+</main>
+
+<style>
+.p-h{font-size:28px;margin:2px 0 8px}
+.p-sub{color:var(--soft);margin:0 0 14px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.fig{background:var(--bg);border-radius:12px;padding:10px 12px}
+.fig b{display:block;font-size:30px;font-weight:800;line-height:1.05}
+.fig span{font-size:13px;color:var(--mute)}
+.fig.acc b{color:var(--acc)}
+.ptabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px -20px 14px;padding:0 20px;overflow-x:auto}
+.ptabs button{border:0;background:none;padding:10px 10px 9px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;min-height:44px}
+.ptabs button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.sec{margin:0 0 18px}
+.sec h3{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px;display:inline-flex;align-items:center;gap:6px;color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.chip i{font-style:normal;font-size:12px;opacity:.7}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:600;font-size:15px;background:var(--acc);color:#fff;text-decoration:none;text-align:center}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.dark{background:var(--deep);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.inp{display:flex;gap:6px}
+.inp input,.inp select{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.row{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:9px 0;text-align:left}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600;font-size:15px}
+.row .t span{display:block;font-size:13px;color:var(--mute)}
+.row em{font-style:normal;font-size:13px;color:var(--soft);white-space:nowrap}
+.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--soft);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}.tag.acc{background:var(--accbg);color:var(--acct)}
+.res{background:var(--accbg);border-radius:12px;padding:12px 14px;margin:10px 0 0}
+.res b{color:var(--acct)}
+.back{border:0;background:none;color:var(--acct);font-weight:600;padding:6px 0;min-height:40px}
+.art{border-radius:14px;overflow:hidden;background:var(--bg);margin:6px 0 12px;position:relative}
+.art img{display:block;width:100%;height:auto}
+.art svg{display:block;width:100%;height:auto}
+.art .badge{position:absolute;left:10px;top:10px;background:var(--deep);color:#fff;font-size:12px;font-weight:600;border-radius:8px;padding:4px 8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:8px 0 12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 0 4px}
+.steps div{height:8px;border-radius:4px;background:var(--line)}
+.steps div.d{background:var(--ink)}.steps div.c{background:var(--acc)}
+.stl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute)}
+.stl span.c{color:var(--acct);font-weight:700}
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0}
+.thumbs figure{margin:0;background:var(--bg);border-radius:8px;overflow:hidden;opacity:.35}
+.thumbs figure.d{opacity:1}
+.thumbs svg{display:block;width:100%;height:auto}
+.tl{list-style:none;margin:8px 0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:6px 0;align-items:start}
+.tl .m{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--card);margin-top:4px}
+.tl li.d .m{background:var(--ink);border-color:var(--ink)}
+.tl li.c .m{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.tl b{font-weight:600}.tl span{font-size:13px;color:var(--mute)}
+.wx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0}
+.wx div{background:var(--bg);border-radius:10px;padding:6px 4px;text-align:center;font-size:12px;color:var(--mute)}
+.wx b{display:block;font-size:16px;color:var(--ink)}
+.wx div.w{box-shadow:inset 0 0 0 2px var(--warn)}.wx div.x{box-shadow:inset 0 0 0 2px var(--bad)}
+.legs{list-style:none;padding:0;margin:8px 0;counter-reset:n}
+.legs li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.legs li::before{counter-increment:n;content:counter(n);width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.cmp{display:grid;gap:6px;margin:10px 0}
+.cmp div{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.cmp i{display:block;height:10px;border-radius:5px;background:var(--ink)}
+.cmp div.g i{background:var(--acc)}
+.qr{background:#fff;border-radius:12px;padding:10px;width:max-content;margin:10px auto}
+.qr svg{display:block;width:200px;height:200px}
+.sample{display:inline-block;font-size:12px;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;font-weight:500}
+</style>
+
+<style>
+.why{max-width:1480px;margin:auto;padding:40px 20px 10px}
+.why h2{font-size:clamp(26px,3.4vw,40px);max-width:24ch;margin:0 0 8px}
+.why>p{color:var(--soft);max-width:70ch;margin:0 0 22px;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h3{font-size:19px;margin:0 0 6px}
+.card .k{font-size:13px;font-weight:700;color:var(--acct);margin:0 0 6px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.flow{max-width:1480px;margin:auto;padding:30px 20px 10px}
+.flow h2{font-size:clamp(24px,3vw,34px);margin:0 0 6px}
+.flow>p{color:var(--soft);max-width:70ch;margin:0 0 18px}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1.4fr);align-items:center;gap:0}
+.fl .bx{background:var(--deep);color:var(--deepink);border-radius:var(--r);padding:16px}
+.fl .bx b{display:block;font-size:17px;margin-bottom:4px}
+.fl .bx span{font-size:14px;color:#B9AE9F}
+.fl .ar{text-align:center;font-size:24px;color:var(--acc)}
+.fl .outs{display:grid;gap:8px}
+.fl .outs div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.fl .outs b{display:block}
+.fl .outs span{font-size:14px;color:var(--mute)}
+@media (max-width:820px){.fl{grid-template-columns:1fr}.fl .ar{transform:rotate(90deg);height:36px}}
+.foot{max-width:1480px;margin:auto;padding:26px 20px 50px;color:var(--mute);font-size:13px}
+.foot p{margin:4px 0;max-width:110ch}
+dialog{border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(20,18,15,.55)}
+.dlg{padding:20px}
+.dlg h3{font-size:22px;margin:0 0 6px}
+.dlg .x{float:right;border:0;background:var(--bg);border-radius:10px;width:40px;height:40px;font-size:20px}
+.dlg form{display:grid;gap:10px;margin-top:12px}
+.dlg label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.dlg input[type=text],.dlg input[type=tel]{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.dlg .chk{display:flex;gap:8px;align-items:flex-start}
+model-viewer{width:100%;height:min(60vh,460px);background:var(--bg);border-radius:12px;--poster-color:transparent}
+</style>
+<section class="why" id="why"></section>
+<section class="flow">
+ <h2>Одна база — три вида карты</h2>
+ <p>Карту больше никто не правит руками. Прораб отмечает этап и загружает фото в карточке проекта, и все три вида обновляются сами.</p>
+ <div class="fl">
+  <div class="bx"><b>Прораб на объекте</b><span>Этап, фото с телефона, проблема — в два нажатия</span></div>
+  <div class="ar">→</div>
+  <div class="bx"><b>Карточка проекта HH-26-…</b><span>Координаты, проект, материал, этап, даты, ответственный, согласования</span></div>
+  <div class="ar">→</div>
+  <div class="outs">
+   <div><b>Штаб</b><span>точные точки, кусты, маршруты, доставки, погода, отставания</span></div>
+   <div><b>Ссылка клиента</b><span>свой дом на карте, этапы, фото, сроки, документы</span></div>
+   <div><b>Витрина</b><span>сайт — без точных адресов; выставка — точные места с планшета</span></div>
+  </div>
+ </div>
+</section>
+<footer class="foot">
+ <p>Объекты, этапы и материалы взяты из карты Яндекс Конструктора «ОБЪЕКТЫ» (обновлена 4 декабря). Цены — с главной humhouse.ru на 14 декабря. Расстояния посчитаны по прямой; «по дороге» — это прямая × 1,3, поэтому цифры примерные.</p>
+ <p>Ответственные, даты, обновления, прогноз погоды и данные клиента — пример, помечены отдельно. В прототипе готовые дома считаются доступными для показа; в рабочей версии это решает согласие хозяина. Карта — Яндекс Карты (JavaScript API 2.1), список городов для поиска — HFLabs.</p>
+</footer>
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+
+<script>
+{
+/* ---------- данные ---------- */
+const STG=['Этап не указан','Фундамент','Стены','Кровля','Окна','Отделка','Построен'];
+const STS=['Без этапа','Фундамент','Стены','Кровля','Окна','Отделка','Готов'];
+const MAT={k:'Керамический блок Porotherm',g:'Газобетон ISTKULT','k?':'Керамика — по пометке «пр»','g?':'Газобетон — по пометке «гб»','':'Материал не указан'};
+const SITE={'Гранат':['granat','8 млн ₽'],'Агат':['agat','9,4 млн ₽'],'Опал':['opal','6,2 млн ₽'],'Танзанит':['tanzanit','11,76 млн ₽'],'Турмалин':['turmalin','21,3 млн ₽'],'Топаз':['topaz','12,1 млн ₽'],'Сапфир':['sapfir','14,3 млн ₽'],'Авалон':['avalon','10,8 млн ₽']};
+const M3D={'Гранат':{src:'models/granat.glb',ar:'../granat/',arl:'Конфигуратор Граната и AR'},'Опал':{src:'models/opal.glb',ar:'https://humhouse.ru/configurator',arl:'Конфигуратор Опала'}};
+const SITEPLAN='../siteplan.html';
+const NEXT=['Уточнить этап','Стеновой комплект: блок и перемычки','Кровельный комплект','Окна и входная дверь','Отделка: штукатурка и стяжка','Фасад и благоустройство',''];
+const O=[
+["Solite",110,1,"k",1,"",37.65489,56.05207],["Сан-Марино",130,1,"k",2,"",36.72319,56.1936],["Симфония",270,1,"k",1,"дом и гараж",36.2927,56.37586],["Инд. проект",105,1,"k",1,"",37.30582,55.86502],["Рассвет",145,1,"k",2,"",37.25093,55.5514],["Гранат",110,1,"k",3,"",38.74619,56.72711],["Хайгарден",130,1.5,"k",2,"",37.219,56.12624],["Сапфир",230,2,"k",4,"",37.93888,55.93887],["Баня",60,1,"k",5,"вайт бокс готов",36.30946,55.59984],["Турмалин",300,2,"k",2,"стеновой комплект",37.2725,55.48134],
+["Гранат",103,1,"k",4,"",38.14573,56.22431],["Агат",123,1,"k",3,"",37.9305,56.11072],["Гранат",103,1,"k",3,"",37.93163,56.11364],["Опал",81,1,"k",2,"стены готовы",37.88373,55.95302],["Восход",140,2,"k",2,"",37.88774,55.27112],["Инд. проект",160,1,"k",4,"",36.85863,55.77115],["Инд. проект",250,1,"k",3,"",37.26458,55.22106],["Инд. проект",350,2,"k",2,"",36.98612,55.7695],["Сайбер",170,1,"k",2,"",37.49016,56.05299],["Руза Фэмили",450,2,"k",3,"",36.37874,55.96271],
+["ИП · баня",null,1,"k?",0,"начало — февраль 2026",36.89944,55.98452,"КП Речной, Истра"],["ИП · дом 220 м²",220,2,"k?",0,"начало — апрель 2026",38.0499,55.90738,"Мальцево, Щёлково"],["Инд. проект",150,1,"k",5,"работы по вайт боксу",37.15492,55.83013],["ИП · баня 61 м²",61,1,"k?",0,"начало — 13.02.2026",36.89975,55.98434,"КП Речной, Истра"],["ИП · дом 195 м²",195,null,"k?",0,"начало — 13.02.2026",37.28093,56.06638,"КП Вереск, Химки"],["ИП · дом",null,null,"",5,"отмостки и перегородки",36.8959,55.95893,"д. Никольское, Истра"],["ИП · дом 143 м²",143,1,"",0,"начало — ноябрь 2025",38.10699,56.30848],["ИП · дом",null,1,"k?",0,"начало — декабрь 2025",37.6108,55.93296,"Вешки"],["Гранат",103,1,"k",6,"отделка выполнена",37.84202,55.26242],["ИП · дом",null,null,"k?",0,"",38.15353,55.94423,"Топорково"],
+["Инд. проект",160,1,"k",6,"сдан, к просмотру недоступен",37.57636,54.97497],["ИП · дом",null,null,"k?",0,"",37.3571,56.06553,"Междуозёрье"],["ИП · дом",null,null,"g?",0,"",37.91392,55.92632,"Загорянский"],["Агат",123,1,"g",6,"под ключ",37.96309,55.89556],["Топаз",180,2,"k",6,"под ключ",37.45939,56.1557],["Авалон",170,2,"k",6,"отделка выполнена",37.53563,56.27572],["Танзанит",152,1,"k",6,"отделка выполнена",38.13671,56.31518],["Гранат",103,1,"k",6,"отделка выполнена",37.75037,55.29117],["Гранат",103,1,"g",6,"внутри готово, идут фасадные работы",37.97007,55.93124],["Гранат",103,1,"g",6,"внутри готово, идут фасадные работы",37.96362,55.93161],
+["ИП · дом 219 м²",219,null,"k?",0,"год строительства — 2024",37.39728,55.45583,"Поливаново"]];
+const OBJ=O.map((r,i)=>({i,n:r[0],a:r[1],f:r[2],m:r[3],s:r[4],note:r[5],c:[r[6],r[7]],pl:r[8]||'',p:(r[0].startsWith('ИП')||r[0]==='Инд. проект')?'Индивидуальный':r[0],k:-1}));
+OBJ.forEach(o=>{o.t=o.n==='Инд. проект'?`Инд. проект · ${o.a} м²`:o.n.startsWith('ИП')?o.n:`${o.n} · ${o.a} м²`;o.show=o.s===6&&o.i!==30;});
+const CLIENT=10;
+const MSK=[37.6204,55.754];
+
+/* ---------- утилиты ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rad=x=>x*Math.PI/180;
+const dist=(a,b)=>{const la1=rad(a[1]),la2=rad(b[1]),dl=rad(b[0]-a[0]),dp=la2-la1;const h=Math.sin(dp/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(h));};
+const road=km=>Math.round(km*1.3);
+const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k===1?a:k>=2&&k<=4?b:c;};
+const fmt=n=>String(n).replace('.',',');
+const hrs=min=>{const h=Math.floor(min/60),m=Math.round(min%60/5)*5;return h?`${h} ч${m?` ${m} мин`:''}`:`${m} мин`;};
+const mkad=o=>{const d=dist(MSK,o.c)-17;return d<4?'у МКАД':`≈ ${Math.round(d)} км от МКАД`;};
+let TOWNS=[];
+const d3={mean:(a,f)=>a.reduce((s,x)=>s+f(x),0)/a.length,max:(a,f)=>Math.max(...a.map(f)),sum:(a,f)=>a.reduce((s,x)=>s+f(x),0),range:n=>Array.from({length:n},(_,i)=>i),
+ groups:(a,k)=>{const m=new Map();for(const x of a){const kk=k(x);if(!m.has(kk))m.set(kk,[]);m.get(kk).push(x);}return [...m];},
+ rollups:(a,r,k)=>d3.groups(a,k).map(([kk,v])=>[kk,r(v)])};
+const nearT=(c,min=9000)=>{let b=null,bd=1e9;for(const t of TOWNS){if(t.p<min)continue;const d=dist(c,t.c);if(d<bd){bd=d;b=t;}}return {t:b,d:bd};};
+const nearTxt=o=>{const r=nearT(o.c);return r.t?(r.d<4?`г. ${r.t.n}`:`≈ ${Math.round(r.d)} км от г. ${r.t.n}`):'';};
+const yMap=o=>`https://yandex.ru/maps/?pt=${o.c[0]},${o.c[1]}&z=16&l=map`;
+const yRoute=list=>'https://yandex.ru/maps/?rtext='+['',...list.map(o=>`${o.c[1]},${o.c[0]}`)].join('~')+'&rtt=auto';
+const sv=s=>`var(--s${s})`;
+const pinSVG=(s,sz=24)=>`<svg viewBox="-13 -13 26 26" width="${sz}" height="${sz}" class="pin s${s}" aria-hidden="true"><circle r="11" class="b" fill="${sv(s)}"/><use href="#g${s}" x="-7" y="-7" width="14" height="14" class="gl"/></svg>`;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const today=new Date();const dd=n=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+n);return d;};
+const dstr=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','');
+const wday=d=>d.toLocaleDateString('ru-RU',{weekday:'short'});
+
+/* ---------- кусты (DBSCAN, 12 км) ---------- */
+const CL=[];
+{const eps=12;const lab=OBJ.map(()=>-1);
+ OBJ.forEach((o,i)=>{if(lab[i]!==-1)return;const nb=OBJ.filter(q=>dist(o.c,q.c)<=eps);if(nb.length<3)return;const k=CL.length;CL.push({ids:[]});lab[i]=k;const q=nb.map(x=>x.i);
+  while(q.length){const j=q.pop();if(lab[j]===-1){lab[j]=k;const n2=OBJ.filter(x=>dist(OBJ[j].c,x.c)<=eps);if(n2.length>=3)q.push(...n2.map(x=>x.i));}}});
+ lab.forEach((k,i)=>{if(k>=0){CL[k].ids.push(i);OBJ[i].k=k;}});
+ CL.forEach(c=>{const pts=c.ids.map(i=>OBJ[i].c);c.c=[d3.mean(pts,p=>p[0]),d3.mean(pts,p=>p[1])];c.r=d3.max(pts,p=>dist(c.c,p))+3;});}
+CL.sort((a,b)=>b.ids.length-a.ids.length);CL.forEach((c,k)=>c.ids.forEach(i=>OBJ[i].k=k));
+
+/* ---------- состояние ---------- */
+const S={view:'vitrina',mode:'expo',f:{p:new Set,s:new Set,m:new Set,fl:new Set,show:false},sel:null,user:null,ptab:'doma',htab:'list',cl:null,tour:null,hex:null,proj:'Гранат',pick:false,incBuilt:false,callT:'',route:null};
+const match=o=>{const f=S.f;if(f.p.size&&!f.p.has(o.p))return false;if(f.s.size&&!f.s.has(o.s))return false;if(f.m.size&&![...f.m].some(m=>o.m.startsWith(m)))return false;if(f.fl.size&&!f.fl.has(o.f))return false;if(f.show&&!o.show)return false;return true;};
+const nFilters=()=>S.f.p.size+S.f.s.size+S.f.m.size+S.f.fl.size+(S.f.show?1:0);
+const cnt=fn=>OBJ.filter(fn).length;
+const N={work:cnt(o=>o.s>=1&&o.s<=5),built:cnt(o=>o.s===6),none:cnt(o=>o.s===0),gr:cnt(o=>o.p==='Гранат')};
+
+/* ---------- Яндекс Карта ---------- */
+const KEY=''; /* ключ JavaScript API Яндекс Карт (developer.tech.yandex.ru): вставить сюда, когда будет */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SC=['#A59B8E','#D3B88F','#D7894F','#B4462A','#4D7890','#7B5A45','#1E1B17'];
+const GLY=["M-2.5-3.2a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.8-1.1 1.6v.5h-1.6v-.7c0-1.2.5-1.8 1.4-2.3a1.1 1.1 0 1 0-1.6-1z M-1.6 3h1.8v1.8h-1.8z", "M-7 2h14v3.5h-14z M-5-1h2v3h-2z M3-1h2v3h-2z", "M-6.5 5.5V-3h2.6v6h7.8v-6h2.6v8.5z", "M-7.5-.5 0-7l7.5 6.5z M-5.5 .5h2.4v5h-2.4z M3.1 .5h2.4v5h-2.4z M-5.5 4h11v1.5h-11z", "M-7.5-.5 0-7l7.5 6.5z M-5.5 .5h11v5.5h-11z M-3.6 1.8h3v2.4h-3z M1.2 1.8h2.6v2.4h-2.6z", "M-7.5-.5 0-7l7.5 6.5z M-5.5 .5h11v5.5h-11z M-3.8 1.8h2.6v2.2h-2.6z M1 2.2h2.4v3.8h-2.4z", "M-7.5-.5 0-7l7.5 6.5z M3-6h1.8v3.6l-1.8-1.5z M-5.5 .5h11v5.5h-11z M-3.8 1.8h2.6v2.2h-2.6z M1 2.2h2.4v3.8h-2.4z"];
+const uri=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+const icon=(s,m)=>uri(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-20 -20 40 40"><g opacity="${m==='dim'?.32:1}">${m==='on'?'<circle r="17.5" fill="#fff" stroke="#BC4F2B" stroke-width="3.5"/>':''}<circle r="12.5" fill="${SC[s]}" stroke="#fff" stroke-width="2.5"/><path transform="scale(.95)" d="${GLY[s]}" fill="${s<2?'#14120F':'#fff'}" fill-rule="evenodd"/></g></svg>`);
+const ICON=SC.map((_,s)=>({n:icon(s,'n'),on:icon(s,'on'),dim:icon(s,'dim')}));
+const numIcon=(n,acc)=>uri(`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="-18 -18 36 36"><circle r="15" fill="${acc?'#BC4F2B':'#14120F'}" stroke="#fff" stroke-width="2.5"/><text text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">${n}</text></svg>`);
+const rIcon=n=>uri(`<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="-11 -11 22 22"><circle r="9.5" fill="#BC4F2B" stroke="#fff" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="#fff">${n}</text></svg>`);
+const LL=c=>[c[1],c[0]];
+let map=null,clus=null,pins=null,over=null,PM=[],LAB=null,lastKey='',CUR=null;
+const fitAll=(dur=500)=>{if(!map)return;map.setBounds(ymaps.util.bounds.fromPoints(OBJ.map(o=>LL(o.c))),{checkZoomRange:true,zoomMargin:[40,60,30,30],duration:RM?0:dur});};
+const flyTo=(c,z)=>{if(map)map.setCenter(LL(c),z,{duration:RM?0:450,checkZoomRange:true});};
+const flyBox=(cs,pad=70)=>{if(!map)return;map.setBounds(ymaps.util.bounds.fromPoints(cs.map(LL)),{checkZoomRange:true,zoomMargin:pad,duration:RM?0:450}).then(()=>{if(map.getZoom()>15)map.setZoom(15,{duration:RM?0:200});});};
+/* соты для сайта: сетка 6 км в километрах от центра Москвы */
+const KX=111.32*Math.cos(rad(55.75)),KY=110.57;
+const toK=c=>[(c[0]-37.6)*KX,-(c[1]-55.75)*KY],fromK=p=>[p[0]/KX+37.6,-p[1]/KY+55.75];
+let HEX=[];
+function hexbin(list){const R=6,m=new Map();
+ for(const o of list){const p=toK(o.c);const x=(p[0]*Math.sqrt(3)/3-p[1]/3)/R,z=(p[1]*2/3)/R,y=-x-z;let rx=Math.round(x),ry=Math.round(y),rz=Math.round(z);const dx=Math.abs(rx-x),dy=Math.abs(ry-y),dz=Math.abs(rz-z);if(dx>dy&&dx>dz)rx=-ry-rz;else if(dy>dz)ry=-rx-rz;else rz=-rx-ry;
+  const key=rx+','+rz;if(!m.has(key))m.set(key,{key,cx:R*Math.sqrt(3)*(rx+rz/2),cy:R*1.5*rz,ids:[]});m.get(key).ids.push(o.i);}
+ return [...m.values()].map(h=>({...h,c:fromK([h.cx,h.cy]),pts:d3.range(6).map(i=>{const a=Math.PI/180*(60*i-30);return fromK([h.cx+R*Math.cos(a),h.cy+R*Math.sin(a)]);})}));}
+function initMap(){
+ map=new ymaps.Map('map',{center:[55.8,37.7],zoom:8,controls:[]},{suppressMapOpenBlock:false,yandexMapDisablePoiInteractivity:true,minZoom:6,maxZoom:18});
+ map.controls.add(new ymaps.control.ZoomControl({options:{size:'small',position:{right:14,top:56}}}));
+ map.controls.add(new ymaps.control.TypeSelector({options:{size:'small',position:{right:14,top:14}},mapTypes:['yandex#map','yandex#hybrid']}));
+ LAB=ymaps.templateLayoutFactory.createClass('<div class="ylab">$[properties.t]</div>');
+ clus=new ymaps.Clusterer({preset:'islands#invertedBrownClusterIcons',clusterIconColor:'#BC4F2B',clusterDisableClickZoom:true,clusterOpenBalloonOnClick:false,gridSize:64,hasBalloon:false,hasHint:false});
+ clus.events.add('click',e=>{const t=e.get('target');if(!t.getGeoObjects)return;const ids=t.getGeoObjects().map(g=>g.properties.get('id'));S.grp=ids;S.sel=null;S.hex=null;render();if(map.getZoom()<16)map.setBounds(t.getBounds(),{checkZoomRange:true,zoomMargin:90,duration:RM?0:400}).then(()=>{if(map.getZoom()>16)map.setZoom(16);});});
+ pins=new ymaps.GeoObjectCollection();over=new ymaps.GeoObjectCollection();
+ PM=OBJ.map(o=>{const pm=new ymaps.Placemark(LL(o.c),{id:o.i,hintContent:o.t+' — '+STG[o.s]},{iconLayout:'default#image',iconImageHref:ICON[o.s].n,iconImageSize:[40,40],iconImageOffset:[-20,-20],openBalloonOnClick:false,zIndex:500});pm._m='n';pm.events.add('click',()=>select(o.i));return pm;});
+ map.geoObjects.add(over);map.geoObjects.add(clus);map.geoObjects.add(pins);
+ over.events.add('click',e=>{const p=e.get('target').properties;const hx=p.get('hex'),cl=p.get('cl');
+  if(hx!=null){S.hex=hx;S.sel=null;S.grp=null;render();}
+  else if(cl!=null){S.cl=cl;S.htab='route';S.sel=null;S.grp=null;buildRoute();render();flyBox(CL[cl].ids.map(i=>OBJ[i].c),80);}});
+ map.events.add('click',e=>{if(!S.pick)return;const c=e.get('coords'),lc=[c[1],c[0]];const t=nearT(lc,3000);S.user={c:lc,n:t.t&&t.d<6?t.t.n:'Ваш участок'};endPick();
+  if(S.view==='shtab')S.callT=S.user.n;else S.ptab='near';render();});
+}
+function endPick(){S.pick=false;if(CUR){CUR.remove();CUR=null;}$('#hint').classList.remove('on');}
+function syncMap(){
+ if(!map)return;
+ const site=S.view==='vitrina'&&S.mode==='site';
+ const list=site?[]:OBJ.filter(o=>S.view==='klient'||match(o));
+ const inR=o=>(!S.tour||S.tour.some(y=>y.i===o.i))&&(!S.route||S.route.some(y=>y.i===o.i));
+ const st=o=>(o.i===S.sel||(S.view==='klient'&&o.i===CLIENT))?'on':S.view==='klient'?(dist(o.c,OBJ[CLIENT].c)>16?'dim':'n'):(inR(o)?'n':'dim');
+ const useClus=!site&&S.view!=='klient'&&!S.route;
+ const key=[S.view,S.mode,useClus,list.map(o=>o.i+st(o)).join(','),S.hex,S.cl,S.user?S.user.c.join():'',S.route?S.route.map(o=>o.i).join():''].join('|');
+ if(key===lastKey)return;lastKey=key;
+ for(const o of list){const m=st(o),pm=PM[o.i];if(pm._m!==m){pm._m=m;pm.options.set({iconImageHref:ICON[o.s][m],zIndex:m==='on'?2000:m==='dim'?100:500});}}
+ clus.removeAll();pins.removeAll();over.removeAll();
+ if(useClus){const top=list.filter(o=>st(o)==='on');clus.add(list.filter(o=>!top.includes(o)).map(o=>PM[o.i]));top.forEach(o=>pins.add(PM[o.i]));}
+ else list.forEach(o=>pins.add(PM[o.i]));
+ if(site){HEX=hexbin(OBJ.filter(match));for(const h of HEX){const on=S.hex===h.key;
+  over.add(new ymaps.Polygon([h.pts.map(LL)],{hex:h.key},{fillColor:'#BC4F2B',fillOpacity:on?.32:.14,strokeColor:'#BC4F2B',strokeWidth:on?2.5:1.5,cursor:'pointer'}));
+  over.add(new ymaps.Placemark(LL(h.c),{hex:h.key,hintContent:h.ids.length+' '+pl(h.ids.length,'дом','дома','домов')},{iconLayout:'default#image',iconImageHref:numIcon(h.ids.length,h.ids.some(i=>OBJ[i].show)),iconImageSize:[36,36],iconImageOffset:[-18,-18],zIndex:600}));}}
+ if(S.view==='shtab')CL.forEach((c,k)=>{const on=S.cl===k;
+  over.add(new ymaps.Circle([LL(c.c),c.r*1000],{cl:k,hintContent:'Куст «'+c.name+'»'},{fillColor:'#BC4F2B',fillOpacity:on?.1:.05,strokeColor:'#BC4F2B',strokeStyle:on?'solid':'dash',strokeWidth:2,cursor:'pointer'}));
+  over.add(new ymaps.Placemark([c.c[1]+c.r/KY,c.c[0]],{cl:k,t:`Куст «${esc(c.name)}» · ${c.ids.length}`},{iconLayout:LAB,iconShape:{type:'Rectangle',coordinates:[[-75,-26],[75,0]]},zIndex:300}));});
+ if(S.user){over.add(new ymaps.Circle([LL(S.user.c),30000],{},{fillOpacity:0,strokeColor:'#14120F',strokeStyle:'dash',strokeWidth:1.5,strokeOpacity:.7,interactivityModel:'default#transparent'}));
+  over.add(new ymaps.Placemark(LL(S.user.c),{iconCaption:S.user.n},{preset:'islands#blackDotIconWithCaption',zIndex:1500}));}
+ if(S.route&&S.route.length>1){over.add(new ymaps.Polyline(S.route.map(o=>LL(o.c)),{},{strokeColor:'#BC4F2B',strokeWidth:4,strokeStyle:'shortdash',strokeOpacity:.9,interactivityModel:'default#transparent'}));
+  S.route.forEach((o,i)=>over.add(new ymaps.Placemark(LL(o.c),{},{iconLayout:'default#image',iconImageHref:rIcon(i+1),iconImageSize:[22,22],iconImageOffset:[6,-30],zIndex:2500,interactivityModel:'default#transparent'})));}
+}
+$('#zfit').onclick=()=>fitAll();
+async function geocode(q){if(!window.ymaps||!ymaps.geocode)return null;
+ try{const r=await Promise.race([ymaps.geocode(q,{results:1,boundedBy:[[54.0,35.0],[57.3,40.6]],strictBounds:true}),new Promise((_,no)=>setTimeout(()=>no('t'),5000))]);const g=r.geoObjects.get(0);if(!g)return null;const c=g.geometry.getCoordinates();return {c:[c[1],c[0]],n:g.properties.get('name')};}catch(e){return null;}}
+async function locate(q){const e=findTownExact(q);if(e)return {c:e.c,n:e.n};const g=await geocode(q);if(g)return g;const t=findTown(q);return t?{c:t.c,n:t.n}:null;}
+
+/* ---------- иллюстрация дома по этапу ---------- */
+function house(st,fl,w=320,mini=false){
+ fl=fl||1;const H2=fl>=2?2:fl>1?1.5:1;const gy=150,x0=70,x1=250,wh=48*H2+(H2===1.5?0:0),top=gy-10-wh;
+ let s=`<svg viewBox="0 0 320 170" ${mini?'':'role="img" aria-label="'+STG[st]+'"'}><rect width="320" height="170" fill="var(--bg)"/>`;
+ s+=`<rect y="${gy}" width="320" height="20" fill="${st===6?'#B9C4A2':'#C9B79A'}" opacity=".7"/>`;
+ if(st===0){s+=`<text x="160" y="95" text-anchor="middle" font-size="16" fill="var(--mute)">этап не указан</text></svg>`;return s;}
+ s+=`<rect x="${x0-8}" y="${gy-10}" width="${x1-x0+16}" height="10" fill="#A9A196"/>`;
+ if(st===1)s+=`<g stroke="#7d7468" stroke-width="2">${d3.range(8).map(i=>`<line x1="${x0+i*25}" y1="${gy-10}" x2="${x0+i*25}" y2="${gy-24}"/>`).join('')}</g>`;
+ if(st>=2){const wall=st>=5?'#C98C62':'#C47A4A';s+=`<rect x="${x0}" y="${top}" width="${x1-x0}" height="${wh}" fill="${wall}"/>`;
+  if(st===2)s+=`<g fill="none" stroke="#6b5b4b" stroke-width="2"><path d="M${x0-14} ${gy}V${top-14}M${x1+14} ${gy}V${top-14}M${x0-14} ${top+10}H${x1+14}M${x0-14} ${top-14}H${x1+14}"/></g><g stroke="#8a4a2a" stroke-width="1" opacity=".5">${d3.range(Math.floor(wh/8)).map(i=>`<line x1="${x0}" x2="${x1}" y1="${top+i*8}" y2="${top+i*8}"/>`).join('')}</g>`;
+  if(fl>=2&&st>=2)s+=`<rect x="${x0}" y="${top+wh/2-3}" width="${x1-x0}" height="6" fill="#8f877c"/>`;}
+ if(st>=3)s+=`<path d="M${x0-18} ${top}L160 ${top-46}L${x1+18} ${top}Z" fill="#2E2C2A"/>`;
+ const win=st>=6?'#F3C96B':st>=4?'#9FC3D6':'#5b4a3c';const rows=fl>=2?2:1;
+ if(st>=2){for(let r=0;r<rows;r++){const wy=top+10+r*(wh/rows);for(const wx of [x0+18,x0+70,x1-110,x1-52])s+=`<rect x="${wx}" y="${wy}" width="34" height="${Math.min(30,wh/rows-18)}" fill="${win}" ${st<4?'opacity=".85"':''}/>`;}}
+ if(st>=5)s+=`<rect x="152" y="${gy-10-40}" width="22" height="40" fill="#3b2f27"/>`;
+ if(st===6)s+=`<circle cx="36" cy="${gy-24}" r="22" fill="#6E8461"/><rect x="34" y="${gy-10}" width="4" height="12" fill="#5b4632"/><circle cx="290" cy="${gy-18}" r="15" fill="#7F946F"/><path d="M150 ${gy}l-20 20h60l-14-20z" fill="#DCD3C4"/>`;
+ if(st>=2&&st<=4)s+=`<g stroke="var(--acc)" stroke-width="3" fill="none"><path d="M286 ${gy}V30h-70M286 30l14 0"/><path d="M226 30v22" stroke-width="1.5"/></g>`;
+ return s+'</svg>';
+}
+
+/* ---------- маршрут ---------- */
+function order(list,start){const rest=[...list],out=[];let cur=start;while(rest.length){rest.sort((a,b)=>dist(cur,a.c)-dist(cur,b.c));const n=rest.shift();out.push(n);cur=n.c;}return out;}
+const routeKm=(list,start)=>{let km=0,cur=start;for(const o of list){km+=dist(cur,o.c);cur=o.c;}return km;};
+function buildRoute(){if(S.cl==null){S.route=null;return;}const ids=CL[S.cl].ids.map(i=>OBJ[i]).filter(o=>S.incBuilt||o.s!==6);S.route=order(ids,MSK);}
+function buildTour(k){const ids=CL[k].ids.map(i=>OBJ[i]).filter(o=>o.s>=2&&o.i!==30);const by=new Map();for(const o of ids.sort((a,b)=>b.s-a.s)){if(!by.has(o.s))by.set(o.s,o);}let pick=[...by.values()];if(pick.length<3)pick=ids.slice(0,4);return order(pick.slice(0,5),MSK);}
+
+/* ---------- панель ---------- */
+const panel=$('#panel');
+function chip(a,v,label,on,extra=''){return `<button class="chip" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${extra}${label}</button>`;}
+function rowO(o,right=''){return `<li><button class="row" data-a="sel" data-v="${o.i}">${pinSVG(o.s,26)}<span class="t"><b>${esc(o.t)}</b><span>${STG[o.s]}${o.pl?' · '+esc(o.pl):' · '+esc(nearTxt(o))}</span></span>${right}</button></li>`;}
+function stepsHTML(s){return `<div class="steps">${[1,2,3,4,5,6].map(i=>`<div class="${s===0?'':i<s?'d':i===s?'c':''}"></div>`).join('')}</div><div class="stl">${STS.slice(1).map((x,i)=>`<span class="${i+1===s?'c':''}">${i+1===s?x:''}</span>`).join('')}</div>`;}
+
+function vitrinaPanel(){
+ if(S.sel!=null)return card(OBJ[S.sel]);
+ if(S.grp&&S.mode!=='site')return grpPanel();
+ if(S.mode==='site'&&S.hex){const hx=HEX.find(h=>h.key===S.hex);if(hx){const os=hx.ids.map(i=>OBJ[i]);
+  return `<button class="back" data-a="back">← Все дома</button><h2 class="p-h">${os.length} ${pl(os.length,'дом','дома','домов')} · ${esc(nearTxt(os[0]))}</h2><p class="p-sub">Точный адрес и время показа менеджер пришлёт после записи.</p><ul class="list">${os.map(o=>rowO(o,o.show?'<span class="tag acc">можно посмотреть</span>':'')).join('')}</ul><div class="btns" style="margin-top:12px"><button class="btn" data-a="book" data-v="${os[0].i}">Записаться на просмотр</button></div>`;}}
+ const vs=vis();
+ let h=`<h1 class="p-h">${OBJ.length} ${pl(OBJ.length,'дом','дома','домов')} Human House в Подмосковье</h1><p class="p-sub">${N.work} строим прямо сейчас, ${N.built} уже построено. ${S.mode==='site'?'Нажмите на соты — откроется список домов рядом.':'Нажмите на дом — откроется карточка.'}</p>
+ <div class="figs"><div class="fig acc"><b>${N.work}</b><span>строим сейчас</span></div><div class="fig"><b>${N.built}</b><span>построено</span></div><div class="fig"><b>${N.gr}</b><span>Гранатов на карте</span></div></div>
+ <nav class="ptabs">${[['doma','Дома'],['near','Рядом с вами'],['tour','Экскурсия'],['proj','Проект по этапам']].map(([k,l])=>`<button data-a="ptab" data-v="${k}" aria-pressed="${S.ptab===k}">${l}</button>`).join('')}</nav>`;
+ if(S.ptab==='doma'){
+  const projs=d3.rollups(OBJ,v=>v.length,o=>o.p).sort((a,b)=>b[1]-a[1]);
+  h+=`<div class="sec"><h3>Этап</h3><div class="chips">${[1,2,3,4,5,6,0].map(s=>chip('fs',s,`${STS[s]} <i>${cnt(o=>o.s===s)}</i>`,S.f.s.has(s),`<span class="dot" style="background:${sv(s)}"></span>`)).join('')}</div></div>
+  <div class="sec"><h3>Проект</h3><div class="chips">${projs.map(([p,n])=>chip('fp',p,`${esc(p)} <i>${n}</i>`,S.f.p.has(p))).join('')}</div></div>
+  <div class="sec"><h3>Материал и этажность</h3><div class="chips">${chip('fm','k','Керамика',S.f.m.has('k'))}${chip('fm','g','Газобетон',S.f.m.has('g'))}${[1,1.5,2].map(f=>chip('ff',f,f===1?'1 этаж':f===2?'2 этажа':'1,5 этажа',S.f.fl.has(f))).join('')}</div></div>
+  <div class="sec"><div class="chips">${chip('fshow',1,'Только те, что можно посмотреть вживую',S.f.show)}${nFilters()?`<button class="chip" data-a="reset">Сбросить фильтры</button>`:''}</div></div>
+  <div class="sec"><h3>Найдено: ${vs.length}</h3><ul class="list">${vs.slice(0,60).map(o=>rowO(o,S.mode==='site'?'':`<em>${mkad(o)}</em>`)).join('')}</ul></div>`;
+ }
+ if(S.ptab==='near'){
+  h+=`<div class="sec"><h3>Где ваш участок?</h3><form class="inp" data-f="near"><input id="nearIn" list="towns" placeholder="Город или посёлок, например Истра" value="${S.user?esc(S.user.n):''}" autocomplete="off"><button class="btn dark">Найти</button></form>
+  <div class="btns" style="margin-top:8px"><button class="btn ghost" data-a="pick">Указать точку на карте</button></div><p class="note">В прототипе ищем по городам области. В рабочей версии — по любому посёлку и по кадастровому номеру.</p></div>`;
+  if(S.user){const ns=OBJ.filter(o=>o.s>0).map(o=>({o,d:dist(S.user.c,o.c)})).sort((a,b)=>a.d-b.d);const in30=ns.filter(x=>x.d<=30);const sh=ns.find(x=>x.o.show);
+   h+=`<div class="res">В 30 км от точки «${esc(S.user.n)}» — <b>${in30.length} ${pl(in30.length,'дом','дома','домов')} Human House</b>.${sh?` Ближайший готовый, который можно посмотреть, — <b>${esc(sh.o.t)}</b>, примерно ${road(sh.d)} км по дороге.`:''}</div>
+   <div class="sec" style="margin-top:12px"><h3>Ближайшие дома</h3><ul class="list">${ns.slice(0,7).map(x=>rowO(x.o,`<em>≈ ${road(x.d)} км</em>`)).join('')}</ul></div>
+   <div class="btns">${sh?`<button class="btn" data-a="book" data-v="${sh.o.i}">Записаться посмотреть ${esc(sh.o.n)}</button>`:''}${S.mode==='expo'?`<button class="btn ghost" data-a="qr">Забрать подборку в телефон</button>`:''}</div>`;}
+ }
+ if(S.ptab==='tour'){
+  h+=`<div class="sec"><h3>Экскурсия выходного дня</h3><p class="p-sub" style="margin:0 0 10px">В одном кусте дома стоят на разных этапах. За один выезд клиент видит фундамент, стены, кровлю и готовый дом — вживую.</p><div class="chips">${CL.map((c,k)=>chip('tour',k,`«${esc(c.name)}» <i>${c.ids.length}</i>`,S.tourK===k)).join('')}</div></div>`;
+  if(S.tour){const km=routeKm(S.tour,MSK)+dist(S.tour.at(-1).c,MSK);const min=road(km)/50*60+S.tour.length*35;
+   h+=`<ol class="legs">${S.tour.map(o=>`<li><span><b>${esc(o.t)}</b><br><span class="note" style="margin:0">${STG[o.s]}${o.note?' — '+esc(o.note):''}</span></span><span class="tag">${STS[o.s]}</span></li>`).join('')}</ol>
+   <p class="res">Примерно <b>${road(km)} км</b> от Москвы и обратно, <b>${hrs(min)}</b> вместе с осмотром — по 35 минут на дом.</p>
+   <div class="btns" style="margin-top:10px"><button class="btn" data-a="book" data-v="${S.tour[0].i}" data-t="tour">Записаться на экскурсию</button>${S.mode==='expo'?`<a class="btn ghost" href="${yRoute(S.tour)}" target="_blank" rel="noopener">Маршрут в Яндекс Картах</a>`:''}</div>`;}
+ }
+ if(S.ptab==='proj'){
+  const ps=d3.rollups(OBJ.filter(o=>o.p!=='Индивидуальный'),v=>v.length,o=>o.p).filter(x=>x[1]>1);
+  const list=OBJ.filter(o=>o.p===S.proj).sort((a,b)=>a.s-b.s);const st=d3.rollups(list,v=>v.length,o=>o.s);
+  h+=`<div class="sec"><h3>Один проект — все этапы</h3><div class="chips">${ps.map(([p,n])=>chip('proj',p,`${esc(p)} <i>${n}</i>`,S.proj===p)).join('')}${chip('proj','Индивидуальный',`Индивидуальные <i>${cnt(o=>o.p==='Индивидуальный')}</i>`,S.proj==='Индивидуальный')}</div></div>
+  <div class="res">${esc(S.proj==='Индивидуальный'?'Индивидуальные проекты':S.proj)} можно увидеть на <b>${st.filter(x=>x[0]>0).length} ${pl(st.filter(x=>x[0]>0).length,'этапе','этапах','этапах')}</b>: ${st.filter(x=>x[0]>0).map(([s,n])=>`${STG[s].toLowerCase()}${n>1?' ('+n+')':''}`).join(', ')}.</div>
+  <div class="thumbs" style="margin-top:12px">${[1,2,3,4,5,6].map(s=>`<figure class="${list.some(o=>o.s===s)?'d':''}">${house(s,list[0]?.f||1,320,true)}</figure>`).join('')}</div>
+  <ul class="list" style="margin-top:6px">${list.map(o=>rowO(o,S.mode==='site'?'':`<em>${mkad(o)}</em>`)).join('')}</ul>`;
+ }
+ return h;
+}
+
+function card(o){
+ const site=S.view==='vitrina'&&S.mode==='site',inner=S.view==='shtab';
+ const sp=SITE[o.p],m3=M3D[o.p];
+ const others=OBJ.filter(x=>x.p===o.p&&x.i!==o.i&&o.p!=='Индивидуальный');
+ const near=OBJ.filter(x=>x.i!==o.i&&dist(x.c,o.c)<=10);
+ let h=`<button class="back" data-a="back">← ${inner?'К списку':'Все дома'}</button>
+ <div class="art">${o.p==='Гранат'&&o.s===6?'<img src="../gidy/img/granat-photo.webp" alt="Гранат — визуализация проекта" width="1200" height="900">':house(o.s,o.f)}<span class="badge">${o.p==='Гранат'&&o.s===6?'Визуализация проекта':STG[o.s]}</span></div>
+ <h2 class="p-h">${esc(o.t)}</h2>
+ <p class="p-sub" style="margin:0 0 6px">${o.f?(o.f===1?'1 этаж':o.f===2?'2 этажа':'1,5 этажа')+' · ':''}${MAT[o.m]}</p>
+ ${stepsHTML(o.s)}
+ <dl class="kv"><dt>Сейчас</dt><dd>${STG[o.s]}${o.note?' — '+esc(o.note):''}</dd>
+ <dt>Где</dt><dd>${site?esc(nearTxt(o)):(o.pl?esc(o.pl)+', ':'')+esc(nearTxt(o))} · ${mkad(o)}</dd>
+ ${o.show?'<dt>Показ</dt><dd>можно посмотреть вживую</dd>':o.i===30?'<dt>Показ</dt><dd>хозяева не показывают</dd>':''}</dl>`;
+ h+=`<div class="sec"><h3>Фото по этапам</h3><div class="thumbs">${[1,2,3,4,5,6].map(s=>`<figure class="${o.s&&s<=o.s?'d':''}">${house(s,o.f,320,true)}</figure>`).join('')}</div><p class="note">Здесь будут фото прораба: каждый этап с датой. Сейчас вместо фото — схема этапа.</p></div>`;
+ if(sp||m3||o.p!=='Индивидуальный'){h+=`<div class="sec"><h3>Проект «${esc(o.p)}»</h3>${sp?`<p style="margin:0 0 8px">На сайте: <a href="https://humhouse.ru/${sp[0]}" target="_blank" rel="noopener">humhouse.ru/${sp[0]}</a> — <b>${sp[1]}</b></p>`:'<p class="note" style="margin:0 0 8px">Страницы проекта на сайте пока нет.</p>'}
+  <div class="btns">${m3?`<button class="btn dark" data-a="m3d" data-v="${esc(o.p)}">Покрутить 3D</button><a class="btn ghost" href="${m3.ar}" target="_blank" rel="noopener">${m3.arl}</a>`:''}<a class="btn ghost" href="${SITEPLAN}" target="_blank" rel="noopener">Поставить на мой участок</a></div></div>`;}
+ if(others.length)h+=`<div class="sec"><h3>${esc(o.p)} на других этапах</h3><ul class="list">${others.map(x=>rowO(x)).join('')}</ul></div>`;
+ if(near.length)h+=`<div class="sec"><h3>Рядом, в 10 км — ещё ${near.length}</h3><ul class="list">${near.slice(0,5).map(x=>rowO(x,`<em>≈ ${road(dist(o.c,x.c))} км</em>`)).join('')}</ul></div>`;
+ if(inner){const pr=PROR[o.k]||'Прораб Олег';h+=`<div class="sec"><h3>Для штаба <span class="sample">пример</span></h3><dl class="kv"><dt>Ответственный</dt><dd>${pr}</dd><dt>Последнее фото</dt><dd>${UPD[o.i]} дн. назад</dd><dt>Следующий шаг</dt><dd>${NEXT[o.s]||'—'}</dd></dl></div>`;}
+ h+=`<div class="btns">${site?`<button class="btn" data-a="book" data-v="${o.i}">Записаться на просмотр</button>`:`<a class="btn ${inner?'dark':''}" href="${yRoute([o])}" target="_blank" rel="noopener">Маршрут сюда</a><a class="btn ghost" href="${yMap(o)}" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>`}${!site&&!inner?`<button class="btn ghost" data-a="book" data-v="${o.i}">${o.s===6?'Записать на просмотр':'Записать на стройку'}</button>`:''}</div>`;
+ if(site)h+=`<p class="note">Для сайта точный адрес скрыт. Посёлок и время показа менеджер пришлёт после записи.</p>`;
+ return h;
+}
+
+function grpPanel(){const os=S.grp.map(i=>OBJ[i]);return `<button class="back" data-a="back">← Назад</button><h2 class="p-h">${os.length} ${pl(os.length,'объект','объекта','объектов')} рядом друг с другом</h2><p class="p-sub">${esc(nearTxt(os[0]))}</p><ul class="list">${os.map(o=>rowO(o)).join('')}</ul>`;}
+
+/* ---------- клиент ---------- */
+function klientPanel(){
+ if(S.sel!=null&&S.sel!==CLIENT)return card(OBJ[S.sel]);
+ if(S.grp)return grpPanel();
+ const o=OBJ[CLIENT];const nb=OBJ.filter(x=>x.i!==o.i&&dist(x.c,o.c)<=16);const sh=nb.find(x=>x.show);
+ const tl=[['Договор и эскизный проект','ЭП v3 согласован 26 ноября',1],['Фундамент','20 мая — 14 июня',1],['Стены','1 июля — 15 августа',1],['Кровля','20 августа — 25 сентября',1],['Окна','с 5 декабря · идёт',2],['Отделка','с 12 января',0],['Сдача дома','март',0]];
+ seed=31;const wx=d3.range(5).map(i=>{const tn=Math.round(-13+rnd()*10),tx=tn+Math.round(2+rnd()*4),sn=rnd()<.4;return {d:dd(i),tn,tx,sn};});
+ return `<p class="note" style="margin:0 0 4px">Так клиент видит свой дом по ссылке <span class="sample">пример клиента</span></p>
+ <h1 class="p-h">Ваш Гранат · 103 м²</h1><p class="p-sub">Проект HH-26-031 · ${esc(nearTxt(o))}</p>
+ <div class="art">${house(4,1)}<span class="badge">Сейчас: окна</span></div>
+ ${stepsHTML(4)}
+ <div class="sec" style="margin-top:14px"><h3>Этапы и сроки</h3><ol class="tl">${tl.map(([a,b,s])=>`<li class="${s===1?'d':s===2?'c':''}"><span class="m"></span><span><b>${a}</b><br><span>${b}</span></span><span></span></li>`).join('')}</ol></div>
+ <div class="sec"><h3>Фото с объекта</h3><div class="thumbs">${[1,2,3,4,5,6].map(s=>`<figure class="${s<=4?'d':''}">${house(s,1,320,true)}</figure>`).join('')}</div><p class="note">Прораб загружает фото с телефона, и они сразу появляются здесь. Последнее — вчера.</p></div>
+ <div class="sec"><h3>Погода на участке и работы</h3><div class="wx">${wx.map(w=>`<div class="${w.tn<-10?'w':''}"><span>${wday(w.d)}</span><b>${w.tx>0?'+':''}${w.tx}°</b>${w.tn}°${w.sn?' · снег':''}</div>`).join('')}</div><p class="note">Окна ставим на зимнюю монтажную пену. В сильный мороз бригада переходит на внутренние работы — вы узнаете об этом здесь, без звонка.</p></div>
+ <div class="sec"><h3>Документы</h3><ul class="list">${['Эскизный проект v3 · согласован 26 ноября','Договор и график платежей','Смета по этапам'].map(t=>`<li><div class="row"><span class="t"><b>${t}</b></span><span class="tag">PDF</span></div></li>`).join('')}</ul></div>
+ <div class="sec"><h3>Ваши соседи — дома Human House</h3><p style="margin:0 0 8px">В 16 км от вас ещё ${nb.length} ${pl(nb.length,'дом','дома','домов')} Human House.${sh?` Готовый ${esc(sh.n)} можно посмотреть, чтобы представить, каким будет ваш дом после отделки.`:''}</p><ul class="list">${nb.map(x=>rowO(x,`<em>≈ ${road(dist(o.c,x.c))} км</em>`)).join('')}</ul></div>
+ <div class="res" style="margin:0 0 14px"><b>Открытый дом.</b> После сдачи вы можете показывать свой дом будущим клиентам по договорённости и получать бонус от компании.</div>
+ <div class="btns"><button class="btn" data-a="ask">Задать вопрос менеджеру</button><button class="btn ghost" data-a="copy" data-v="Наш дом строит Human House — этапы и фото по ссылке">Поделиться с семьёй</button></div>`;
+}
+
+/* ---------- штаб ---------- */
+const PRORN=['Прораб Андрей','Прораб Сергей','Прораб Олег','Прораб Денис','Прораб Илья','Прораб Максим'];
+let PROR=[],UPD=[];
+function shtabPanel(){
+ if(S.sel!=null)return card(OBJ[S.sel]);
+ if(S.grp)return grpPanel();
+ let h=`<p class="note" style="margin:0 0 4px">Только для сотрудников · точные координаты</p><h1 class="p-h">Штаб: ${N.work+N.none} ${pl(N.work+N.none,'стройка','стройки','строек')} в работе</h1>
+ <div class="figs"><div class="fig acc"><b>${N.work}</b><span>с указанным этапом</span></div><div class="fig"><b>${N.none}</b><span>без этапа</span></div><div class="fig"><b>${CL.length}</b><span>кустов</span></div></div>
+ <nav class="ptabs">${[['list','Объекты'],['route','Объезд'],['dlv','Доставка'],['wx','Погода'],['call','Звонок'],['data','Данные']].map(([k,l])=>`<button data-a="htab" data-v="${k}" aria-pressed="${S.htab===k}">${l}</button>`).join('')}</nav>`;
+ if(S.htab==='list'){
+  const late=OBJ.filter(o=>o.s<6&&UPD[o.i]>14);
+  h+=`<div class="res" style="margin:0 0 12px"><b>${late.length} ${pl(late.length,'объект','объекта','объектов')}</b> без фото больше двух недель — первыми в списке. <span class="sample">пример</span></div>
+  <ul class="list">${[...OBJ].filter(o=>o.s<6).sort((a,b)=>(UPD[b.i]>14)-(UPD[a.i]>14)||a.k-b.k||b.s-a.s).map(o=>rowO(o,`<span class="tag ${UPD[o.i]>14?'bad':''}">${UPD[o.i]} дн.</span>`)).join('')}</ul>
+  <p class="note">Построенные (${N.built}) скрыты из списка, на карте они есть.</p>`;
+ }
+ if(S.htab==='route'){
+  h+=`<div class="sec"><h3>Объезд куста за один выезд</h3><div class="chips">${CL.map((c,k)=>chip('cl',k,`«${esc(c.name)}» <i>${c.ids.length}</i>`,S.cl===k)).join('')}</div>
+  <div class="chips" style="margin-top:8px">${chip('incb',1,'Заезжать и на готовые дома',S.incBuilt)}</div></div>`;
+  if(S.route&&S.route.length){const one=routeKm(S.route,MSK)+dist(S.route.at(-1).c,MSK);const sep=d3.sum(S.route,o=>2*dist(MSK,o.c));const mx=Math.max(one,sep);
+   h+=`<ol class="legs">${S.route.map((o,i)=>`<li><span><b>${esc(o.t)}</b><br><span class="note" style="margin:0">${STG[o.s]} · ${esc(PROR[o.k])}</span></span><em class="note" style="margin:0">${i?'+'+road(dist(S.route[i-1].c,o.c))+' км':road(dist(MSK,o.c))+' км'}</em></li>`).join('')}</ol>
+   <div class="cmp"><div class="g"><span>Одним маршрутом</span><i style="width:${one/mx*100}%"></i><b>≈ ${road(one)} км</b></div><div><span>Отдельными поездками</span><i style="width:${sep/mx*100}%"></i><b>≈ ${road(sep)} км</b></div></div>
+   <p class="res">Один выезд вместо ${S.route.length}: примерно <b>${road(sep-one)} км</b> экономии. Время с осмотром — ${hrs(road(one)/50*60+S.route.length*40)}.</p>
+   <div class="btns" style="margin-top:10px"><a class="btn" href="${yRoute(S.route)}" target="_blank" rel="noopener">Открыть маршрут в Яндекс Картах</a></div><p class="note">Старт и финиш — центр Москвы. В рабочей версии — от офиса или от дома прораба.</p>`;}
+ }
+ if(S.htab==='dlv'){
+  h+=`<div class="sec"><h3>Что нужно следующим — по кустам</h3><p class="p-sub" style="margin:0">Если в одном кусте несколько домов ждут одно и то же, Славдом везёт одной машиной.</p></div>`;
+  CL.forEach((c,k)=>{const g=d3.groups(c.ids.map(i=>OBJ[i]).filter(o=>o.s>=1&&o.s<=5),o=>NEXT[o.s]);if(!g.length)return;
+   h+=`<div class="sec"><h3>Куст «${esc(c.name)}»</h3><ul class="list">${g.map(([kit,os])=>`<li><div class="row"><span class="t"><b>${kit}</b><span>${os.map(o=>esc(o.n==='Инд. проект'?'Инд. '+o.a:o.n)).join(', ')}</span></span>${os.length>1?`<span class="tag acc">одна машина на ${os.length}</span>`:'<span class="tag">1 дом</span>'}</div></li>`).join('')}</ul></div>`;});
+  h+=`<p class="note">Комплект определяется по текущему этапу. В рабочей версии — по смете и графику каждого дома.</p>`;
+ }
+ if(S.htab==='wx'){
+  h+=`<div class="sec"><h3>Погода по кустам и что она меняет</h3><p class="note" style="margin:0">Прогноз — пример. В рабочей версии — по координатам каждого объекта, утром в чат штаба. Правила задаёт главный инженер.</p></div>`;
+  CL.forEach((c,k)=>{seed=101+k*13;const wx=d3.range(5).map(i=>{const tn=Math.round(-16+rnd()*14),tx=tn+Math.round(2+rnd()*5),wd=Math.round(3+rnd()*10),sn=rnd()<.45;return {d:dd(i),tn,tx,wd,sn};});
+   const os=c.ids.map(i=>OBJ[i]).filter(o=>o.s>=1&&o.s<=5);const risks=[];
+   const cold=wx.some(w=>w.tn<=-5),wind=wx.find(w=>w.wd>=10),snow=wx.some(w=>w.sn);
+   os.forEach(o=>{if(o.s===1&&cold)risks.push([o,'бетон — только с прогревом','warn']);if(o.s===2&&cold)risks.push([o,'кладка — зимний раствор и укрытие','warn']);if(o.s===3&&wind)risks.push([o,`кровля — ветер ${wind.wd} м/с в ${wday(wind.d)}, работы на высоте переносим`,'bad']);if(o.s===3&&snow&&!wind)risks.push([o,'кровля — чистим снег перед работой','warn']);if(o.s===4&&cold)risks.push([o,'окна — зимняя монтажная пена','warn']);if(o.s===5&&cold)risks.push([o,'отделка — держим тепло в доме','warn']);});
+   h+=`<div class="sec"><h3>Куст «${esc(c.name)}»</h3><div class="wx">${wx.map(w=>`<div class="${w.wd>=10?'x':w.tn<=-10?'w':''}"><span>${wday(w.d)}</span><b>${w.tx>0?'+':''}${w.tx}°</b>${w.tn}° · ${w.wd} м/с${w.sn?'<br>снег':''}</div>`).join('')}</div>${risks.length?`<ul class="list">${risks.map(([o,t,c])=>`<li><button class="row" data-a="sel" data-v="${o.i}">${pinSVG(o.s,22)}<span class="t"><b>${esc(o.t)}</b><span>${t}</span></span><span class="tag ${c}">${c==='bad'?'стоп':'внимание'}</span></button></li>`).join('')}</ul>`:'<p class="note">Погода работам не мешает.</p>'}</div>`;});
+ }
+ if(S.htab==='call'){
+  h+=`<div class="sec"><h3>Клиент на линии</h3><p class="p-sub" style="margin:0 0 8px">Введите, где участок клиента, — сразу видно, какой готовый дом показать рядом.</p><form class="inp" data-f="call"><input id="callIn" list="towns" placeholder="Город клиента, например Пушкино" value="${esc(S.callT)}" autocomplete="off"><button class="btn dark">Найти</button></form><div class="btns" style="margin-top:8px"><button class="btn ghost" data-a="pick">Ткнуть на карте</button></div></div>`;
+  if(S.callT&&!S.user)h+=`<p class="note">Не нашли «${esc(S.callT)}» Попробуйте ближайший город или ткните на карте.</p>`;
+  const c=S.user?S.user.c:null;
+  if(c){const nm=S.user.n;const ns=OBJ.map(o=>({o,d:dist(c,o.c)})).sort((a,b)=>a.d-b.d);const sh=ns.find(x=>x.o.show);const work=ns.filter(x=>x.o.s>=2&&x.o.s<=5)[0];const in30=ns.filter(x=>x.d<=30).length;
+   const msg=sh?`Здравствуйте! Это Human House. Рядом с вами, примерно в ${road(sh.d)} км, стоит наш готовый ${sh.o.n}. Можно приехать в выходные и посмотреть дом вживую. Записать вас?`:'';
+   h+=`<div class="res">«${esc(nm)}»: в 30 км — <b>${in30} ${pl(in30,'объект','объекта','объектов')}</b>.${sh?` Готовый для показа — <b>${esc(sh.o.t)}</b>, ≈ ${road(sh.d)} км.`:''}${work?` Стройка рядом — ${esc(work.o.t)} (${STG[work.o.s].toLowerCase()}), ≈ ${road(work.d)} км.`:''}</div>
+   ${msg?`<div class="sec" style="margin-top:12px"><h3>Сообщение клиенту</h3><p style="background:var(--bg);border-radius:12px;padding:12px;margin:0 0 8px">${esc(msg)}</p><div class="btns"><button class="btn" data-a="copy" data-v="${esc(msg)}">Скопировать</button>${sh?`<button class="btn ghost" data-a="sel" data-v="${sh.o.i}">Открыть дом</button>`:''}</div></div>`:''}`;}
+ }
+ if(S.htab==='data'){
+  const noA=cnt(o=>o.a==null);
+  h+=`<div class="sec"><h3>Что карта нашла в текущих метках</h3><ul class="list">
+  <li><div class="row"><span class="t"><b>${N.none} меток без этапа</b><span>«ИП_(пр)Топорково», «начало стр-ва ноябрь 25 г.» и т. п. В рабочей версии этап приходит из карточки проекта.</span></span><span class="tag warn">${N.none}</span></div></li>
+  <li><button class="row" data-a="sel" data-v="23"><span class="t"><b>Две бани в КП Речной в 30 м друг от друга</b><span>Похоже на дубль одной метки.</span></span><span class="tag bad">дубль?</span></button></li>
+  <li><div class="row"><span class="t"><b>Цвет меток не означает одно</b><span>Фиолетовый — 3 дома на кровле и 8 меток «начало строительства». Серый — 8 готовых домов и 6 строек. Зелёный — 2 на окнах и 2 на кровле.</span></span><span class="tag warn">цвет</span></div></li>
+  <li><div class="row"><span class="t"><b>${noA} меток без площади</b><span>Нельзя посчитать, сколько м² строим.</span></span><span class="tag">${noA}</span></div></li>
+  <li><button class="row" data-a="sel" data-v="8"><span class="t"><b>Баня описана как «одноэтажный дом»</b><span>Описание скопировано с другой метки.</span></span><span class="tag">текст</span></button></li>
+  <li><div class="row"><span class="t"><b>Пометки «(пр)» и «(гб)»</b><span>Похоже на Porotherm и газобетон — нужно подтвердить.</span></span><span class="tag">уточнить</span></div></li>
+  </ul><p class="note">Последнее ручное обновление карты — 4 декабря. В рабочей версии таких проверок нет: карта собирается из карточек сама.</p></div>`;
+ }
+ return h;
+}
+const norm=q=>q.trim().toLowerCase().replace(/ё/g,'е');
+const findTownExact=q=>{q=norm(q);return q?TOWNS.find(t=>norm(t.n)===q)||null:null;};
+const findTown=q=>{q=q.trim().toLowerCase().replace(/ё/g,'е');if(!q)return null;return TOWNS.find(t=>t.n.toLowerCase().replace(/ё/g,'е')===q)||TOWNS.find(t=>t.n.toLowerCase().replace(/ё/g,'е').startsWith(q))||null;};
+
+/* ---------- «зачем» ---------- */
+const SAVE=()=>{let b=null;CL.forEach(c=>{const os=c.ids.map(i=>OBJ[i]).filter(o=>o.s!==6);if(os.length<3)return;const r=order(os,MSK);const one=routeKm(r,MSK)+dist(r.at(-1).c,MSK),sep=d3.sum(r,o=>2*dist(MSK,o.c));if(!b||sep-one>b.s)b={n:c.name,k:r.length,s:sep-one};});return b?`Маршрут строится сам и открывается в Яндекс Картах. Объехать ${b.k} строек куста «${b.n}» одним кругом — примерно на ${road(b.s)} км короче, чем ездить к каждой отдельно.`:'Маршрут строится сам и открывается в Яндекс Картах.';};
+let WHY=null;const mkWhy=()=>({
+ vitrina:['Витрина: зачем она продажам','Для каменного дома живой показ — самый сильный аргумент. Карта превращает 41 метку в записи на показ.',[
+  ['Продажи','«Посмотреть вживую»','Клиент записывается на готовый дом или стройку рядом со своим участком. Заявка уходит в AmoCRM сразу с проектом, посёлком и источником «Карта».'],
+  ['Доверие','Стройки видны прямо сейчас',`${N.work} домов в работе и ${N.built} готовых на одной карте. Клиент видит не рендеры, а настоящие дома и этапы.`],
+  ['Выставка','Подборка в телефон по QR','Менеджер с планшета за минуту находит дома рядом с участком клиента, показывает 3D и отдаёт подборку по QR. Телефон клиента — в CRM.'],
+  ['Сайт','Без точных адресов','На сайте дома собраны в соты по 6 км: видно, где строим, но не видно, где чей дом. Адрес — только после записи и с согласия хозяина.']]],
+ klient:['Ссылка клиента: зачем она команде','Клиент сам видит, что происходит с его домом, а менеджер не тратит день на «как там мой дом?».',[
+  ['Время менеджера','Меньше звонков','Этап, свежие фото и сроки — на одной странице. Клиент смотрит сам, менеджер отвечает только на настоящие вопросы.'],
+  ['Доверие','Фото с датой и погода','Если работы встали из-за мороза, клиент видит это раньше, чем начнёт волноваться.'],
+  ['Рекомендации','Ссылкой делятся с семьёй','Каждая пересланная ссылка — показ компании новым людям. После сдачи — программа «Открытый дом».'],
+  ['Порядок','Согласовано — значит согласовано','Версии эскизного проекта и документы с датами в той же ссылке, что и карта.']]],
+ shtab:['Штаб: зачем он руководству','Один экран вместо обзвона прорабов: где что строится, что отстаёт, куда ехать и что везти.',[
+  ['Время прорабов','Объезд куста за один выезд',SAVE()],
+  ['Снабжение','Доставки по кустам','Видно, какие дома рядом ждут один и тот же комплект. Славдом везёт одной машиной, а не несколькими.'],
+  ['Контроль','Отставания и погода','Объекты без свежих фото — наверху списка. Мороз и ветер заранее подсвечивают, где менять план работ.'],
+  ['Продажи','Менеджер на звонке','Ввёл город клиента — получил ближайший готовый дом и текст сообщения с приглашением на показ.']]]
+});
+function renderWhy(){if(!WHY)WHY=mkWhy();const [t,p,cs]=WHY[S.view];$('#why').innerHTML=`<h2>${t}</h2><p>${p}</p><div class="cards">${cs.map(([k,h,x])=>`<div class="card"><p class="k">${k}</p><h3>${h}</h3><p>${x}</p></div>`).join('')}</div>`;}
+
+/* ---------- верхние элементы карты ---------- */
+function renderSeg(){
+ const seg=$('#seg');
+ if(S.view==='vitrina')seg.innerHTML=`<button data-a="mode" data-v="expo" aria-pressed="${S.mode==='expo'}">Выставка<small>точные места · планшет</small></button><button data-a="mode" data-v="site" aria-pressed="${S.mode==='site'}">Сайт<small>без адресов · соты 6 км</small></button>`;
+ else if(S.view==='klient')seg.innerHTML=`<button aria-pressed="true">Ваш дом<small>и соседи Human House</small></button>`;
+ else seg.innerHTML=`<button aria-pressed="true">Все объекты<small>кусты по 12 км</small></button>`;
+ $('#leg').innerHTML=S.view==='klient'?'':[1,2,3,4,5,6,0].map(s=>`<button data-a="fs" data-v="${s}" aria-pressed="${S.f.s.has(s)}">${pinSVG(s,24)}${STS[s]}</button>`).join('');
+}
+
+function render(){
+ document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===S.view?'page':'false'));
+ renderSeg();renderWhy();
+ panel.innerHTML=S.view==='vitrina'?vitrinaPanel():S.view==='klient'?klientPanel():shtabPanel();
+ syncMap();
+}
+function select(i){S.sel=i;S.hex=null;S.grp=null;render();panel.scrollTop=0;const o=OBJ[i];if(map&&map.getZoom()<12)flyTo(o.c,13);
+ if(innerWidth<=980)panel.scrollIntoView({behavior:'smooth',block:'start'});}
+
+/* ---------- события панели ---------- */
+const tog=(set,v)=>{set.has(v)?set.delete(v):set.add(v);};
+function act(a,v,el){
+ switch(a){
+  case 'mode':S.mode=v;S.sel=null;S.hex=null;S.tour=null;S.route=null;S.grp=null;break;
+  case 'fs':tog(S.f.s,+v);S.sel=null;break;
+  case 'fp':tog(S.f.p,v);break;
+  case 'fm':tog(S.f.m,v);break;
+  case 'ff':tog(S.f.fl,+v);break;
+  case 'fshow':S.f.show=!S.f.show;break;
+  case 'reset':S.f={p:new Set,s:new Set,m:new Set,fl:new Set,show:false};break;
+  case 'sel':select(+v);return;
+  case 'back':if(S.sel!=null&&S.grp){S.sel=null;}else{S.sel=null;S.hex=null;S.grp=null;}break;
+  case 'ptab':S.ptab=v;S.tour=null;S.tourK=null;S.route=null;break;
+  case 'htab':S.htab=v;S.sel=null;if(v!=='route'){S.route=null;S.cl=null;}break;
+  case 'tour':S.tourK=+v;S.tour=buildTour(+v);S.route=S.tour;render();flyBox(S.tour.map(o=>o.c).concat([CL[+v].c]),90);return;
+  case 'cl':S.cl=+v;buildRoute();render();flyBox(CL[+v].ids.map(i=>OBJ[i].c),80);return;
+  case 'incb':S.incBuilt=!S.incBuilt;buildRoute();break;
+  case 'proj':S.proj=v;render();flyBox(OBJ.filter(o=>o.p===v).map(o=>o.c));return;
+  case 'pick':S.pick=true;if(map&&!CUR)CUR=map.cursors.push('crosshair');$('#hint').classList.add('on');if(innerWidth<=980)$('#map').scrollIntoView({behavior:'smooth'});return;
+  case 'book':openBook(+v,el.dataset.t);return;
+  case 'ask':openAsk();return;
+  case 'qr':openQR();return;
+  case 'm3d':open3D(v);return;
+  case 'copy':navigator.clipboard?.writeText(v).then(()=>{el.textContent='Скопировано';},()=>{el.textContent='Не удалось скопировать';});return;
+ }
+ render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.closest('#map'))return;act(b.dataset.a,b.dataset.v,b);});
+panel.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.f;const btn=e.target.querySelector('button');
+ if(f==='near'){const q=$('#nearIn').value.trim();if(!q)return;btn.textContent='Ищу…';const u=await locate(q);
+  if(u){S.user=u;render();flyTo(u.c,10);}else{S.user=null;render();panel.querySelector('.sec').insertAdjacentHTML('beforeend',`<p class="note" style="color:var(--bad)">Не нашли «${esc(q)}». Попробуйте ближайший город или укажите точку на карте.</p>`);}}
+ if(f==='call'){const q=$('#callIn').value.trim();S.callT=q;btn.textContent='Ищу…';const u=q?await locate(q):null;S.user=u;render();if(u)flyTo(u.c,10);}
+});
+
+/* ---------- диалоги ---------- */
+const dlg=$('#dlg'),dc=$('#dlgc');
+const openD=h=>{dc.innerHTML=`<button class="x" data-close aria-label="Закрыть">×</button>`+h;dlg.showModal();};
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close();});
+function openBook(i,t){const o=OBJ[i];
+ openD(`<h3>${t==='tour'?'Экскурсия выходного дня':'Записаться на просмотр'}</h3><p class="p-sub">${t==='tour'?'Покажем дома на разных этапах за один выезд.':esc(o.t)+' · '+esc(nearTxt(o))}</p>
+ <form id="bf"><label>Имя<input type="text" required autocomplete="name"></label><label>Телефон<input type="tel" required autocomplete="tel" placeholder="+7"></label>
+ <label class="chk"><input type="checkbox" required> <span>Согласен на обработку персональных данных</span></label><button class="btn">Отправить</button></form>`);
+ $('#bf').addEventListener('submit',e=>{e.preventDefault();e.target.outerHTML=`<div class="res">В прототипе заявка никуда не отправляется. В рабочей версии она уйдёт в AmoCRM: проект «${esc(o.p)}», ${esc(nearTxt(o))}, источник — «Карта объектов», и менеджер перезвонит.</div>`;});}
+function openAsk(){openD(`<h3>Вопрос менеджеру</h3><form id="af"><label>Ваш вопрос<input type="text" required placeholder="Когда начнут отделку?"></label><button class="btn">Отправить</button></form>`);$('#af').addEventListener('submit',e=>{e.preventDefault();e.target.outerHTML='<div class="res">В прототипе сообщение не отправляется. В рабочей версии оно попадёт в карточку проекта, а ответ придёт в MAX или по SMS.</div>';});}
+const loadScript=(src,mod)=>new Promise((ok,no)=>{const s=document.createElement('script');if(mod)s.type='module';s.src=src;s.onload=ok;s.onerror=no;document.head.append(s);});
+let qrLib=null;
+async function openQR(){const ids=S.user?OBJ.filter(o=>o.s>0).sort((a,b)=>dist(S.user.c,a.c)-dist(S.user.c,b.c)).slice(0,5):[];const url='https://humhouse.ru/karta?d='+ids.map(o=>o.i).join('-');
+ openD(`<h3>Подборка в телефон</h3><p class="p-sub">Клиент сканирует QR и уносит подборку из ${ids.length} домов рядом с «${esc(S.user?.n||'')}». Чтобы открыть адреса, он оставляет телефон.</p><div class="qr" id="qrbox">Готовлю QR…</div><p class="note">Адрес в QR — пример: страница подборок появится после запуска карты на сайте.</p>`);
+ try{if(!qrLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');qrLib=window.qrcode;}const q=qrLib(0,'M');q.addData(url);q.make();$('#qrbox').innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});}catch(e){$('#qrbox').textContent='QR не загрузился. Ссылка: '+url;}}
+let mvLoaded=false;
+async function open3D(p){const m=M3D[p];
+ openD(`<h3>${esc(p)} в 3D</h3><p class="p-sub">Крутите пальцем или мышью. Модель загружается при открытии — ${p==='Опал'?'около 6 МБ':'около 4 МБ'}.</p><div id="mvb"><p class="note">Загружаю просмотрщик…</p></div><div class="btns" style="margin-top:10px"><a class="btn ghost" href="${m.ar}" target="_blank" rel="noopener">${m.arl} — там же AR</a></div>`);
+ try{if(!mvLoaded){await loadScript('https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js',true);mvLoaded=true;}
+  $('#mvb').innerHTML=`<model-viewer src="${m.src}" camera-controls auto-rotate shadow-intensity="1" exposure="1.05" interaction-prompt="none" alt="3D-модель дома ${esc(p)}"><div slot="progress-bar" class="note" style="position:absolute;left:12px;bottom:10px" id="mvp">Загрузка модели…</div></model-viewer>`;
+  const mv=$('#mvb model-viewer');mv.addEventListener('progress',e=>{const p=$('#mvp');if(p)p.textContent=e.detail.totalProgress<1?`Загрузка модели… ${Math.round(e.detail.totalProgress*100)}%`:'';});}
+ catch(e){$('#mvb').innerHTML='<p class="note">Просмотрщик 3D не загрузился. Откройте конфигуратор по кнопке ниже.</p>';}}
+
+/* ---------- вид по адресу ---------- */
+function route(){const v=(location.hash||'#vitrina').slice(1);S.view=['vitrina','klient','shtab'].includes(v)?v:'vitrina';S.sel=null;S.grp=null;S.hex=null;S.route=null;S.tour=null;S.tourK=null;S.cl=null;S.user=S.view==='klient'?null:S.user;
+ render();
+ if(S.view==='klient')flyTo(OBJ[CLIENT].c,11);else fitAll(400);}
+addEventListener('hashchange',route);
+new ResizeObserver(()=>{if(map)map.container.fitToViewport();}).observe($('#map'));
+
+/* ---------- запуск ---------- */
+const TW=[["Москва",11514330,37.6204,55.754,"Москва"],["Рязань",525062,39.7359,54.6254,"Рязанская"],["Тула",501129,37.6154,54.1921,"Тульская"],["Тверь",403726,35.9117,56.8586,"Тверская"],["Владимир",348256,40.4084,56.1281,"Владимирская"],["Калуга",325185,36.2516,54.506,"Калужская"],["Балашиха",215353,37.9383,55.7964,"Московская"],["Химки",207125,37.4304,55.8887,"Московская"],["Подольск",187956,37.5703,55.4389,"Московская"],["Королёв",183452,37.8545,55.9162,"Московская"],["Мытищи",173341,37.7364,55.9106,"Московская"],["Люберцы",171978,37.8981,55.6765,"Московская"],["Электросталь",155324,38.4447,55.7847,"Московская"],["Коломна",144642,38.7531,55.1028,"Московская"],["Одинцово",139021,37.2637,55.6789,"Московская"],["Новомосковск",131227,38.2914,54.0109,"Тульская"],["Серпухов",126496,37.4034,54.9226,"Московская"],["Орехово-Зуево",120620,38.987,55.8151,"Московская"],["Красногорск",116738,37.3295,55.8317,"Московская"],["Сергиев Посад",110878,38.1503,56.3063,"Московская"],["Щёлково",110380,37.9784,55.9234,"Московская"],["Обнинск",104798,36.6122,55.0943,"Калужская"],["Пушкино",102840,37.8471,56.0104,"Московская"],["Жуковский",102729,38.1224,55.5998,"Московская"],["Ногинск",99762,38.4622,55.8686,"Московская"],["Раменское",96355,38.2729,55.5495,"Московская"],["Домодедово",96123,37.7665,55.4363,"Московская"],["Воскресенск",91301,38.7028,55.3072,"Московская"],["Долгопрудный",90976,37.5101,55.9386,"Московская"],["Реутов",87195,37.8619,55.7583,"Московская"],["Клин",80584,36.724,56.3426,"Московская"],["Лобня",74350,37.4614,56.0329,"Московская"],["Дубна",70569,37.1757,56.7418,"Московская"],["Егорьевск",70133,39.0358,55.383,"Московская"],["Ступино",66942,38.0782,54.8863,"Московская"],["Наро-Фоминск",64640,36.7345,55.3862,"Московская"],["Донской",64561,38.3372,53.9679,"Тульская"],["Павловский Посад",63771,38.6597,55.7807,"Московская"],["Алексин",61738,37.0478,54.5083,"Тульская"],["Александров",61544,38.7111,56.3918,"Владимирская"],["Дмитров",61454,37.5267,56.3477,"Московская"],["Гусь-Хрустальный",60773,40.658,55.6199,"Владимирская"],["Чехов",60677,37.4533,55.1508,"Московская"],["Ивантеевка",58594,37.9208,55.9742,"Московская"],["Щекино",58154,37.5176,54.0021,"Тульская"],["Видное",56798,37.7062,55.5517,"Московская"],["Фрязино",55449,38.041,55.9591,"Московская"],["Узловая",55282,38.1763,53.973,"Тульская"],["Лыткарино",55147,37.9034,55.5778,"Московская"],["Солнечногорск",52996,36.9776,56.1851,"Московская"],["Кимры",49623,37.3557,56.8733,"Тверская"],["Торжок",47702,34.9602,57.0413,"Тверская"],["Дзержинский",47125,37.844,55.6241,"Московская"],["Кольчугино",45804,39.3913,56.3327,"Владимирская"],["Переславль-Залесский",41923,38.8544,56.7361,"Ярославская"],["Кашира",41880,38.1904,54.8533,"Московская"],["Конаково",41303,36.8013,56.7275,"Тверская"],["Протвино",37308,37.2183,54.8706,"Московская"],["Краснознаменск",36057,37.0394,55.5979,"Московская"],["Истра",35106,36.8601,55.9062,"Московская"],["Тейково",34993,40.5354,56.8543,"Ивановская"],["Шатура",32836,39.5446,55.5777,"Московская"],["Котельники",32347,37.8631,55.6598,"Московская"],["Ростов",31791,39.4379,57.2051,"Ярославская"],["Гагарин",31721,34.9951,55.5525,"Смоленская"],["Можайск",31388,36.024,55.5069,"Московская"],["Ликино-Дулёво",31331,38.9578,55.7078,"Московская"],["Малоярославец",30401,36.4634,55.0177,"Калужская"],["Киржач",30044,38.8636,56.1487,"Владимирская"],["Луховицы",29849,39.026,54.9652,"Московская"],["Дедовск",29280,37.1245,55.8703,"Московская"],["Кимовск",28493,38.5381,53.9698,"Тульская"],["Балабаново",26337,36.6567,55.1774,"Калужская"],["Красноармейск",26294,38.1408,56.1054,"Московская"],["Озёры",25788,38.5599,54.8541,"Московская"],["Киреевск",25585,37.922,53.932,"Тульская"],["Зарайск",24648,38.8851,54.7625,"Московская"],["Волоколамск",23386,35.9585,56.0356,"Московская"],["Кубинка",22918,36.6952,55.5755,"Московская"],["Лосино-Петровский",22550,38.2006,55.8713,"Московская"],["Электрогорск",22120,38.7807,55.878,"Московская"],["Старая Купавна",21859,38.1756,55.8106,"Московская"],["Куровское",21821,38.9208,55.5792,"Московская"],["Хотьково",21612,37.9396,56.2517,"Московская"],["Рошаль",21265,39.8656,55.6633,"Московская"],["Бронницы",21102,38.2641,55.4255,"Московская"],["Черноголовка",20986,38.3792,56.01,"Московская"],["Пущино",20263,37.621,54.8324,"Московская"],["Электроугли",20120,38.2193,55.7171,"Московская"],["Юрьев-Польский",19588,39.6681,56.4938,"Владимирская"],["Собинка",19482,40.018,55.9939,"Владимирская"],["Новомичуринск",19309,39.7465,54.0377,"Рязанская"],["Суворов",18975,36.4807,54.1344,"Тульская"],["Апрелевка",18467,37.0651,55.5277,"Московская"],["Рыбное",18378,39.5134,54.7256,"Рязанская"],["Радужный",18212,40.3322,55.996,"Владимирская"],["Козельск",18203,35.7808,54.0347,"Калужская"],["Белоозёрский",17842,38.439,55.4596,"Московская"],["Гаврилов-Ям",17792,39.8546,57.3091,"Ярославская"],["Покров",17762,39.1735,55.9166,"Владимирская"],["Голицыно",17447,36.9857,55.6191,"Московская"],["Ясногорск",16804,37.6896,54.4795,"Тульская"],["Кондрово",16672,35.9275,54.7959,"Калужская"],["Звенигород",16395,36.8554,55.7297,"Московская"],["Сухиничи",16295,35.3444,54.0973,"Калужская"],["Лакинск",15707,39.9566,56.0181,"Владимирская"],["Венев",15220,38.2642,54.3542,"Тульская"],["Петушки",15167,39.4508,55.9298,"Владимирская"],["Карабаново",14868,38.7034,56.3132,"Владимирская"],["Струнино",14372,38.584,56.375,"Владимирская"],["Пересвет",14142,38.1734,56.4158,"Московская"],["Калязин",13870,37.782,57.2579,"Тверская"],["Талдом",13819,37.5276,56.7309,"Московская"],["Руза",13495,36.1959,55.7015,"Московская"],["Краснозаводск",13432,38.232,56.441,"Московская"],["Яхрома",13248,37.4832,56.2891,"Московская"],["Кораблино",12657,40.0228,53.9247,"Рязанская"],["Сосенский",12394,35.9622,54.0566,"Калужская"],["Боровск",12283,36.4926,55.213,"Калужская"],["Лихославль",12259,35.4668,57.1221,"Тверская"],["Жуков",12150,36.7395,55.0302,"Калужская"],["Дрезна",11815,38.8498,55.7443,"Московская"],["Михайлов",11783,39.0091,54.2297,"Рязанская"],["Кременки",11617,37.1169,54.8862,"Калужская"],["Высоковск",10642,36.5252,56.336,"Московская"],["Суздаль",10535,40.4526,56.4274,"Владимирская"],["Ермолино",10409,36.5953,55.1972,"Калужская"],["Таруса",9656,37.1671,54.7236,"Калужская"],["Болохово",9619,37.8267,54.082,"Тульская"],["Костерево",9136,39.6247,55.9337,"Владимирская"],["Липки",8741,37.702,53.9418,"Тульская"],["Комсомольск",8693,40.3777,57.0273,"Ивановская"],["Старица",8610,34.9336,56.5149,"Тверская"],["Белоусово",8432,36.6776,55.0957,"Калужская"],["Медынь",8298,35.8872,54.969,"Калужская"],["Спасск-Рязанский",7745,40.3763,54.4071,"Рязанская"],["Советск",7537,37.6316,53.9339,"Тульская"],["Юхнов",7056,35.2424,54.7446,"Калужская"],["Курлово",6791,40.6124,55.4527,"Владимирская"],["Гаврилов Посад",6434,40.1229,56.5587,"Ивановская"],["Спас-Клепики",5917,40.1745,55.1292,"Рязанская"],["Верея",5368,36.1857,55.3434,"Московская"],["Мосальск",4285,34.9872,54.4825,"Калужская"],["Мещовск",4101,35.2817,54.3191,"Калужская"],["Чекалин",994,36.2474,54.0984,"Тульская"]];
+TOWNS=TW.map(t=>({n:t[0],p:t[1],c:[t[2],t[3]],r:t[4]}));
+CL.forEach(c=>{let best=null,bd=1e9;for(const t of TOWNS){if(t.p<15000)continue;const d=dist(c.c,t.c);if(d<bd){bd=d;best=t;}}c.name=best?best.n:'Куст';});
+PROR=CL.map((c,k)=>PRORN[k%PRORN.length]);
+seed=5;OBJ.forEach(o=>{UPD[o.i]=o.s===6?30:Math.round(1+rnd()*(o.s===0?22:16));});
+{const dl=document.createElement('datalist');dl.id='towns';dl.innerHTML=TOWNS.filter(t=>t.r==='Московская'||t.r==='Москва').map(t=>`<option value="${esc(t.n)}">`).join('');document.body.append(dl);}
+route();
+{const ys=document.createElement('script');ys.src='https://api-maps.yandex.ru/2.1/?lang=ru_RU'+(KEY?'&apikey='+encodeURIComponent(KEY):'');
+ ys.onload=()=>ymaps.ready(()=>{initMap();$('#load').remove();lastKey='';syncMap();if(S.view==='klient')flyTo(OBJ[CLIENT].c,11);else fitAll(0);});
+ ys.onerror=()=>{$('#load').textContent='Не удалось загрузить Яндекс Карты. Проверьте интернет и обновите страницу.';};
+ document.head.append(ys);}
+}
+</script>
+</body>
+</html>
