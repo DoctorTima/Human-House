@@ -100,6 +100,7 @@ p{margin:0 0 12px}
 .regs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
 .regs .opt{min-height:46px;padding:8px 12px;font-size:15px;justify-content:center;text-align:center}
 .regs .opt i{display:none}
+.regs .opt:disabled{opacity:.38;cursor:default}
 /* ответы — лист письма: кремовая бумага, рукописные квадратики и галочка, марка с номером вопроса, приписка P.S. */
 .letter{position:relative;margin:16px 0 4px;padding:14px 18px 12px;background:#F4EFE5;color:var(--ink);border-radius:3px;box-shadow:0 14px 30px rgba(0,0,0,.38),inset 0 0 0 1px rgba(20,18,15,.06);background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 40%),radial-gradient(120% 80% at 100% 100%,rgba(196,170,130,.18),transparent 60%)}
 .letter .hi{font-family:'Caveat',cursive;font-weight:700;font-size:22px;line-height:1;color:var(--terraInk);margin:2px 70px 6px 0}
@@ -1424,8 +1425,9 @@ function vResult(){
 }
 // «Вы планируете строить дом?» (16.12, просьба Дарьи Гавриловой): в самом конце, перед отправкой заявки.
 // «Да» — открываются поля контакта, заявка уходит как раньше; «Нет» — заявка не уходит: открытка и гиды остаются у человека.
+// После «Да» передумать на «Нет» нельзя (16.12, Тимофей: чтобы не уходили от телефона на бонусы). С «Нет» на «Да» — можно: это только добавляет контакт.
 function planHTML(){return `<label class="f" id="pql" style="margin-top:16px;font-size:18px;font-weight:600;color:inherit">Вы планируете строить дом?</label>
- <div class="regs" role="group" aria-labelledby="pql">${[[1,'Да, планирую строить'],[0,'Нет, просто играю']].map(([v,l])=>`<button class="opt" type="button" data-pl="${v}" aria-pressed="${st.plan===v}">${l}</button>`).join('')}</div>`}
+ <div class="regs" role="group" aria-labelledby="pql">${[[1,'Да, планирую строить'],[0,'Нет, просто играю']].map(([v,l])=>`<button class="opt" type="button" data-pl="${v}" aria-pressed="${st.plan===v}"${v===0&&st.plan===1?' disabled aria-disabled="true"':''}>${l}</button>`).join('')}</div>`}
 function contactForm(mode){
  const t=mode==='deliver'?'Куда прислать открытку и подборку?':mode==='lock'?'Куда прислать открытку?':'Куда прислать подарок и проект?';
  const ask=mode!=='lock';
@@ -1442,7 +1444,7 @@ function contactForm(mode){
  ${mode==='deliver'?'<button class="link" id="skip" type="button">Пока без контакта — просто показать дом</button>':''}
  ${parentOrigin?'':'<p class="small" style="margin-top:8px">Тестовая версия: заявка никуда не отправляется.</p>'}
  </div>
- ${ask?`<div id="cfn"${st.plan===0?'':' hidden'}><p class="note" style="margin-top:14px">Спасибо, что написали Деду Морозу! Открытка с вашим домом остаётся у вас — сохраните её или отправьте близким. Подарок и проект присылаем тем, кто собирается строить. А если когда-нибудь задумаетесь о своём доме — пригодятся гиды.</p>
+ ${ask?`<div id="cfn"${st.plan===0?'':' hidden'}><p class="note" style="margin-top:14px">Спасибо, что написали Деду Морозу! Открытка с вашим домом остаётся у вас — сохраните её или отправьте близким. Подарок и проект присылаем тем, кто собирается строить, а вам — бонус: 9 гидов пригодятся, если когда-нибудь задумаетесь о своём доме.</p>
  ${guidesCard()}<button class="cta ghost" id="cfb" type="button" style="margin-top:12px">${mode==='deliver'?'Показать мой дом':'Вернуться к открытке'}</button></div>`:''}`;
 }
 // заявка уходит странице Тильды; её скрытая форма отправляет данные туда же, куда и остальные формы сайта (заявки Тильды, CRM)
@@ -1461,7 +1463,8 @@ let contact={name:'',phone:''};
 function bindForm(){
  sheet.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{st.ch=b.dataset.ch;sheet.querySelectorAll('[data-ch]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  const ph=$('#cp');ph.oninput=()=>{const {s}=fmtPhone(ph.value);ph.value=s};
- sheet.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{st.plan=+b.dataset.pl;sheet.querySelectorAll('[data-pl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ sheet.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const v=+b.dataset.pl;if(st.plan===1&&v!==1)return;st.plan=v;
+  sheet.querySelectorAll('[data-pl]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));if(v===1&&x.dataset.pl==='0'){x.disabled=true;x.setAttribute('aria-disabled','true')}});
   const fx=$('#cfx'),fn=$('#cfn');if(fx)fx.hidden=st.plan!==1;if(fn)fn.hidden=st.plan!==0;goal(st.plan?'dm_plan_yes':'dm_plan_no');
   if(st.plan===1){const n=$('#cn');if(n)setTimeout(()=>n.focus({preventScroll:true}),30)}});
  const fb=$('#cfb');if(fb)fb.onclick=()=>{st.view=st.cmode==='deliver'?'build':'result';render()};
