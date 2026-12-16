@@ -446,7 +446,7 @@ document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t
 const NS=N-1,WI=QI('when');
 
 /* ---------- состояние ---------- */
-let st={view:'intro',i:0,name:'',reg:-1,city:'',a:Array(N).fill(-1),fl:0,v:'B',ch:'MAX',sent:false,share:true,prev:'intro'};
+let st={view:'intro',i:0,name:'',reg:-1,city:'',plan:-1,a:Array(N).fill(-1),fl:0,v:'B',ch:'MAX',sent:false,share:true,prev:'intro'};
 // регион стройки (11.12, просьба Human House): спрашиваем на первом шаге, рядом с подписью; уходит в заявку полем «Регион».
 // Ничего не выбрано заранее, пропустить нельзя; «Другой регион» — только с городом. Строим: Москва, Подмосковье, Тверская обл. (HOME)
 const REG=[['Москва','Москва'],['Подмосковье','Московская область'],['Тверская обл.','Тверская область'],['Владимирская обл.','Владимирская область'],
@@ -1422,9 +1422,16 @@ function vResult(){
  const tm=$('#tomap');if(tm)tm.onclick=openMap;
  const gd=$('#gides');if(gd)gd.onclick=()=>goal('dm_guides');
 }
+// «Вы планируете строить дом?» (16.12, просьба Дарьи Гавриловой): в самом конце, перед отправкой заявки.
+// «Да» — открываются поля контакта, заявка уходит как раньше; «Нет» — заявка не уходит: открытка и гиды остаются у человека.
+function planHTML(){return `<label class="f" id="pql" style="margin-top:16px;font-size:18px;font-weight:600;color:inherit">Вы планируете строить дом?</label>
+ <div class="regs" role="group" aria-labelledby="pql">${[[1,'Да, планирую строить'],[0,'Нет, просто играю']].map(([v,l])=>`<button class="opt" type="button" data-pl="${v}" aria-pressed="${st.plan===v}">${l}</button>`).join('')}</div>`}
 function contactForm(mode){
  const t=mode==='deliver'?'Куда прислать открытку и подборку?':mode==='lock'?'Куда прислать открытку?':'Куда прислать подарок и проект?';
+ const ask=mode!=='lock';
  return `${mode==='deliver'?stamp():''}<h2 style="margin-top:6px">${t}</h2><p class="lead">${mode==='deliver'?'Открытку покажем сразу, а подборку проектов и подарок пришлём туда, где вам удобно.':'Пришлём подарок и подборку проектов в течение дня.'}</p>
+ ${ask?planHTML():''}
+ <div id="cfx"${ask&&st.plan!==1?' hidden':''}>
  <div class="chan" role="group" aria-label="Как удобнее получить">${['MAX','Telegram','Звонок'].map(c=>`<button type="button" data-ch="${c}" aria-pressed="${st.ch===c}">${c}</button>`).join('')}</div>
  ${regOK()?'':regHTML()}
  <label class="f" for="cn">Имя</label><input id="cn" type="text" autocomplete="name" maxlength="40" value="">
@@ -1433,7 +1440,10 @@ function contactForm(mode){
  <p class="err" id="ce" hidden></p>
  <button class="cta" id="cs" type="button" style="margin-top:12px">${mode==='gift'?'Забрать подарок и проект':mode==='lock'?'Показать мой дом':'Отправить'}</button>
  ${mode==='deliver'?'<button class="link" id="skip" type="button">Пока без контакта — просто показать дом</button>':''}
- ${parentOrigin?'':'<p class="small" style="margin-top:8px">Тестовая версия: заявка никуда не отправляется.</p>'}`;
+ ${parentOrigin?'':'<p class="small" style="margin-top:8px">Тестовая версия: заявка никуда не отправляется.</p>'}
+ </div>
+ ${ask?`<div id="cfn"${st.plan===0?'':' hidden'}><p class="note" style="margin-top:14px">Спасибо, что написали Деду Морозу! Открытка с вашим домом остаётся у вас — сохраните её или отправьте близким. Подарок и проект присылаем тем, кто собирается строить. А если когда-нибудь задумаетесь о своём доме — пригодятся гиды.</p>
+ ${guidesCard()}<button class="cta ghost" id="cfb" type="button" style="margin-top:12px">${mode==='deliver'?'Показать мой дом':'Вернуться к открытке'}</button></div>`:''}`;
 }
 // заявка уходит странице Тильды; её скрытая форма отправляет данные туда же, куда и остальные формы сайта (заявки Тильды, CRM)
 // каждый пункт письма — отдельное поле заявки (такие же скрытые поля заведены в форме Тильды; «Спальни», «Площадь», «Этажность», «Способ связи» — как на «Азбуке»)
@@ -1442,7 +1452,7 @@ function leadData(){const a=st.a,txt=id=>{const k=QI(id);if(a[k]<0)return '—';
  return {name:contact.name,phone:contact.phone,channel:st.ch,form,
   fields:[['Подпись письма',st.name||'—'],['Регион',regText()],['С кем встречаете Новый год',txt('who')],['Чего не хватает зимой',txt('miss')],['Что зимой важнее всего',txt('warm')],
    ['Спальни',txt('beds')],['Площадь',txt('size')],['Этажность',QS[QI('size')].fl[st.fl]],['Новоселье',txt('when')],['Форма дома',shape?'Дом '+shape:'—'],
-   ['Подарок',gifts().main[0]],['Похожие проекты',similar().map(h=>h[0]).join(', ')],['Способ связи',st.ch],['Источник заявки','Письмо Деду Морозу · '+form]]}}
+   ['Подарок',gifts().main[0]],['Планирует строить',st.plan===1?'Да':'—'],['Похожие проекты',similar().map(h=>h[0]).join(', ')],['Способ связи',st.ch],['Источник заявки','Письмо Деду Морозу · '+form]]}}
 function sendLead(){goal('dm_lead');if(!parentOrigin)return;const data=leadData();post('hhdm:lead',{data});
  leadWait=ok=>{if(!ok){st.sent=false;toast('Заявка не отправилась. Проверьте интернет и нажмите ещё раз');if(st.view==='result')render()}};
  setTimeout(()=>{if(leadWait){leadWait=null}},600000)}  // ждём и ручную отправку формы Тильды, если она понадобится
@@ -1451,8 +1461,14 @@ let contact={name:'',phone:''};
 function bindForm(){
  sheet.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{st.ch=b.dataset.ch;sheet.querySelectorAll('[data-ch]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  const ph=$('#cp');ph.oninput=()=>{const {s}=fmtPhone(ph.value);ph.value=s};
+ sheet.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{st.plan=+b.dataset.pl;sheet.querySelectorAll('[data-pl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const fx=$('#cfx'),fn=$('#cfn');if(fx)fx.hidden=st.plan!==1;if(fn)fn.hidden=st.plan!==0;goal(st.plan?'dm_plan_yes':'dm_plan_no');
+  if(st.plan===1){const n=$('#cn');if(n)setTimeout(()=>n.focus({preventScroll:true}),30)}});
+ const fb=$('#cfb');if(fb)fb.onclick=()=>{st.view=st.cmode==='deliver'?'build':'result';render()};
+ const gd2=$('#gides');if(gd2)gd2.onclick=()=>goal('dm_guides');
  if(sheet.querySelector('[data-r]'))bindReg(ok=>{const e=$('#ce');if(e&&ok)e.hidden=true});
  $('#cs').onclick=()=>{const n=$('#cn').value.trim(),{d}=fmtPhone(ph.value),ok=$('#cc').checked;const e=$('#ce');
+  if($('#pql')&&st.plan!==1){return}
   if(!regOK()){e.textContent=regK()===REG_OTHER?'Напишите город или область':'Выберите, где планируете строить';e.hidden=false;const b=regK()===REG_OTHER?$('#ct'):sheet.querySelector('[data-r]');if(b)b.focus();return}
   if(d.length!==10){e.textContent='Проверьте номер: нужно 10 цифр после +7';e.hidden=false;ph.focus();return}
   if(!ok){e.textContent='Отметьте согласие на обработку данных';e.hidden=false;return}
@@ -1536,7 +1552,7 @@ async function saveCard(){try{const b=cardBlob();if(!b)return;
  const dl=await window.claude.use('downloads');if(!dl){toast('Сохранение здесь недоступно — сделайте снимок экрана');return}await dl.save({filename:'Открытка Human House.png',data:b});toast('Открытка сохранена')}catch(e){toast(e&&e.code==='declined'?'Сохранение отменено':'Не получилось сохранить открытку')}}
 
 document.querySelectorAll('#vseg button').forEach(b=>b.onclick=()=>{st.v=b.dataset.v;st.sent=false;if(st.view==='result'||st.view==='contact')st.view=answered()===N?'result':st.view;render()});
-$('#restart').onclick=()=>{st={view:'intro',i:0,name:'',reg:-1,city:'',a:Array(N).fill(-1),fl:0,v:st.v,ch:'MAX',sent:false,share:true,prev:'intro'};contact={name:'',phone:''};cardURL='';render()};
+$('#restart').onclick=()=>{st={view:'intro',i:0,name:'',reg:-1,city:'',plan:-1,a:Array(N).fill(-1),fl:0,v:st.v,ch:'MAX',sent:false,share:true,prev:'intro'};contact={name:'',phone:''};cardURL='';render()};
 $('#mapbtn').onclick=openMap;
 
 /* общая карта через базу артефакта */
