@@ -288,26 +288,7 @@ model-viewer{width:100%;height:min(60vh,460px);background:var(--bg);border-radiu
  .mapw{height:72vh;height:72svh;min-height:240px}
 }
 </style>
-<section class="why" id="why"></section>
-<section class="flow">
- <h2>Одна база — три вида карты</h2>
- <p>Карту больше никто не правит руками. Прораб отмечает этап и загружает фото в карточке проекта, и все три вида обновляются сами.</p>
- <div class="fl">
-  <div class="bx"><b>Прораб на объекте</b><span>Этап, фото с телефона, проблема — в два нажатия</span></div>
-  <div class="ar">→</div>
-  <div class="bx"><b>Карточка проекта HH-26-…</b><span>Координаты, проект, материал, этап, даты, ответственный, согласования</span></div>
-  <div class="ar">→</div>
-  <div class="outs">
-   <div><b>Штаб</b><span>точные точки, кусты, маршруты, доставки, погода, отставания</span></div>
-   <div><b>Ссылка клиента</b><span>свой дом на карте, этапы, фото, сроки, документы</span></div>
-   <div><b>Витрина</b><span>сайт — без точных адресов; выставка — точные места с планшета</span></div>
-  </div>
- </div>
-</section>
-<footer class="foot">
- <p>Объекты, этапы и материалы взяты из карты Яндекс Конструктора «ОБЪЕКТЫ» (обновлена 4 декабря); этапы 13 объектов уточнены 21 декабря по фото из Telegram-канала Human House, рабочих чатов, сайта и фотосъёмок компании. Цены — с главной humhouse.ru на 14 декабря. Расстояния посчитаны по прямой; «по дороге» — это прямая × 1,3, поэтому цифры примерные.</p>
- <p>Ответственные, даты, обновления, прогноз погоды и данные клиента — пример, помечены отдельно. В прототипе готовые дома считаются доступными для показа; в рабочей версии это решает согласие хозяина. Карта — Яндекс Карты (JavaScript API 2.1), список городов для поиска — HFLabs.</p>
-</footer>
+
 <dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
 <dialog id="lb" aria-label="Фото со стройки"><div class="lbw"><button class="lx" data-lb="x" aria-label="Закрыть">×</button><button class="lp" data-lb="p" aria-label="Предыдущее фото">‹</button><img id="lbi" alt=""><p id="lbc"></p><button class="ln" data-lb="n" aria-label="Следующее фото">›</button></div></dialog>
 
@@ -669,7 +650,7 @@ let WHY=null;const mkWhy=()=>({
   ['Контроль','Отставания и погода','Объекты без свежих фото — наверху списка. Мороз и ветер заранее подсвечивают, где менять план работ.'],
   ['Продажи','Менеджер на звонке','Ввёл город клиента — получил ближайший готовый дом и текст сообщения с приглашением на показ.']]]
 });
-function renderWhy(){if(!WHY)WHY=mkWhy();const [t,p,cs]=WHY[S.view];$('#why').innerHTML=`<h2>${t}</h2><p>${p}</p><div class="cards">${cs.map(([k,h,x])=>`<div class="card"><p class="k">${k}</p><h3>${h}</h3><p>${x}</p></div>`).join('')}</div>`;}
+function renderWhy(){if(!$('#why'))return;if(!WHY)WHY=mkWhy();const [t,p,cs]=WHY[S.view];$('#why').innerHTML=`<h2>${t}</h2><p>${p}</p><div class="cards">${cs.map(([k,h,x])=>`<div class="card"><p class="k">${k}</p><h3>${h}</h3><p>${x}</p></div>`).join('')}</div>`;}
 
 /* ---------- верхние элементы карты ---------- */
 function renderSeg(){
