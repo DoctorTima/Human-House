@@ -301,7 +301,7 @@ model-viewer{width:100%;height:min(60vh,460px);background:var(--bg);border-radiu
 
 <script>(function(){if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal)return;document.documentElement.classList.add('nodlg');document.querySelectorAll('dialog').forEach(function(d){d.open=false;d.showModal=function(){this.setAttribute('open','');this.open=true;};d.close=function(){this.removeAttribute('open');this.open=false;this.dispatchEvent(new Event('close'));};});document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc'){var o=document.querySelectorAll('dialog[open]');if(o.length){e.preventDefault();o[o.length-1].close();}}});})();
 
-{
+(function(){
 /* ---------- данные ---------- */
 const STG=['Этап не указан','Фундамент','Стены','Кровля','Окна','Отделка','Построен'];
 const STS=['Без этапа','Фундамент','Стены','Кровля','Окна','Отделка','Готов'];
@@ -770,7 +770,8 @@ route();window.__hhStarted=1;
  ys.onload=()=>ymaps.ready(()=>{initMap();$('#load').remove();lastKey='';syncMap();if(S.view==='klient')kb();else fitAll(0);});
  ys.onerror=()=>{$('#load').textContent='Не удалось загрузить Яндекс Карты. Проверьте интернет и обновите страницу.';};
  document.head.append(ys);}
-}
+
+window.act=act;})();
 </script>
 <script>
 (function(){var raf=0;
