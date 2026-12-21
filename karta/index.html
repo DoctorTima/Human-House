@@ -13,10 +13,10 @@
 @font-face{font-family:'Golos Text';font-weight:600;font-display:swap;src:url(../gidy/fonts/golos-text-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 @font-face{font-family:'Golos Text';font-weight:800;font-display:swap;src:url(../gidy/fonts/golos-text-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
 @font-face{font-family:'Golos Text';font-weight:800;font-display:swap;src:url(../gidy/fonts/golos-text-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-:root{color-scheme:light dark;--bg:light-dark(#F7F3EC,#11100D);--card:light-dark(#FFFDF9,#1A1814);--ink:light-dark(#14120F,#F3EEE6);--soft:light-dark(#554D44,#C3B9AB);--mute:light-dark(#776D61,#958A7C);--line:light-dark(#E2DBCD,#2E2A23);--acc:light-dark(#BC4F2B,#E07A55);--acct:light-dark(#A9482A,#EBA584);--accbg:light-dark(#F3E4D8,#2A1F18);--deep:#14120F;--deepink:#F3EEE6;--land:light-dark(#EEE5D4,#1F1C17);--out:light-dark(#F7F3EC,#141310);--city:light-dark(#E1D3BC,#2C2720);--road:light-dark(#CDBFA9,#3B342A);--road2:light-dark(#A89782,#5A4D3D);--water:light-dark(#A8C8D8,#27424F);--s0:light-dark(#A59B8E,#7F766A);--s1:light-dark(#D3B88F,#C9A877);--s2:light-dark(#D7894F,#DB915C);--s3:light-dark(#B4462A,#E07A55);--s4:light-dark(#4D7890,#79A6BE);--s5:light-dark(#7B5A45,#B08A70);--s6:light-dark(#1E1B17,#EDE6DA);--ok:light-dark(#2F6E47,#82BC97);--warn:light-dark(#94600B,#E6B05A);--bad:light-dark(#A9391D,#F08D6C);--r:14px;--sans:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root{color-scheme:light dark;--bg:#F7F3EC;--card:#FFFDF9;--ink:#14120F;--soft:#554D44;--mute:#776D61;--line:#E2DBCD;--acc:#BC4F2B;--acct:#A9482A;--accbg:#F3E4D8;--deep:#14120F;--deepink:#F3EEE6;--land:#EEE5D4;--out:#F7F3EC;--city:#E1D3BC;--road:#CDBFA9;--road2:#A89782;--water:#A8C8D8;--s0:#A59B8E;--s1:#D3B88F;--s2:#D7894F;--s3:#B4462A;--s4:#4D7890;--s5:#7B5A45;--s6:#1E1B17;--ok:#2F6E47;--warn:#86560A;--bad:#A9391D;--r:14px;--sans:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11100D;--card:#1A1814;--ink:#F3EEE6;--soft:#C3B9AB;--mute:#958A7C;--line:#2E2A23;--acc:#E07A55;--acct:#EBA584;--accbg:#2A1F18;--land:#1F1C17;--out:#141310;--city:#2C2720;--road:#3B342A;--road2:#5A4D3D;--water:#27424F;--s0:#7F766A;--s1:#C9A877;--s2:#DB915C;--s3:#E07A55;--s4:#79A6BE;--s5:#B08A70;--s6:#EDE6DA;--ok:#82BC97;--warn:#E6B05A;--bad:#F08D6C}}:root[data-theme=dark]{--bg:#11100D;--card:#1A1814;--ink:#F3EEE6;--soft:#C3B9AB;--mute:#958A7C;--line:#2E2A23;--acc:#E07A55;--acct:#EBA584;--accbg:#2A1F18;--land:#1F1C17;--out:#141310;--city:#2C2720;--road:#3B342A;--road2:#5A4D3D;--water:#27424F;--s0:#7F766A;--s1:#C9A877;--s2:#DB915C;--s3:#E07A55;--s4:#79A6BE;--s5:#B08A70;--s6:#EDE6DA;--ok:#82BC97;--warn:#E6B05A;--bad:#F08D6C}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.01em}
 a{color:var(--acct);text-underline-offset:3px}
 button,input,select{font:inherit;color:inherit}
@@ -24,7 +24,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+html.nodlg dialog:not([open]){display:none}html.nodlg #lb[open]{position:fixed;top:0;left:0;z-index:2000;display:block;background:rgba(12,10,8,.94)}html.nodlg #dlg[open]{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2001;display:block;max-height:90vh;overflow:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}</style>
 </head>
 <body>
 
@@ -39,7 +39,7 @@ button{cursor:pointer}
 .tabs a{color:#D9D0C3;text-decoration:none;padding:10px 16px;border-radius:9px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
 .tabs a small{font-weight:400;color:#958A7C;font-size:13px}
 .tabs a[aria-current=page]{background:#BC4F2B;color:#fff}
-.tabs a[aria-current=page] small{color:#F6D9CB}
+.tabs a[aria-current=page] small{color:#fff}
 </style>
 <header class="top"><div class="in">
  <a class="brand" href="#vitrina"><img src="../gidy/img/hh-logo.png" alt=""><span><b>Карта объектов Human House</b><span>41 объект · этапы и фото на 21 декабря · прототип</span></span></a>
@@ -134,7 +134,7 @@ button{cursor:pointer}
 .fig span{font-size:13px;color:var(--mute)}
 .fig.acc b{color:var(--acc)}
 .ptabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px -20px 14px;padding:0 20px;overflow-x:auto}
-.ptabs button{border:0;background:none;padding:10px 10px 9px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;min-height:44px}
+.ptabs button{flex:none;border:0;background:none;padding:10px 6px 9px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;min-height:44px}
 .ptabs button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
 .sec{margin:0 0 18px}
 .sec h3{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink)}
@@ -172,7 +172,7 @@ button{cursor:pointer}
 .steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 0 4px}
 .steps div{height:8px;border-radius:4px;background:var(--line)}
 .steps div.d{background:var(--ink)}.steps div.c{background:var(--acc)}
-.stl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute)}
+.stl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;font-size:12px;color:var(--mute)}
 .stl span.c{color:var(--acct);font-weight:700}
 .thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0}
 .thumbs figure{margin:0;background:var(--bg);border-radius:8px;overflow:hidden;opacity:.35}
@@ -182,23 +182,23 @@ button{cursor:pointer}
 .ph button{display:block;position:relative;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--line);aspect-ratio:4/3;width:100%}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
 .ph button:hover img{transform:scale(1.04)}
-.ph span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-size:11px;line-height:1.25;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(10,8,6,.72))}
-.ph span b{display:block;font-weight:600;font-size:11px}
+.ph span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-size:12px;line-height:1.25;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(10,8,6,.72))}
+.ph span b{display:block;font-weight:600;font-size:12px}
 .ph span.more{top:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;background:rgba(10,8,6,.55)}
 .ph button:focus-visible,.art button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .art button{display:block;border:0;padding:0;width:100%;background:none}
 .art.ph1 img{aspect-ratio:4/3;object-fit:cover}
 .art .badge.r{left:auto;right:10px;background:rgba(10,8,6,.6)}
-#lb{border:0;padding:0;margin:0;background:transparent;width:100vw;height:100vh;max-width:none;max-height:none}
+#lb{border:0;padding:0;margin:0;background:transparent;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none}
 #lb::backdrop{background:rgba(12,10,8,.94)}
 .lbw{position:relative;width:100%;height:100%;background:rgba(12,10,8,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:52px 64px 20px}
-.lbw img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;border-radius:8px;background:#222}
+.lbw img{max-width:100%;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);object-fit:contain;border-radius:8px;background:#222}
 .lbw p{color:#F3EEE6;margin:0;font-size:14px;text-align:center;max-width:680px}
 .lbw p i{font-style:normal;opacity:.65}
 .lbw .lx,.lbw .lp,.lbw .ln{position:absolute;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;width:44px;height:44px;font-size:22px;line-height:44px;padding:0}
 .lbw .lx{top:10px;right:12px}.lbw .lp{left:12px;top:50%;margin-top:-22px}.lbw .ln{right:12px;top:50%;margin-top:-22px}
 .lbw .lx:hover,.lbw .lp:hover,.lbw .ln:hover{background:rgba(255,255,255,.24)}
-@media (max-width:640px){.lbw{padding:52px 8px 16px}.lbw .lp,.lbw .ln{top:auto;bottom:14px;margin:0}.lbw img{max-height:calc(100vh - 170px)}}
+@media (max-width:640px){.lbw{padding:52px 8px 16px}.lbw .lp,.lbw .ln{top:auto;bottom:14px;margin:0}.lbw img{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}}
 .tl{list-style:none;margin:8px 0;padding:0;position:relative}
 .tl li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:6px 0;align-items:start}
 .tl .m{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--card);margin-top:4px}
@@ -255,6 +255,38 @@ dialog::backdrop{background:rgba(20,18,15,.55)}
 .dlg input[type=text],.dlg input[type=tel]{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
 .dlg .chk{display:flex;gap:8px;align-items:flex-start}
 model-viewer{width:100%;height:min(60vh,460px);background:var(--bg);border-radius:12px;--poster-color:transparent}
+
+/* адаптив и касания — проверка 21.12 */
+.ptabs{gap:0;position:relative;scrollbar-width:none;overscroll-behavior-x:contain}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs.tabfr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.ptabs.tabfl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+.ptabs.tabfl.tabfr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.fig span{display:block;line-height:1.3;margin-top:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.ghost):not(.dark),:root:not([data-theme=light]) .legs li::before{color:#14120F}}
+:root[data-theme=dark] .btn:not(.ghost):not(.dark),:root[data-theme=dark] .legs li::before{color:#14120F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true],:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#F3EEE6;border-color:#F3EEE6;color:#14120F} :root:not([data-theme=light]) .seg button[aria-pressed=true] small{color:#554D44} :root:not([data-theme=light]) .btn.dark{box-shadow:inset 0 0 0 1px #4A4339}}
+:root[data-theme=dark] .seg button[aria-pressed=true],:root[data-theme=dark] .chip[aria-pressed=true]{background:#F3EEE6;border-color:#F3EEE6;color:#14120F} :root[data-theme=dark] .seg button[aria-pressed=true] small{color:#554D44} :root[data-theme=dark] .btn.dark{box-shadow:inset 0 0 0 1px #4A4339}
+@media (min-width:1200px){.stage{grid-template-columns:minmax(0,1fr) 480px}}
+@media (pointer:coarse),(max-width:820px){.chip,.leg button,.seg button{min-height:44px}.zfit{width:44px;height:44px}}
+@media (max-width:600px){
+ .top .in{padding:8px 12px 10px;gap:8px}
+ .brand{flex:1 1 100%;gap:10px;margin-right:0;min-height:44px}
+ .brand img{width:32px;height:32px}
+ .brand b{font-size:17px}
+ .brand>span{display:block;overflow:hidden}
+ .brand span span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tabs{flex:1 1 100%;flex-wrap:nowrap;gap:3px;padding:3px}
+ .tabs a{flex:1 1 0;justify-content:center;text-align:center;padding:6px 4px;font-size:14px;line-height:1.15}
+ .tabs a small{display:none}
+ .mapw{height:56vh;height:56svh;min-height:320px}
+}
+@media (max-height:500px) and (max-width:980px){
+ .top .in{padding:6px 16px}
+ .brand span span,.tabs a small{display:none}
+ .brand b{font-size:17px}
+ .mapw{height:72vh;height:72svh;min-height:240px}
+}
 </style>
 <section class="why" id="why"></section>
 <section class="flow">
@@ -279,7 +311,8 @@ model-viewer{width:100%;height:min(60vh,460px);background:var(--bg);border-radiu
 <dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
 <dialog id="lb" aria-label="Фото со стройки"><div class="lbw"><button class="lx" data-lb="x" aria-label="Закрыть">×</button><button class="lp" data-lb="p" aria-label="Предыдущее фото">‹</button><img id="lbi" alt=""><p id="lbc"></p><button class="ln" data-lb="n" aria-label="Следующее фото">›</button></div></dialog>
 
-<script>
+<script>(function(){if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal)return;document.documentElement.classList.add('nodlg');document.querySelectorAll('dialog').forEach(function(d){d.open=false;d.showModal=function(){this.setAttribute('open','');this.open=true;};d.close=function(){this.removeAttribute('open');this.open=false;this.dispatchEvent(new Event('close'));};});document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc'){var o=document.querySelectorAll('dialog[open]');if(o.length){e.preventDefault();o[o.length-1].close();}}});})();
+
 {
 /* ---------- данные ---------- */
 const STG=['Этап не указан','Фундамент','Стены','Кровля','Окна','Отделка','Построен'];
@@ -489,7 +522,7 @@ function vitrinaPanel(){
  }
  if(S.ptab==='tour'){
   h+=`<div class="sec"><h3>Экскурсия выходного дня</h3><p class="p-sub" style="margin:0 0 10px">В одном кусте дома стоят на разных этапах. За один выезд клиент видит фундамент, стены, кровлю и готовый дом — вживую.</p><div class="chips">${CL.map((c,k)=>chip('tour',k,`«${esc(c.name)}» <i>${c.ids.length}</i>`,S.tourK===k)).join('')}</div></div>`;
-  if(S.tour){const km=routeKm(S.tour,MSK)+dist(S.tour.at(-1).c,MSK);const min=road(km)/50*60+S.tour.length*35;
+  if(S.tour){const km=routeKm(S.tour,MSK)+dist(S.tour[S.tour.length-1].c,MSK);const min=road(km)/50*60+S.tour.length*35;
    h+=`<ol class="legs">${S.tour.map(o=>`<li><span><b>${esc(o.t)}</b><br><span class="note" style="margin:0">${STG[o.s]}${o.note?' — '+esc(o.note):''}</span></span><span class="tag">${STS[o.s]}</span></li>`).join('')}</ol>
    <p class="res">Примерно <b>${road(km)} км</b> от Москвы и обратно, <b>${hrs(min)}</b> вместе с осмотром — по 35 минут на дом.</p>
    <div class="btns" style="margin-top:10px"><button class="btn" data-a="book" data-v="${S.tour[0].i}" data-t="tour">Записаться на экскурсию</button>${S.mode==='expo'?`<a class="btn ghost" href="${yRoute(S.tour)}" target="_blank" rel="noopener">Маршрут в Яндекс Картах</a>`:''}</div>`;}
@@ -526,7 +559,7 @@ function card(o){
  if(others.length)h+=`<div class="sec"><h3>${esc(o.p)} на других этапах</h3><ul class="list">${others.map(x=>rowO(x)).join('')}</ul></div>`;
  if(near.length)h+=`<div class="sec"><h3>Рядом, в 10 км — ещё ${near.length}</h3><ul class="list">${near.slice(0,5).map(x=>rowO(x,`<em>≈ ${road(dist(o.c,x.c))} км</em>`)).join('')}</ul></div>`;
  if(inner){const pr=PROR[o.k]||'Прораб Олег';h+=`<div class="sec"><h3>Для штаба <span class="sample">пример</span></h3><dl class="kv"><dt>Ответственный</dt><dd>${pr}</dd><dt>Последнее фото</dt><dd>${newestPh(o.i)?.[3]?`${dRu(newestPh(o.i)[3])} · ${PHS[newestPh(o.i)[0]].toLowerCase()}`:`${UPD[o.i]} дн. назад <span class="sample">пример</span>`}</dd><dt>Следующий шаг</dt><dd>${NEXT[o.s]||'—'}</dd></dl></div>`;}
- h+=`<div class="btns">${site?`<button class="btn" data-a="book" data-v="${o.i}">Записаться на просмотр</button>`:`<a class="btn ${inner?'dark':''}" href="${yRoute([o])}" target="_blank" rel="noopener">Маршрут сюда</a><a class="btn ghost" href="${yMap(o)}" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>`}${!site&&!inner?`<button class="btn ghost" data-a="book" data-v="${o.i}">${o.s===6?'Записать на просмотр':'Записать на стройку'}</button>`:''}</div>`;
+ h+=`<div class="btns">${!site&&!inner?`<button class="btn" data-a="book" data-v="${o.i}">${o.s===6?'Записать на просмотр':'Записать на стройку'}</button>`:''}${site?`<button class="btn" data-a="book" data-v="${o.i}">Записаться на просмотр</button>`:`<a class="btn ${inner?'dark':'ghost'}" href="${yRoute([o])}" target="_blank" rel="noopener">Маршрут сюда</a><a class="btn ghost" href="${yMap(o)}" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>`}</div>`;
  if(site)h+=`<p class="note">Для сайта точный адрес скрыт. Посёлок и время показа менеджер пришлёт после записи.</p>`;
  return h;
 }
@@ -571,7 +604,7 @@ function shtabPanel(){
  if(S.htab==='route'){
   h+=`<div class="sec"><h3>Объезд куста за один выезд</h3><div class="chips">${CL.map((c,k)=>chip('cl',k,`«${esc(c.name)}» <i>${c.ids.length}</i>`,S.cl===k)).join('')}</div>
   <div class="chips" style="margin-top:8px">${chip('incb',1,'Заезжать и на готовые дома',S.incBuilt)}</div></div>`;
-  if(S.route&&S.route.length){const one=routeKm(S.route,MSK)+dist(S.route.at(-1).c,MSK);const sep=d3.sum(S.route,o=>2*dist(MSK,o.c));const mx=Math.max(one,sep);
+  if(S.route&&S.route.length){const one=routeKm(S.route,MSK)+dist(S.route[S.route.length-1].c,MSK);const sep=d3.sum(S.route,o=>2*dist(MSK,o.c));const mx=Math.max(one,sep);
    h+=`<ol class="legs">${S.route.map((o,i)=>`<li><span><b>${esc(o.t)}</b><br><span class="note" style="margin:0">${STG[o.s]} · ${esc(PROR[o.k])}</span></span><em class="note" style="margin:0">${i?'+'+road(dist(S.route[i-1].c,o.c))+' км':road(dist(MSK,o.c))+' км'}</em></li>`).join('')}</ol>
    <div class="cmp"><div class="g"><span>Одним маршрутом</span><i style="width:${one/mx*100}%"></i><b>≈ ${road(one)} км</b></div><div><span>Отдельными поездками</span><i style="width:${sep/mx*100}%"></i><b>≈ ${road(sep)} км</b></div></div>
    <p class="res">Один выезд вместо ${S.route.length}: примерно <b>${road(sep-one)} км</b> экономии. Время с осмотром — ${hrs(road(one)/50*60+S.route.length*40)}.</p>
@@ -618,7 +651,7 @@ const findTownExact=q=>{q=norm(q);return q?TOWNS.find(t=>norm(t.n)===q)||null:nu
 const findTown=q=>{q=q.trim().toLowerCase().replace(/ё/g,'е');if(!q)return null;return TOWNS.find(t=>t.n.toLowerCase().replace(/ё/g,'е')===q)||TOWNS.find(t=>t.n.toLowerCase().replace(/ё/g,'е').startsWith(q))||null;};
 
 /* ---------- «зачем» ---------- */
-const SAVE=()=>{let b=null;CL.forEach(c=>{const os=c.ids.map(i=>OBJ[i]).filter(o=>o.s!==6);if(os.length<3)return;const r=order(os,MSK);const one=routeKm(r,MSK)+dist(r.at(-1).c,MSK),sep=d3.sum(r,o=>2*dist(MSK,o.c));if(!b||sep-one>b.s)b={n:c.name,k:r.length,s:sep-one};});return b?`Маршрут строится сам и открывается в Яндекс Картах. Объехать ${b.k} строек куста «${b.n}» одним кругом — примерно на ${road(b.s)} км короче, чем ездить к каждой отдельно.`:'Маршрут строится сам и открывается в Яндекс Картах.';};
+const SAVE=()=>{let b=null;CL.forEach(c=>{const os=c.ids.map(i=>OBJ[i]).filter(o=>o.s!==6);if(os.length<3)return;const r=order(os,MSK);const one=routeKm(r,MSK)+dist(r[r.length-1].c,MSK),sep=d3.sum(r,o=>2*dist(MSK,o.c));if(!b||sep-one>b.s)b={n:c.name,k:r.length,s:sep-one};});return b?`Маршрут строится сам и открывается в Яндекс Картах. Объехать ${b.k} строек куста «${b.n}» одним кругом — примерно на ${road(b.s)} км короче, чем ездить к каждой отдельно.`:'Маршрут строится сам и открывается в Яндекс Картах.';};
 let WHY=null;const mkWhy=()=>({
  vitrina:['Витрина: зачем она продажам','Для каменного дома живой показ — самый сильный аргумент. Карта превращает 41 метку в записи на показ.',[
   ['Продажи','«Посмотреть вживую»','Клиент записывается на готовый дом или стройку рядом со своим участком. Заявка уходит в AmoCRM сразу с проектом, посёлком и источником «Карта».'],
@@ -750,6 +783,16 @@ route();
  ys.onerror=()=>{$('#load').textContent='Не удалось загрузить Яндекс Карты. Проверьте интернет и обновите страницу.';};
  document.head.append(ys);}
 }
+</script>
+<script>
+(function(){var raf=0;
+function upd(){raf=0;var ns=document.querySelectorAll('.ptabs');for(var i=0;i<ns.length;i++){var n=ns[i],o=n.scrollWidth-n.clientWidth;
+ if(!n.getAttribute('data-seen')){n.setAttribute('data-seen','1');var a=n.querySelector('[aria-pressed=true]');if(a&&o>2&&(a.offsetLeft+a.offsetWidth>n.scrollLeft+n.clientWidth-30||a.offsetLeft<n.scrollLeft))n.scrollLeft=a.offsetLeft-40;}
+ n.classList.toggle('tabfl',o>2&&n.scrollLeft>2);n.classList.toggle('tabfr',o>2&&n.scrollLeft<o-2);}}
+function q(){if(!raf)raf=requestAnimationFrame(upd)}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('ptabs'))q()},true);
+document.addEventListener('wheel',function(e){var t=e.target&&e.target.closest&&e.target.closest('.ptabs');if(!t||e.deltaX||!e.deltaY)return;var o=t.scrollWidth-t.clientWidth;if(o<3)return;var s=t.scrollLeft;t.scrollLeft=s+e.deltaY;if(t.scrollLeft!==s)e.preventDefault();},{passive:false});
+addEventListener('resize',q);var p=document.getElementById('panel');if(p&&window.MutationObserver)new MutationObserver(q).observe(p,{childList:true,subtree:true});q();})();
 </script>
 </body>
 </html>
