@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(function(){var err=null;
+addEventListener('error',function(e){if(!err&&e.message)err=e.message+(e.lineno?' (строка '+e.lineno+')':'');});
+setTimeout(function(){if(window.__hhStarted)return;var l=document.getElementById('load');if(!l)return;
+ var m=err?'Карта не запустилась: '+err:(document.readyState==='loading'?'Страница загрузилась не полностью: связь с сервером обрывается. Обновите страницу или откройте её в другой сети.':'Карта не запустилась. Обновите страницу.');
+ l.textContent=m;l.style.padding='0 24px';l.style.textAlign='center';},9000);})();
+</script>
 <title>Карта объектов Human House</title>
 <style>
 @font-face{font-family:'Golos Text';font-weight:400;font-display:swap;src:url(../gidy/fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
@@ -758,7 +765,7 @@ CL.forEach(c=>{let best=null,bd=1e9;for(const t of TOWNS){if(t.p<15000)continue;
 PROR=CL.map((c,k)=>PRORN[k%PRORN.length]);
 seed=5;OBJ.forEach(o=>{UPD[o.i]=o.s===6?30:Math.round(1+rnd()*(o.s===0?22:16));});
 {const dl=document.createElement('datalist');dl.id='towns';dl.innerHTML=TOWNS.filter(t=>t.r==='Московская'||t.r==='Москва').map(t=>`<option value="${esc(t.n)}">`).join('');document.body.append(dl);}
-route();
+route();window.__hhStarted=1;
 {const ys=document.createElement('script');ys.src='https://api-maps.yandex.ru/2.1/?lang=ru_RU'+(KEY?'&apikey='+encodeURIComponent(KEY):'');
  ys.onload=()=>ymaps.ready(()=>{initMap();$('#load').remove();lastKey='';syncMap();if(S.view==='klient')kb();else fitAll(0);});
  ys.onerror=()=>{$('#load').textContent='Не удалось загрузить Яндекс Карты. Проверьте интернет и обновите страницу.';};
